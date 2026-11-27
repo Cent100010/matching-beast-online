@@ -1013,6 +1013,46 @@
   }
 </style>
 
+<style id="unit-defeat-animation-styles">
+  /* 撃破されたビースト・ブタの消滅演出 */
+  .unit-defeat-animation {
+    position: fixed !important;
+    z-index: 2500 !important;
+    margin: 0 !important;
+    pointer-events: none !important;
+    transform-origin: center center;
+    overflow: visible !important;
+    animation: unit-defeat-dissolve 680ms cubic-bezier(.18,.72,.28,1) forwards !important;
+    will-change: transform, opacity, filter;
+  }
+  .unit-defeat-particle {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    pointer-events: none;
+    box-shadow: 0 0 7px currentColor;
+    animation: unit-defeat-particle-burst 620ms ease-out forwards;
+  }
+  @keyframes unit-defeat-dissolve {
+    0%   { opacity: 1; transform: translateY(0) scale(1) rotate(0); filter: brightness(1) blur(0); }
+    22%  { opacity: 1; transform: translateY(-2px) scale(1.08) rotate(-2deg); filter: brightness(1.9) saturate(1.35) blur(0); box-shadow: 0 0 18px rgba(255,245,190,.95); }
+    58%  { opacity: .72; transform: translateY(-8px) scale(.78) rotate(7deg); filter: brightness(1.5) blur(1px); }
+    100% { opacity: 0; transform: translateY(-17px) scale(.16) rotate(18deg); filter: brightness(2) blur(5px); }
+  }
+  @keyframes unit-defeat-particle-burst {
+    0%   { opacity: 1; transform: translate(0,0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.12); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .unit-defeat-animation { animation-duration: 250ms !important; }
+    .unit-defeat-particle { animation-duration: 250ms !important; }
+  }
+</style>
+
 </head>
 <body>
 <div id="game-container">
@@ -1260,6 +1300,9 @@ let remoteStateApplying = false;
 let socket = null;
 let remoteActionSeat = null;
 let originalBrowserAlert = null;
+let defeatEffectSequence = 0;
+let lastDefeatEffect = null;
+let lastSeenDefeatEffectId = 0;
 
 const cpuSleep = async (ms) => {
     if (isGameOver) return;
@@ -1556,6 +1599,9 @@ function startGame() {
     if (networkRole === 'host' && onlineRoom && !onlineRoom.started) { alert('オンライン部屋では「対戦開始（空席はCPU）」を押してください。'); return; }
     isGameStarted = true;
     isGameOver = false;
+    defeatEffectSequence = 0;
+    lastDefeatEffect = null;
+    lastSeenDefeatEffectId = 0;
     document.getElementById('game-play-layout').classList.add('game-active');
     document.getElementById('setup-panel').style.display = 'none';
     document.getElementById('online-panel').classList.add('match-started');
@@ -1882,6 +1928,7 @@ function handleSelectClubDestroyTarget(targetPId, uIdx) {
     const targetUnit = targetP.field[uIdx];
     const uName = defenderUnitName(targetUnit);
 
+    registerUnitDefeatEffect(targetPId, targetUnit);
     sendUnitToGraveyard(targetUnit);
     targetP.field.splice(uIdx, 1);
     addLog(`💥 ♣️効果発動！ ${targetP.name} の ${uName} を効果破壊した！（被ダメージ0点）`, 'attack');
@@ -2356,6 +2403,65 @@ function sendUnitToGraveyard(unit) {
     graveyard.push(unit.cards[0]);
 }
 
+// カードIDを使って、再描画やオンライン同期をまたいでも同じユニットを特定する。
+function getUnitAnimationKey(unit) {
+    if (!unit || !Array.isArray(unit.cards)) return '';
+    return unit.cards
+        .map(card => String(card && card.id !== undefined ? card.id : `${card?.suit || ''}-${card?.val ?? ''}`))
+        .sort()
+        .join('_');
+}
+
+function playUnitDefeatAnimation(playerId, unitKey) {
+    if (!unitKey) return;
+    const unitNode = Array.from(document.querySelectorAll('.unit[data-player-id][data-unit-key]'))
+        .find(node => node.dataset.playerId === String(playerId) && node.dataset.unitKey === String(unitKey));
+    if (!unitNode) return;
+
+    const rect = unitNode.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const effect = unitNode.cloneNode(true);
+    effect.classList.remove('targetable', 'attacking-selected', 'selected', 'tapped');
+    effect.classList.add('unit-defeat-animation');
+    effect.removeAttribute('onclick');
+    effect.setAttribute('aria-hidden', 'true');
+    effect.style.left = `${rect.left}px`;
+    effect.style.top = `${rect.top}px`;
+    effect.style.width = `${rect.width}px`;
+    effect.style.height = `${rect.height}px`;
+
+    const particleColor = unitNode.classList.contains('pig') ? '#ff9fbd' : '#fff0a6';
+    for (let i = 0; i < 8; i++) {
+        const angle = (Math.PI * 2 * i) / 8;
+        const distance = 22 + (i % 3) * 9;
+        const particle = document.createElement('span');
+        particle.className = 'unit-defeat-particle';
+        particle.style.color = particleColor;
+        particle.style.background = particleColor;
+        particle.style.setProperty('--dx', `${Math.cos(angle) * distance}px`);
+        particle.style.setProperty('--dy', `${Math.sin(angle) * distance}px`);
+        effect.appendChild(particle);
+    }
+
+    effect.addEventListener('animationend', event => {
+        if (event.target === effect) effect.remove();
+    });
+    document.body.appendChild(effect);
+}
+
+// ホスト側で演出を再生し、最新イベントを状態スナップショットに載せて全参加者へ共有する。
+function registerUnitDefeatEffect(playerId, unit) {
+    const unitKey = getUnitAnimationKey(unit);
+    if (!unitKey) return;
+    lastDefeatEffect = {
+        id: ++defeatEffectSequence,
+        playerId,
+        unitKey
+    };
+    playUnitDefeatAnimation(playerId, unitKey);
+}
+
 function checkPlayerDefeat(p) {
     if (p.hp <= 0 && p.alive) {
         p.alive = false;
@@ -2439,6 +2545,7 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit) {
                     enemyUnits.sort((a, b) => b.unit.atk - a.unit.atk);
                     const target = enemyUnits[0];
                     const targetUName = defenderUnitName(target.unit);
+                    registerUnitDefeatEffect(target.player.id, target.unit);
                     sendUnitToGraveyard(target.unit);
                     target.player.field.splice(target.uIdx, 1);
                     addLog(`💥 ♣️効果発動！ ${attackerP.name} は ${target.player.name} の ${targetUName} を効果破壊した！（被ダメージ0点）`, 'attack');
@@ -2526,6 +2633,7 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit) {
         const unitLabel = defenderUnit.isAdvent ? 'アドベント' : (defenderUnit.isGluttony ? 'グラトニー' : (defenderUnit.isJoker ? 'ジョーカー' : (isPigDefeated ? 'ブタ' : 'ビースト')));
         addLog(`${defenderP.name} の ${defName} (${unitLabel}) を撃破！カードは墓地に送られます。`, 'attack');
         
+        registerUnitDefeatEffect(defenderP.id, defenderUnit);
         sendUnitToGraveyard(defenderUnit);
         defenderP.field = defenderP.field.filter(u => u !== defenderUnit);
 
@@ -3072,8 +3180,9 @@ function createUnitHtml(unit, pId, uIdx) {
     const defZeroBadge = unit.isDefZero ? ' <span style="color:#ff5252; font-size:9px;">(防0)</span>' : '';
     const cannotAtkBadge = unit.cannotAttack ? ' <span style="color:#ff5252; font-size:9px;">🚫</span>' : '';
 
+    const animationDataAttrs = `data-player-id="${pId}" data-unit-key="${getUnitAnimationKey(unit)}"`;
     if (unit.type === 'pig') {
-        return `<div class="unit pig${tappedClass}${targetClass}${selectedAttackerClass}${statusBadgeClass}" ${clickAttr}>
+        return `<div class="unit pig${tappedClass}${targetClass}${selectedAttackerClass}${statusBadgeClass}" ${animationDataAttrs} ${clickAttr}>
             <div>🐷 ブタ${cannotAtkBadge}</div>
             <div class="revealed-cards">${cardsText}</div>
             <div>攻: ${unit.atk}</div>
@@ -3082,7 +3191,7 @@ function createUnitHtml(unit, pId, uIdx) {
         let prefix = unit.isAdvent ? '🦅' : (unit.isGluttony ? '🍖' : (unit.isJoker ? '🃏' : ''));
         let defText = unit.isGluttony ? ' 防:8' : '';
         const labelText = `${prefix}${SUIT_ICONS[unit.suit]} ${unit.val}`;
-        return `<div class="unit ${unit.suit}${specialClass}${tappedClass}${targetClass}${selectedAttackerClass}${statusBadgeClass}" ${clickAttr}>
+        return `<div class="unit ${unit.suit}${specialClass}${tappedClass}${targetClass}${selectedAttackerClass}${statusBadgeClass}" ${animationDataAttrs} ${clickAttr}>
             <div>${labelText}${defZeroBadge}</div>
             <div class="revealed-cards">${cardsText}</div>
             <div>攻: ${unit.atk}${defText}</div>
@@ -3425,6 +3534,7 @@ function makeNetworkSnapshot() {
     return {
       players, deckCount: deck.length, graveyard, turnIndex, currentPhase,
       selectedHandIndices, selectedAttackerIndex, isGameOver, isGameStarted,
+      lastDefeatEffect,
       isFirstRound, cpuDifficulty, jokerRuleSetting, gameStartHp,
       logs: box ? Array.from(box.children).map(el => ({ text: el.innerText, className: el.className })) : []
     };
@@ -3437,6 +3547,12 @@ function applyNetworkSnapshot(state) {
     if (networkRole !== 'client' || !state) return;
     remoteStateApplying = true;
     try {
+      // 前の盤面DOMが残っている間に、ホストから届いた撃破演出を再生する。
+      const defeatEffect = state.lastDefeatEffect;
+      if (defeatEffect && Number(defeatEffect.id) > lastSeenDefeatEffectId) {
+        playUnitDefeatAnimation(defeatEffect.playerId, defeatEffect.unitKey);
+        lastSeenDefeatEffectId = Number(defeatEffect.id);
+      }
       players = state.players || [];
       deck = Array.from({length: Math.max(0, state.deckCount || 0)}, () => ({suit:'spade', val:1, id:'hidden-deck'}));
       graveyard = state.graveyard || [];

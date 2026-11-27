@@ -1116,7 +1116,7 @@
     <div id="command-tools">
       <div class="panel-heading"><strong>コマンド一覧</strong></div>
       <div id="portrait-suit-guide" aria-label="属性相性一覧">
-        <span class="suit-chain">♠️ ＞ ❤️ ＞ ♣️ ＞ ♦️ ＞ ♠️</span>
+        <span class="suit-chain">♠️ ＞ ❤️ ＞ ♣️️ ＞ ♦️️ ＞ ♠️</span>
         <span class="suit-bonus">（有利側 +4）</span>
       </div>
       <button type="button" id="log-toggle" onclick="openLogModal()">📜 ログ</button>
@@ -1127,7 +1127,7 @@
             山札: <span id="deck-count" style="font-size:15px; font-weight:bold;">0</span> 枚 | 
             墓地: <span id="graveyard-count" style="font-size:15px; font-weight:bold;">0</span> 枚 
             <span id="graveyard-top"></span>
-<div id="game-suit-guide" style="font-size: 11px; color: #ccc; margin-top: 5px;">相性: ♠️ ＞ ❤️ ＞ ♣️ ＞ ♦️ ＞ ♠️ (有利側に+4補正 / ブタは無属性)</div>
+<div id="game-suit-guide" style="font-size: 11px; color: #ccc; margin-top: 5px;">相性: ♠️ ＞ ❤️ ＞ ♣️️ ＞ ♦️️ ＞ ♠️ (有利側に+4補正 / ブタは無属性)</div>
 </div>
 </div>
     <div id="command-list"></div>
@@ -1175,7 +1175,7 @@
       <ul class="rulebook-list">
 <li><strong>山札から引く：</strong>山札の一番上から1枚引きます。</li>
 <li><strong>相手の手札から引く：</strong>生存している相手の手札から1枚選びます。引かれた相手は、山札から1枚補充します。<strong>自分の最初のターンには選べません。</strong></li>
-<li><strong>墓地から引く：</strong>墓地の上から2枚のうち1枚を選びます。墓地が1枚だけなら、そのカードを引きます。墓地にカードがなければ選べません。</li>
+<li><strong>墓地から引く：</strong>墓地の上から2枚のうち1枚を選びます。その後、墓地のカードを山札に加え、山札をシャッフルします。墓地にカードがなければ選べません。</li>
 </ul>
 </div>
 <div class="rulebook-card">
@@ -1198,8 +1198,8 @@
 <h4>ビースト ✨　手札2枚</h4>
 <ul class="rulebook-list">
 <li>数字が同じで、色が同じカード2枚を使います。</li>
-<li>色の組み合わせは、黒（♠スペード・♣クラブ）同士、または赤（♥ハート・♦ダイヤ）同士です。</li>
-<li>攻撃力・防御力はカードの数字です。♠スペード属性なら、通常時の攻撃力・防御力に+1されます。</li>
+<li>色の組み合わせは、黒（♠️スペード・♣️クラブ）同士、または赤（❤️ハート・♦️ダイヤ）同士です。</li>
+<li>攻撃力・防御力はカードの数字です。♠️スペード属性なら、通常時の攻撃力・防御力に+1されます。</li>
 <li><strong>属性は、召喚時に最初に選んだカードのスート（マーク）</strong>で決まります。</li>
 </ul>
 </div>
@@ -1221,12 +1221,12 @@
     </div>
 <div class="rulebook-card">
 <h4>グラトニービースト 🍖　手札1枚＋相手の手札1枚</h4>
-      自分の手札1枚をコストにし、相手の手札から選んだ1枚と組み合わせて召喚します。カードを取られた相手は山札から1枚補充します。攻撃力と属性は、相手から取ったカードを基準に決まり、防御力は<strong>8</strong>（♠スペード属性なら<strong>9</strong>）です。山札にカードが1枚以上あり、手札を持つ相手がいる必要があります。<br/>
+      自分の手札1枚をコストにし、相手の手札から選んだ1枚と組み合わせて召喚します。カードを取られた相手は山札から1枚補充します。攻撃力と属性は、相手から取ったカードを基準に決まり、防御力は<strong>8</strong>（♠️スペード属性なら<strong>9</strong>）です。山札にカードが1枚以上あり、手札を持つ相手がいる必要があります。<br/>
 <strong>維持コスト：</strong>召喚したターンの終了時は除き、その後の自分のターン終了時に、自分の場のユニット1体を墓地へ送ります。グラトニービースト自身を選ぶこともできます。
     </div>
 <div class="rulebook-card">
 <h4>アドベントビースト 🦅　手札1枚＋墓地のカード1枚</h4>
-      手札1枚をコストにし、墓地の上から最大2枚のうち1枚を選んで組み合わせます。残った墓地のカードは山札に加え、山札と一緒にシャッフルします。攻撃力・属性は選んだ墓地カードを基準に決まります。<strong>生存プレイヤーが3人以上</strong>で、墓地にカードがある場合に召喚できます。<br/>
+      手札1枚をコストにし、墓地の上から2枚のうち1枚を選んで組み合わせます。残った墓地のカードは山札に加え、山札と一緒にシャッフルします。攻撃力・属性は選んだ墓地カードを基準に決まります。<strong>生存プレイヤーが3人以上</strong>で、墓地にカードがある場合に召喚できます。<br/>
 <strong>召喚したターンの終了時に攻撃力・防御力が0</strong>になります。属性相性は引き続き適用されます。
     </div>
 <p>特殊ビーストが戦闘で倒された場合、持ち主への通常の撃破ダメージは発生しません。</p>
@@ -1240,17 +1240,17 @@
 <li>場にユニットがいない相手へのダイレクトアタックは、相手のHPを2減らします。</li>
 <li>HPが0以下になったプレイヤーは脱落します。脱落者が出てゲームが続く場合、そのプレイヤーの手札・場のカードと、山札・墓地を合わせてシャッフルし、新しい山札にします。</li>
 </ol>
-<div class="rulebook-note"><strong>ハート属性の耐久効果：</strong>♥ハート属性のユニットは、最初に受けた撃破可能な攻撃を1回耐え、タップ状態になります。その攻撃では撃破されず、通常の撃破ダメージも発生しません。タップ後に再び撃破可能な攻撃を受けると、通常どおり撃破されます。</div>
+<div class="rulebook-note"><strong>ハート属性の耐久効果：</strong>❤️ハート属性のユニットは、最初に受けた撃破可能な攻撃を1回耐え、タップ状態になります。その攻撃では撃破されず、通常の撃破ダメージも発生しません。タップ後に再び撃破可能な攻撃を受けると、通常どおり撃破されます。</div>
 </section>
 <section class="rulebook-section">
 <h3>6. 属性相性と各スートの効果</h3>
-<div class="rulebook-intro"><strong>属性相性：</strong>♠スペード ＞ ♥ハート ＞ ♣クラブ ＞ ♦ダイヤ ＞ ♠スペード<br/>
+<div class="rulebook-intro"><strong>属性相性：</strong>♠️スペード ＞ ❤️ハート ＞ ♣️クラブ ＞ ♦️ダイヤ ＞ ♠️スペード<br/>
       相性で有利な側の攻撃力または防御力に<strong>+4</strong>します。相性はビースト同士の戦闘で適用され、属性を持たないブタには適用されません。</div>
 <ul class="rulebook-list">
-<li><strong>♠ スペード：</strong>通常時の攻撃力・防御力が+1になります。</li>
-<li><strong>♥ ハート：</strong>上記のとおり、撃破可能な攻撃を1回耐えてタップ状態になります。</li>
-<li>♦ <strong>ダイヤ：</strong>自分の♦属性ユニットが相手ユニットを撃破したとき、その持ち主に追加で1ダメージを与えます。</li>
-<li><strong>♣ クラブ：</strong>自分の♣属性ユニットがダイレクトアタックに成功すると、次のどちらかを選びます。
+<li><strong>♠️ スペード：</strong>通常時の攻撃力・防御力が+1になります。</li>
+<li><strong>❤️ ハート：</strong>上記のとおり、撃破可能な攻撃を1回耐えてタップ状態になります。</li>
+<li>♦️ <strong>ダイヤ：</strong>自分の♦️属性ユニットが相手ユニットを撃破したとき、その持ち主に追加で1ダメージを与えます。</li>
+<li><strong>♣️️ クラブ：</strong>自分の♣️️属性ユニットがダイレクトアタックに成功すると、次のどちらかを選びます。
         <ul class="rulebook-sublist">
 <li>場のユニット1体を効果破壊する（通常の撃破ダメージは発生しません）。</li>
 <li>カードを1枚引く。山札・相手の手札・墓地から選べます。</li>
@@ -1274,7 +1274,7 @@
 <script src="/socket.io/socket.io.js"></script>
 <script>
 const SUITS = ['spade', 'club', 'heart', 'diamond'];
-const SUIT_ICONS = { spade: '♠️', heart: '❤️', club: '♣️', diamond: '♦️' };
+const SUIT_ICONS = { spade: '♠️️', heart: '❤️', club: '♣️️️', diamond: '♦️️' };
 const SUIT_ORDER = { spade: 0, club: 1, heart: 2, diamond: 3 };
 const SUIT_COLOR_GROUP = { spade: 0, club: 0, heart: 1, diamond: 1 }; 
 const BLACK_SUITS = ['spade', 'club'];
@@ -1344,7 +1344,7 @@ function openOpponentHandPicker(targetPId, mode) {
     dialog.setAttribute('aria-modal', 'true');
     const title = mode === 'gluttony'
         ? '🍖 グラトニー：抜き取るカードを選択'
-        : (mode === 'club' ? '♣️ 引くカードを選択' : '🃏 相手の手札から引くカードを選択');
+        : (mode === 'club' ? '♣️️️ 引くカードを選択' : '🃏 相手の手札から引くカードを選択');
     dialog.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <h2>${title}</h2>
@@ -1611,9 +1611,8 @@ function startGame() {
     initPlayers();
     createDeck();
     
-    const diffText = cpuDifficulty === 'counter' ? '🛡 温存・逆転型' : (cpuDifficulty === 'hard' ? '🔥 ハード' : '🟢 ノーマル');
     const jokerText = jokerRuleSetting === 'all' ? '🃏🍖🦅 全てあり' : (jokerRuleSetting === 'joker_only' ? '🃏 ジョーカーのみ' : '🚫 なし');
-    addLog(`ゲームを開始します！(CPU思考: ${diffText} / 特殊ルール: ${jokerText})`, 'important');
+    addLog(`ゲームを開始します！（特殊ルール: ${jokerText}）`, 'important');
     
     for (let p of players) {
         for (let i = 0; i < 7; i++) drawCardFromDeckOnly(p);
@@ -1692,7 +1691,7 @@ async function cpuDraw(cpu) {
                 const cardIdx = Math.floor(Math.random() * targetP.hand.length);
                 const card = performDraw(cpu, 'steal', targetP.id, cardIdx);
                 const cardInfo = (networkRole === 'solo' && targetP.id === 0 && card) ? ` [${SUIT_ICONS[card.suit]}${card.val}]` : '';
-                addLog(`✨ ${cpu.name} は ${targetP.name} の手札からカード${cardInfo}を奪いリソースを蓄えた！`, 'summon');
+                addLog(`✨ ${cpu.name} は ${targetP.name} の手札からカード${cardInfo}を1枚引いた！`, 'summon');
                 addLog(`🔄 ${targetP.name} は山札からカードを1枚補充した。`);
                 return;
             }
@@ -1845,7 +1844,7 @@ function handleClubChooseEffect(choice) {
         const totalUnits = players.reduce((sum, pl) => sum + pl.field.length, 0);
         if (totalUnits > 0) {
             currentPhase = 'CLUB_SELECT_DESTROY_TARGET';
-            addLog(`♣効果：効果破壊するフィールド上のユニットを選択してください。`, 'important');
+            addLog(`♣️️効果：効果破壊するフィールド上のユニットを選択してください。`, 'important');
         } else {
             alert("フィールド上に破壊できるユニットが存在しません。1ドローを選択します。");
             currentPhase = 'CLUB_DRAW_CHOICE';
@@ -1860,7 +1859,7 @@ function handleClubDrawFromDeck() {
     const p = players[turnIndex];
     const card = performDraw(p, 'deck');
     const cardInfo = (networkRole === 'solo' && card) ? ` [${SUIT_ICONS[card.suit]}${card.val}]` : '';
-    addLog(`♣️効果発動！ ${p.name} は山札からカード${cardInfo}を1枚引いた。`, 'attack');
+    addLog(`♣️️️効果発動！ ${p.name} は山札からカード${cardInfo}を1枚引いた。`, 'attack');
     afterClubDraw();
 }
 
@@ -1912,7 +1911,7 @@ function handleClubStealCard(targetPId, cardIdx) {
 
     const card = performDraw(p, 'steal', targetPId, cardIdx);
     const cardInfo = (networkRole === 'solo' && card) ? ` [${SUIT_ICONS[card.suit]}${card.val}]` : '';
-    addLog(`♣効果発動！ ${p.name} は ${targetP.name} の手札からカード${cardInfo}を1枚引いた！`, 'attack');
+    addLog(`♣️️効果発動！ ${p.name} は ${targetP.name} の手札からカード${cardInfo}を1枚引いた！`, 'attack');
     addLog(`🔄 ${targetP.name} は山札からカードを1枚補充した。`);
     afterClubDraw();
 }
@@ -1931,7 +1930,7 @@ function handleSelectClubDestroyTarget(targetPId, uIdx) {
     registerUnitDefeatEffect(targetPId, targetUnit);
     sendUnitToGraveyard(targetUnit);
     targetP.field.splice(uIdx, 1);
-    addLog(`💥 ♣️効果発動！ ${targetP.name} の ${uName} を効果破壊した！（被ダメージ0点）`, 'attack');
+    addLog(`💥 ♣️️️効果発動！ ${targetP.name} の ${uName} を効果破壊した！（被ダメージ0点）`, 'attack');
 
     renderBoard();
     finishTurn();
@@ -2074,7 +2073,7 @@ function handleSummonBeast() {
     const c2 = p.hand[selectedHandIndices[1]];
 
     if (c1.val !== c2.val || !isSameColor(c1.suit, c2.suit)) {
-        alert("同じ数字かつ同色のペア（♠/♣️ または ❤️/♦）を選んでください。");
+        alert("同じ数字かつ同色のペア（♠️/♣️️️ または ❤️/♦️）を選んでください。");
         return;
     }
 
@@ -2548,7 +2547,7 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit) {
                     registerUnitDefeatEffect(target.player.id, target.unit);
                     sendUnitToGraveyard(target.unit);
                     target.player.field.splice(target.uIdx, 1);
-                    addLog(`💥 ♣️効果発動！ ${attackerP.name} は ${target.player.name} の ${targetUName} を効果破壊した！（被ダメージ0点）`, 'attack');
+                    addLog(`💥 ♣️️️効果発動！ ${attackerP.name} は ${target.player.name} の ${targetUName} を効果破壊した！（被ダメージ0点）`, 'attack');
                     currentPhase = 'WAIT';
                     renderBoard();
                     await cpuSleep(800);
@@ -2565,20 +2564,20 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit) {
 
                     if (gyPairChoice !== -1) {
                         performDraw(attackerP, 'graveyard', null, null, gyPairChoice);
-                        addLog(`♣効果発動！ ${attackerP.name} は墓地から手札とペアになるカードを引き当てた！`, 'attack');
+                        addLog(`♣️️効果発動！ ${attackerP.name} は墓地から手札とペアになるカードを引き当てた！`, 'attack');
                     } else if (livingOpponents.length > 0) {
                         livingOpponents.sort((a, b) => b.hand.length - a.hand.length || b.hp - a.hp);
                         const targetP = livingOpponents[0];
                         const cardIdx = Math.floor(Math.random() * targetP.hand.length);
                         const card = performDraw(attackerP, 'steal', targetP.id, cardIdx);
                         const cardInfo = (networkRole === 'solo' && targetP.id === 0 && card) ? ` [${SUIT_ICONS[card.suit]}${card.val}]` : '';
-                        addLog(`♣️効果発動！ ${attackerP.name} は ${targetP.name} の手札からカード${cardInfo}を1枚引いた！`, 'attack');
+                        addLog(`♣️️️効果発動！ ${attackerP.name} は ${targetP.name} の手札からカード${cardInfo}を1枚引いた！`, 'attack');
                         addLog(`🔄 ${targetP.name} は山札からカードを1枚補充した。`);
                     } else if (graveyard.length > 0) {
                         performDraw(attackerP, 'graveyard', null, null, 0);
                     } else {
                         performDraw(attackerP, 'deck');
-                        addLog(`♣効果発動！ ${attackerP.name} は山札から1枚引いた。`, 'attack');
+                        addLog(`♣️️効果発動！ ${attackerP.name} は山札から1枚引いた。`, 'attack');
                     }
                     currentPhase = 'WAIT';
                     renderBoard();
@@ -2588,7 +2587,7 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit) {
                 }
             } else {
                 currentPhase = 'CLUB_CHOICE';
-                addLog(`♣️効果発動！ 発動する効果を選択してください。`, 'important');
+                addLog(`♣️️効果発動！ 発動する効果を選択してください。`, 'important');
                 renderBoard();
                 return;
             }
@@ -2646,7 +2645,7 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit) {
             }
 
             if (attackerUnit.suit === 'diamond' && defenderP.alive) {
-                addLog(`♦️効果発動！ ${defenderP.name} に追加1ダメージ！`, 'attack');
+                addLog(`♦️️️効果発動！ ${defenderP.name} に追加1ダメージ！`, 'attack');
                 defenderP.hp -= 1;
             }
 
@@ -2848,7 +2847,6 @@ async function cpuPlaySummon(cpu) {
                     summonBeast(cpu, [bestPair.i, bestPair.j], bestPair.suit, bestPair.val);
                     summoned = true;
                 } else {
-                    addLog(`🛡️ ${cpu.name} は戦力を温存し、手札を蓄える選択をした。`);
                 }
             }
 
@@ -2893,10 +2891,8 @@ async function cpuPlaySummon(cpu) {
         }
     }
 
-    if (!summoned && cpuDifficulty !== 'counter') {
-        addLog(`${cpu.name} は召喚をスキップした。`);
-    } else if (!summoned && currentPhase === 'SUMMON') {
-        addLog(`⏳ ${cpu.name} は戦力を温存し、召喚をスキップした。`);
+    if (!summoned) {
+        addLog(`${cpu.name} は召喚を行いませんでした。`);
     }
 
     renderBoard();
@@ -3092,7 +3088,7 @@ async function cpuPlayAttack(cpu) {
         const best = possibleAttacks[0];
         await executeAttack(cpu, best.myUnit, best.enemy, best.unit);
     } else {
-        addLog(`🛡 ${cpu.name} は戦略的判断により攻撃をスキップした。`);
+        addLog(`${cpu.name} は攻撃を行いませんでした。`);
         await cpuSleep(600);
         finishTurn();
     }

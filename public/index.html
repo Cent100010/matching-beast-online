@@ -1053,6 +1053,69 @@
   }
 </style>
 
+
+<style id="direct-attack-animation-styles">
+  /* ダイレクトアタックを受けたプレイヤー情報欄に直撃演出を重ねる */
+  .direct-attack-impact {
+    position: fixed !important;
+    z-index: 2600 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    pointer-events: none !important;
+    overflow: hidden;
+    border: 3px solid rgba(255, 65, 75, .98);
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(115, 0, 12, .18), rgba(255, 25, 45, .48), rgba(115, 0, 12, .2));
+    box-shadow: 0 0 0 2px rgba(255,255,255,.2) inset, 0 0 26px rgba(255,35,55,.9);
+    transform-origin: center;
+    animation: direct-attack-impact 820ms cubic-bezier(.2,.75,.25,1) forwards;
+    will-change: transform, opacity, filter;
+  }
+  .direct-attack-impact::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(135deg, transparent 0 12px, rgba(255,255,255,.14) 12px 16px);
+    opacity: .7;
+  }
+  .direct-attack-impact-label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    max-width: 96%;
+    padding: 7px 11px;
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: 8px;
+    background: rgba(74, 0, 8, .92);
+    color: #fff;
+    font-size: clamp(12px, 3.2vw, 19px);
+    font-weight: 900;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-shadow: 0 2px 4px #000, 0 0 8px rgba(255,70,70,.9);
+    box-shadow: 0 3px 12px rgba(0,0,0,.5);
+  }
+  .direct-attack-impact-label strong {
+    color: #ffeb3b;
+    font-size: 1.12em;
+  }
+  @keyframes direct-attack-impact {
+    0%   { opacity: 0; transform: scale(.88) translateX(0); filter: brightness(1); }
+    12%  { opacity: 1; transform: scale(1.025) translateX(-5px); filter: brightness(1.8); }
+    24%  { opacity: 1; transform: scale(1.015) translateX(5px); filter: brightness(1.45); }
+    36%  { opacity: .98; transform: scale(1.01) translateX(-3px); filter: brightness(1.25); }
+    52%  { opacity: .9; transform: scale(1) translateX(2px); filter: brightness(1.1); }
+    100% { opacity: 0; transform: scale(1.04) translateX(0); filter: brightness(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .direct-attack-impact { animation-duration: 300ms; }
+  }
+</style>
+
 </head>
 <body>
 <div id="game-container">
@@ -1303,6 +1366,9 @@ let originalBrowserAlert = null;
 let defeatEffectSequence = 0;
 let lastDefeatEffect = null;
 let lastSeenDefeatEffectId = 0;
+let directAttackEffectSequence = 0;
+let lastDirectAttackEffect = null;
+let lastSeenDirectAttackEffectId = 0;
 
 const cpuSleep = async (ms) => {
     if (isGameOver) return;
@@ -1602,6 +1668,9 @@ function startGame() {
     defeatEffectSequence = 0;
     lastDefeatEffect = null;
     lastSeenDefeatEffectId = 0;
+    directAttackEffectSequence = 0;
+    lastDirectAttackEffect = null;
+    lastSeenDirectAttackEffectId = 0;
     document.getElementById('game-play-layout').classList.add('game-active');
     document.getElementById('setup-panel').style.display = 'none';
     document.getElementById('online-panel').classList.add('match-started');
@@ -2461,6 +2530,47 @@ function registerUnitDefeatEffect(playerId, unit) {
     playUnitDefeatAnimation(playerId, unitKey);
 }
 
+function playDirectAttackAnimation(targetPlayerId, damage = 2) {
+    const targetArea = Array.from(document.querySelectorAll('.player-area[data-player-id], .npc-area[data-player-id]'))
+        .find(node => node.dataset.playerId === String(targetPlayerId));
+    if (!targetArea) return;
+
+    const rect = targetArea.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const effect = document.createElement('div');
+    effect.className = 'direct-attack-impact';
+    effect.setAttribute('aria-hidden', 'true');
+    effect.style.left = `${rect.left}px`;
+    effect.style.top = `${rect.top}px`;
+    effect.style.width = `${rect.width}px`;
+    effect.style.height = `${rect.height}px`;
+
+    const label = document.createElement('div');
+    label.className = 'direct-attack-impact-label';
+    const title = document.createElement('span');
+    title.textContent = '⚔️ 直撃！';
+    const damageText = document.createElement('strong');
+    damageText.textContent = `−${Math.abs(Number(damage) || 2)} HP`;
+    label.append(title, damageText);
+    effect.appendChild(label);
+
+    effect.addEventListener('animationend', event => {
+        if (event.target === effect) effect.remove();
+    });
+    document.body.appendChild(effect);
+}
+
+function registerDirectAttackEffect(attackerPlayerId, targetPlayerId, damage) {
+    lastDirectAttackEffect = {
+        id: ++directAttackEffectSequence,
+        attackerPlayerId,
+        targetPlayerId,
+        damage
+    };
+    playDirectAttackAnimation(targetPlayerId, damage);
+}
+
 function checkPlayerDefeat(p) {
     if (p.hp <= 0 && p.alive) {
         p.alive = false;
@@ -2516,6 +2626,7 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit) {
         const dmg = 2;
         
         addLog(`⚔ ${attackerP.name} の ${uName} が ${defenderP.name} にダイレクトアタック！(${dmg}ダメージ)`, 'attack');
+        registerDirectAttackEffect(attackerP.id, defenderP.id, dmg);
         defenderP.hp -= dmg;
         
         checkPlayerDefeat(defenderP);
@@ -3247,6 +3358,7 @@ function renderBoard() {
         const isCurrentTurn = p.id === turnIndex;
         const area = document.createElement('div');
         area.className = (isPlayer ? 'player-area' : 'npc-area') + ` seat-${p.id}`;
+        area.dataset.playerId = String(p.id);
         if (isCurrentTurn) area.classList.add('my-turn');
 
         let handHtml = '';
@@ -3530,7 +3642,7 @@ function makeNetworkSnapshot() {
     return {
       players, deckCount: deck.length, graveyard, turnIndex, currentPhase,
       selectedHandIndices, selectedAttackerIndex, isGameOver, isGameStarted,
-      lastDefeatEffect,
+      lastDefeatEffect, lastDirectAttackEffect,
       isFirstRound, cpuDifficulty, jokerRuleSetting, gameStartHp,
       logs: box ? Array.from(box.children).map(el => ({ text: el.innerText, className: el.className })) : []
     };
@@ -3541,6 +3653,9 @@ function broadcastNetworkState() {
 }
 function applyNetworkSnapshot(state) {
     if (networkRole !== 'client' || !state) return;
+    if (state.isGameStarted && !isGameStarted) {
+        lastSeenDirectAttackEffectId = 0;
+    }
     remoteStateApplying = true;
     try {
       // 前の盤面DOMが残っている間に、ホストから届いた撃破演出を再生する。
@@ -3548,6 +3663,11 @@ function applyNetworkSnapshot(state) {
       if (defeatEffect && Number(defeatEffect.id) > lastSeenDefeatEffectId) {
         playUnitDefeatAnimation(defeatEffect.playerId, defeatEffect.unitKey);
         lastSeenDefeatEffectId = Number(defeatEffect.id);
+      }
+      const directAttackEffect = state.lastDirectAttackEffect;
+      if (directAttackEffect && Number(directAttackEffect.id) > lastSeenDirectAttackEffectId) {
+        playDirectAttackAnimation(directAttackEffect.targetPlayerId, directAttackEffect.damage);
+        lastSeenDirectAttackEffectId = Number(directAttackEffect.id);
       }
       players = state.players || [];
       deck = Array.from({length: Math.max(0, state.deckCount || 0)}, () => ({suit:'spade', val:1, id:'hidden-deck'}));

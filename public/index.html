@@ -1311,12 +1311,7 @@
 <ul class="rulebook-list">
 <li><strong>♠️ スペード：</strong>常に攻撃力・防御力が+1されます。</li>
 <li><strong>❤️ ハート：</strong>撃破可能な攻撃を1回耐えてタップ状態になります。タップ状態の時に撃破可能な攻撃を受けると撃破されます。</li>
-<li><strong>♣️️ クラブ：</strong>自分の♣️️属性ユニットがダイレクトアタックに成功すると、次のどちらかを選びます。
-        <ul class="rulebook-sublist">
-<li>場のユニット1体を破壊する（通常の撃破ダメージは発生しません）。</li>
-<li>カードを1枚引く。山札・相手の手札・墓地の上2枚から選べます。</li>
-</ul>
-      </li>
+<li><strong>♣️️ クラブ：</strong>自分の♣️️属性ユニットがダイレクトアタックに成功すると、相手プレイヤーの場にあるユニット1体を選んで効果破壊します（通常の撃破ダメージは発生しません）。相手プレイヤー全員の場にユニットがいない場合、破壊効果はスキップします。その後、自分はカードを1枚引きます。ドロー元は山札・相手の手札・墓地の上2枚から選べます。</li>
 <li><strong>♦️ ダイヤ：</strong>自分の♦️属性ユニットが相手ユニットを撃破したとき、その持ち主に追加で1ダメージを与えます。</li>
 </ul>
 </section>
@@ -1905,23 +1900,6 @@ function handleStealCard(targetPId, cardIdx) {
     renderBoard();
 }
 
-function handleClubChooseEffect(choice) {
-    const p = players[turnIndex];
-    if (choice === 'destroy') {
-        const totalUnits = players.reduce((sum, pl) => sum + pl.field.length, 0);
-        if (totalUnits > 0) {
-            currentPhase = 'CLUB_SELECT_DESTROY_TARGET';
-            addLog(`♣️️効果：効果破壊するフィールド上のユニットを選択してください。`, 'important');
-        } else {
-            alert("フィールド上に破壊できるユニットが存在しません。1ドローを選択します。");
-            currentPhase = 'CLUB_DRAW_CHOICE';
-        }
-    } else if (choice === 'draw') {
-        currentPhase = 'CLUB_DRAW_CHOICE';
-    }
-    renderBoard();
-}
-
 function handleClubDrawFromDeck() {
     const p = players[turnIndex];
     const card = performDraw(p, 'deck');
@@ -1989,18 +1967,21 @@ function afterClubDraw() {
 }
 
 function handleSelectClubDestroyTarget(targetPId, uIdx) {
+    if (currentPhase !== 'CLUB_SELECT_DESTROY_TARGET') return;
     const targetP = players[targetPId];
-    if (!targetP || !targetP.field[uIdx]) return;
+    const attackerP = players[turnIndex];
+    if (!targetP || !attackerP || targetP.id === attackerP.id || !targetP.alive || !targetP.field[uIdx]) return;
     const targetUnit = targetP.field[uIdx];
     const uName = defenderUnitName(targetUnit);
 
     registerUnitDefeatEffect(targetPId, targetUnit);
     sendUnitToGraveyard(targetUnit);
     targetP.field.splice(uIdx, 1);
-    addLog(`💥 ♣️️️効果発動！ ${targetP.name} の ${uName} を効果破壊した！（被ダメージ0点）`, 'attack');
+    addLog(`💥 ♣️️️効果発動！ ${targetP.name} の ${uName} を効果破壊した！（通常の撃破ダメージなし）`, 'attack');
+    addLog(`♣️️ 効果：続けてカードを1枚引いてください。`, 'important');
 
+    currentPhase = 'CLUB_DRAW_CHOICE';
     renderBoard();
-    finishTurn();
 }
 
 async function finishTurn() {
@@ -2641,67 +2622,50 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit) {
         }
 
         if (attackerUnit.suit === 'club') {
+            const opponentsWithUnits = players.filter(pl =>
+                pl.id !== attackerP.id && pl.alive && pl.field.length > 0
+            );
+
             if (attackerP.isCPU) {
-                const allUnits = [];
-                players.forEach(p => {
-                    p.field.forEach((u, uIdx) => {
-                        allUnits.push({ player: p, unit: u, uIdx: uIdx });
+                // CPUも人間と同じ順番で、相手ユニットの効果破壊→自分の1ドローを行う。
+                const destroyableUnits = [];
+                opponentsWithUnits.forEach(pl => {
+                    pl.field.forEach((unit, uIdx) => {
+                        destroyableUnits.push({ player: pl, unit, uIdx });
                     });
                 });
 
-                const enemyUnits = allUnits.filter(item => item.player.id !== attackerP.id && item.player.alive);
-
-                if (enemyUnits.length > 0) {
-                    enemyUnits.sort((a, b) => b.unit.atk - a.unit.atk);
-                    const target = enemyUnits[0];
+                if (destroyableUnits.length > 0) {
+                    destroyableUnits.sort((a, b) => getUnitAttackPower(b.unit) - getUnitAttackPower(a.unit));
+                    const target = destroyableUnits[0];
                     const targetUName = defenderUnitName(target.unit);
                     registerUnitDefeatEffect(target.player.id, target.unit);
                     sendUnitToGraveyard(target.unit);
                     target.player.field.splice(target.uIdx, 1);
-                    addLog(`💥 ♣️️️効果発動！ ${attackerP.name} は ${target.player.name} の ${targetUName} を効果破壊した！（被ダメージ0点）`, 'attack');
-                    currentPhase = 'WAIT';
-                    renderBoard();
-                    await cpuSleep(800);
-                    finishTurn();
-                    return;
+                    addLog(`💥 ♣️️️効果発動！ ${attackerP.name} は ${target.player.name} の ${targetUName} を効果破壊した！（通常の撃破ダメージなし）`, 'attack');
                 } else {
-                    const livingOpponents = players.filter(pl => pl.id !== attackerP.id && pl.alive && pl.hand.length > 0);
-                    
-                    let gyPairChoice = -1;
-                    if (graveyard.length > 0) {
-                        if (checkPairWithHand(attackerP.hand, graveyard[graveyard.length - 1])) gyPairChoice = 0;
-                        else if (graveyard.length >= 2 && checkPairWithHand(attackerP.hand, graveyard[graveyard.length - 2])) gyPairChoice = 1;
-                    }
-
-                    if (gyPairChoice !== -1) {
-                        performDraw(attackerP, 'graveyard', null, null, gyPairChoice);
-                        addLog(`♣️️効果発動！ ${attackerP.name} は墓地から手札とペアになるカードを引き当てた！`, 'attack');
-                    } else if (livingOpponents.length > 0) {
-                        livingOpponents.sort((a, b) => b.hand.length - a.hand.length || b.hp - a.hp);
-                        const targetP = livingOpponents[0];
-                        const cardIdx = Math.floor(Math.random() * targetP.hand.length);
-                        const card = performDraw(attackerP, 'steal', targetP.id, cardIdx);
-                        const cardInfo = (networkRole === 'solo' && targetP.id === 0 && card) ? ` [${SUIT_ICONS[card.suit]}${card.val}]` : '';
-                        addLog(`♣️️️効果発動！ ${attackerP.name} は ${targetP.name} の手札からカード${cardInfo}を1枚引いた！`, 'attack');
-                        addLog(`🔄 ${targetP.name} は山札からカードを1枚補充した。`);
-                    } else if (graveyard.length > 0) {
-                        performDraw(attackerP, 'graveyard', null, null, 0);
-                    } else {
-                        performDraw(attackerP, 'deck');
-                        addLog(`♣️️効果発動！ ${attackerP.name} は山札から1枚引いた。`, 'attack');
-                    }
-                    currentPhase = 'WAIT';
-                    renderBoard();
-                    await cpuSleep(800);
-                    finishTurn();
-                    return;
+                    addLog(`♣️️ 効果：相手プレイヤー全員の場にユニットがいないため、破壊効果をスキップした。`, 'important');
                 }
-            } else {
-                currentPhase = 'CLUB_CHOICE';
-                addLog(`♣️️効果発動！ 発動する効果を選択してください。`, 'important');
+
+                await cpuDraw(attackerP);
+                addLog(`♣️️ 効果：${attackerP.name} は続けてカードを1枚引いた。`, 'attack');
+                currentPhase = 'WAIT';
                 renderBoard();
+                await cpuSleep(800);
+                finishTurn();
                 return;
             }
+
+            if (opponentsWithUnits.length > 0) {
+                currentPhase = 'CLUB_SELECT_DESTROY_TARGET';
+                addLog(`♣️️ 効果：相手プレイヤーの場から、効果破壊するユニットを1体選んでください。`, 'important');
+            } else {
+                addLog(`♣️️ 効果：相手プレイヤー全員の場にユニットがいないため、破壊効果をスキップした。`, 'important');
+                currentPhase = 'CLUB_DRAW_CHOICE';
+                addLog(`♣️️ 効果：続けてカードを1枚引いてください。`, 'important');
+            }
+            renderBoard();
+            return;
         }
 
         currentPhase = 'WAIT';
@@ -3274,7 +3238,7 @@ function createUnitHtml(unit, pId, uIdx) {
                 clickAttr = `onclick="networkAttack(${pId}, ${uIdx})"`;
             }
         }
-    } else if (isMyTurn && currentPhase === 'CLUB_SELECT_DESTROY_TARGET') {
+    } else if (isMyTurn && currentPhase === 'CLUB_SELECT_DESTROY_TARGET' && isEnemy && enemyPlayer.alive) {
         targetClass = ' targetable';
         clickAttr = `onclick="handleSelectClubDestroyTarget(${pId}, ${uIdx})"`;
     } else if (isMyTurn && currentPhase === 'GLUTTONY_SACRIFICE' && isOwner) {
@@ -3287,10 +3251,10 @@ function createUnitHtml(unit, pId, uIdx) {
     const cardsText = unit.cards ? unit.cards.map(c => `${SUIT_ICONS[c.suit]}${c.val}`).join(' ') : '';
     const specialClass = unit.isAdvent ? ' advent-unit' : (unit.isGluttony ? ' gluttony-unit' : (unit.isJoker ? ' joker-unit' : ''));
 
-    const adventAttackedBadge = unit.isAdvent && unit.adventAttacked
-        ? ` <span style="color:#ffcc80; font-size:9px;">(攻撃後)</span>`
-        : '';
     const displayedAttackPower = getUnitAttackPower(unit);
+    const adventAttackedBadge = unit.isAdvent && unit.adventAttacked
+        ? ` <span style="color:#ffcc80; font-size:9px;">(攻${displayedAttackPower})</span>`
+        : '';
     const cannotAtkBadge = unit.cannotAttack ? ' <span style="color:#ff5252; font-size:9px;">🚫</span>' : '';
 
     const animationDataAttrs = `data-player-id="${pId}" data-unit-key="${getUnitAnimationKey(unit)}"`;
@@ -3339,7 +3303,6 @@ function renderBoard() {
     if (currentPhase === 'DRAW_CHOICE') phaseText = 'ドロー選択';
     else if (currentPhase === 'SELECT_TARGET_HAND') phaseText = '相手の手札を選択';
     else if (currentPhase === 'SELECT_GRAVEYARD_CARD') phaseText = '墓地から選択';
-    else if (currentPhase === 'CLUB_CHOICE') phaseText = 'クラブ効果：効果選択';
     else if (currentPhase === 'CLUB_DRAW_CHOICE') phaseText = 'クラブ効果：ドロー選択';
     else if (currentPhase === 'CLUB_SELECT_TARGET_HAND') phaseText = 'クラブ効果：相手の手札を選択';
     else if (currentPhase === 'CLUB_SELECT_GRAVEYARD_CARD') phaseText = 'クラブ効果：墓地から選択';
@@ -3465,10 +3428,8 @@ function renderBoard() {
                         }
                         actionHtml += `<button onclick="handleCancelGraveyardChoice()">もとに戻る</button>`;
                     }
-                } else if (currentPhase === 'CLUB_CHOICE') {
-                    actionHtml += `<button class="btn-attack" onclick="handleClubChooseEffect('destroy')">💥 相手ユニットを1体効果破壊</button>`;
-                    actionHtml += `<button class="btn-action" onclick="handleClubChooseEffect('draw')">📥 カードを1枚引く</button>`;
                 } else if (currentPhase === 'CLUB_DRAW_CHOICE') {
+                    actionHtml += `<span style="font-size:11px; color:#ffeb3b; align-self:center;">💡 ドローするカードの入手先を選んでください</span>`;
                     actionHtml += `<button class="btn-action" onclick="handleClubDrawFromDeck()">📥 山札から引く</button>`;
                     actionHtml += `<button class="btn-pig" onclick="handleClubSelectStealMode()">🃏 相手の手札から引く</button>`;
                     const gyDisabled = graveyard.length === 0 ? 'disabled' : '';
@@ -3477,7 +3438,7 @@ function renderBoard() {
                     actionHtml += `<span style="font-size:11px; color:#ffeb3b; align-self:center;">💡 相手の情報欄の裏向きカードを押し、表示された一覧から1枚選んでください</span>`;
                     actionHtml += `<button onclick="handleCancelClubStealMode()">もとに戻る</button>`;
                 } else if (currentPhase === 'CLUB_SELECT_DESTROY_TARGET') {
-                    actionHtml += `<span style="font-size:11px; color:#ffeb3b; align-self:center;">💡 破壊するフィールド上のユニットをクリックしてください</span>`;
+                    actionHtml += `<span style="font-size:11px; color:#ffeb3b; align-self:center;">💡 相手プレイヤーの場にあるユニットをクリックしてください</span>`;
                 } else if (currentPhase === 'SUMMON') {
                     actionHtml += `<button class="btn-action" onclick="handleSummonBeast()">✨ ビースト召喚</button>`;
                     actionHtml += `<button class="btn-pig" onclick="handleSummonPig()">🐷 ブタ召喚</button>`;
@@ -3570,7 +3531,7 @@ function renderBoard() {
 const NETWORK_ACTIONS = [
   'toggleSelectHand','handleDrawFromDeck','handleSelectStealMode','handleDrawFromGraveyard',
   'handlePickGraveyardCard','handleCancelGraveyardChoice','handleCancelStealMode','handleStealCard',
-  'handleClubChooseEffect','handleClubDrawFromDeck','handleClubSelectStealMode','handleClubDrawFromGraveyard',
+  'handleClubDrawFromDeck','handleClubSelectStealMode','handleClubDrawFromGraveyard',
   'handleClubPickGraveyardCard','handleCancelClubGraveyardChoice','handleCancelClubStealMode','handleClubStealCard',
   'handleSelectClubDestroyTarget','handleGluttonySacrifice','handleSummonBeast','handleSummonPig',
   'handleSummonJoker','handleSelectGluttonyTarget','handleCancelGluttonySteal','handleGluttonyStealCard',

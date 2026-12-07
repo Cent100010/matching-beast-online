@@ -138,6 +138,7 @@
     .unit.advent-unit { border-color: #009688; background: rgba(0, 150, 136, 0.35); color: #80cbc4; box-shadow: 0 0 6px rgba(0, 150, 136, 0.6); }
     
     .unit.tapped { opacity: 0.5; transform: rotate(10deg); }
+    .unit.advent-attacked { opacity: 0.82; filter: saturate(0.8); }
     .unit.targetable { animation: pulse 1s infinite alternate; border-color: #ffeb3b; box-shadow: 0 0 10px #ffeb3b; }
     .unit.tapped.targetable { animation: pulse-tapped 1s infinite alternate; }
 
@@ -1289,7 +1290,7 @@
 <div class="rulebook-card">
 <h4>アドベントビースト 🦅　手札1枚＋墓地のカード1枚</h4>
       手札1枚をコストにし、墓地の上から2枚のうち1枚を選んで組み合わせます。残った墓地のカードは山札に加え、山札と一緒にシャッフルします。攻撃力・属性は選んだ墓地カードを基準に決まります。<strong>生存プレイヤーが3人以上</strong>で、墓地にカードがある場合に召喚できます。<br/>
-<strong>攻撃後に防御力が0</strong>（♠️スペード属性なら<strong>1</strong>）になります。属性相性は引き続き適用されます。
+<strong>攻撃後に攻撃力が0</strong>になります（♠️スペード属性は<strong>1</strong>）。防御力は変化せず、そのまま維持されます。
     </div>
 <p>特殊ビーストが戦闘で倒された場合、持ち主への通常の撃破ダメージは発生しません。</p>
 </section>
@@ -2148,7 +2149,7 @@ function summonBeast(p, indices, mainSuit, val) {
         val: val,
         atk: atk,
         isTapped: false,
-        isDefZero: false,
+        adventAttacked: false,
         cannotAttack: false,
         cards: cards
     });
@@ -2179,7 +2180,7 @@ function summonPig(p, indices) {
         suit: null,
         atk: 0.5,
         isTapped: false,
-        isDefZero: false,
+        adventAttacked: false,
         cannotAttack: false,
         cards: cards
     });
@@ -2226,7 +2227,7 @@ function summonJoker(p, handIndex) {
         val: val,
         atk: atk,
         isTapped: false,
-        isDefZero: false,
+        adventAttacked: false,
         cannotAttack: false,
         cards: [gachaCard, costCard]
     });
@@ -2286,7 +2287,7 @@ function handleGluttonyStealCard(targetPId, cardIdx) {
         val: val,
         atk: atk,
         isTapped: false,
-        isDefZero: false,
+        adventAttacked: false,
         cannotAttack: false,
         justSummoned: true,
         cards: [stolenCard, costCard]
@@ -2361,7 +2362,7 @@ function handlePickAdventGraveyardCard(choice) {
         val: val,
         atk: atk,
         isTapped: false,
-        isDefZero: false,
+        adventAttacked: false,
         cannotAttack: false,
         cards: [selectedCard, costCard]
     });
@@ -2401,7 +2402,7 @@ async function enterAttackPhase() {
     const canAttackUnits = p.field.filter(u => !u.cannotAttack);
     if (canAttackUnits.length === 0) {
         if (p.field.length > 0) {
-            addLog(`${p.name} の場のユニットはすべて攻撃不能状態のため、攻撃フェイズをスキップします。`);
+            addLog(`${p.name} の場に攻撃可能なユニットがいないため、攻撃フェイズをスキップします。`);
         } else {
             addLog(`${p.name} の場に攻撃可能なユニットがいません。`);
         }
@@ -2445,14 +2446,22 @@ function isAdvantageous(s1, s2) {
     return false;
 }
 
-function applyAdventPostAttackPenalty(attackerP, attackerUnit) {
-    if (!attackerUnit || !attackerUnit.isAdvent || attackerUnit.isDefZero) return;
+function getUnitAttackPower(unit) {
+    if (!unit) return 0;
+    if (unit.isAdvent && unit.adventAttacked) {
+        return unit.suit === 'spade' ? 1 : 0;
+    }
+    return unit.atk;
+}
 
-    // スペード属性の常時+1は攻撃後も防御力に残る。
-    attackerUnit.isDefZero = true;
-    const remainingDefense = attackerUnit.suit === 'spade' ? 1 : 0;
+function applyAdventPostAttackPenalty(attackerP, attackerUnit) {
+    if (!attackerUnit || !attackerUnit.isAdvent || attackerUnit.adventAttacked) return;
+
+    // 攻撃後も行動可能。攻撃力だけを低下させ、スペードは1、それ以外は0にする。
+    attackerUnit.adventAttacked = true;
     const unitName = defenderUnitName(attackerUnit);
-    addLog(`🦅 ${attackerP.name} の ${unitName} は攻撃後、防御力が${remainingDefense}になった！`, 'important');
+    const remainingAtk = getUnitAttackPower(attackerUnit);
+    addLog(`🦅 ${attackerP.name} の ${unitName} は攻撃後、攻撃力が${remainingAtk}になった！防御力は維持され、以後も通常攻撃・ダイレクトアタックが可能。`, 'important');
 }
 
 function sendUnitToGraveyard(unit) {
@@ -2702,8 +2711,8 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit) {
         return;
     }
 
-    let atkPower = attackerUnit.atk;
-    let defPower = defenderUnit.isGluttony ? 8 : (defenderUnit.isDefZero ? (defenderUnit.suit === 'spade' ? 1 : 0) : defenderUnit.atk);
+    let atkPower = getUnitAttackPower(attackerUnit);
+    let defPower = defenderUnit.isGluttony ? 8 : defenderUnit.atk;
     if (defenderUnit.isGluttony && defenderUnit.suit === 'spade') defPower += 1;
 
     if (isAdvantageous(attackerUnit.suit, defenderUnit.suit)) {
@@ -2721,7 +2730,7 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit) {
         return;
     }
 
-    // 攻撃が成立した時点でアドベントの防御力を下げる。攻撃力は維持する。
+    // 攻撃成立後、アドベントの攻撃力だけを低下させる。防御力と攻撃可能状態は維持する。
     applyAdventPostAttackPenalty(attackerP, attackerUnit);
 
     const atkName = defenderUnitName(attackerUnit);
@@ -2883,7 +2892,7 @@ async function cpuPlaySummon(cpu) {
                             if (enemyUnit.type === 'pig' && hasBeastGuard) continue;
 
                             let atkP = advAtk;
-                            let defP = enemyUnit.isGluttony ? 8 : (enemyUnit.isDefZero ? (enemyUnit.suit === 'spade' ? 1 : 0) : enemyUnit.atk);
+                            let defP = enemyUnit.isGluttony ? 8 : enemyUnit.atk;
                             if (enemyUnit.isGluttony && enemyUnit.suit === 'spade') defP += 1;
 
                             if (isAdvantageous(mainSuit, enemyUnit.suit)) atkP += 4;
@@ -2939,7 +2948,7 @@ async function cpuPlaySummon(cpu) {
     if (!summoned) {
         if (cpuDifficulty === 'counter') {
             const aliveOpponents = players.filter(pl => pl.id !== cpu.id && pl.alive);
-            const enemyMaxAtk = Math.max(0, ...aliveOpponents.flatMap(p => p.field.map(u => u.atk)));
+            const enemyMaxAtk = Math.max(0, ...aliveOpponents.flatMap(p => p.field.map(u => getUnitAttackPower(u))));
 
             const isPinch = (cpu.hp <= 4) || (cpu.field.length === 0 && enemyMaxAtk >= 3) || (isLowestHp(cpu) && cpu.hp <= 5);
             const isHandFull = (cpu.hand.length >= 7);
@@ -2968,7 +2977,7 @@ async function cpuPlaySummon(cpu) {
             }
         } else if (cpuDifficulty === 'hard') {
             const aliveOpponents = players.filter(pl => pl.id !== cpu.id && pl.alive);
-            const enemyMaxAtk = Math.max(0, ...aliveOpponents.flatMap(p => p.field.map(u => u.atk)));
+            const enemyMaxAtk = Math.max(0, ...aliveOpponents.flatMap(p => p.field.map(u => getUnitAttackPower(u))));
 
             if (pairs.length > 0) {
                 pairs.sort((a, b) => b.score - a.score);
@@ -3023,7 +3032,7 @@ function cpuSummonGluttony(cpu, costIdx, targetP, stolenCardIdx) {
         val: val,
         atk: atk,
         isTapped: false,
-        isDefZero: false,
+        adventAttacked: false,
         cannotAttack: false,
         justSummoned: true,
         cards: [stolenCard, costCard]
@@ -3062,7 +3071,7 @@ function cpuSummonAdvent(cpu, costIdx, gyChoice) {
         val: val,
         atk: atk,
         isTapped: false,
-        isDefZero: false,
+        adventAttacked: false,
         cannotAttack: false,
         cards: [selectedCard, costCard]
     });
@@ -3101,7 +3110,7 @@ async function cpuPlayAttack(cpu) {
     }
 
     const getPlayerThreatScore = (p) => {
-        const fieldAtk = p.field.reduce((sum, u) => sum + u.atk, 0);
+        const fieldAtk = p.field.reduce((sum, u) => sum + getUnitAttackPower(u), 0);
         const unitCount = p.field.length;
         return fieldAtk * 25 + unitCount * 10 + p.hp * 5 + p.hand.length * 2;
     };
@@ -3149,8 +3158,8 @@ async function cpuPlayAttack(cpu) {
                 for (let u of enemy.field) {
                     if (u.type === 'pig' && hasBeastGuard) continue;
 
-                    let atkP = myUnit.atk;
-                    let defP = u.isGluttony ? 8 : (u.isDefZero ? (u.suit === 'spade' ? 1 : 0) : u.atk);
+                    let atkP = getUnitAttackPower(myUnit);
+                    let defP = u.isGluttony ? 8 : u.atk;
                     if (u.isGluttony && u.suit === 'spade') defP += 1;
 
                     if (isAdvantageous(myUnit.suit, u.suit)) atkP += 4;
@@ -3232,8 +3241,8 @@ function createUnitHtml(unit, pId, uIdx) {
     let enemyDefCalc = 0;
     if (isMyTurn && currentPhase === 'ATTACK' && isEnemy && selectedAttackerIndex !== null && players[turnIndex].field[selectedAttackerIndex]) {
         const myUnit = players[turnIndex].field[selectedAttackerIndex];
-        let atkPower = myUnit.atk;
-        let defPower = unit.isGluttony ? 8 : (unit.isDefZero ? (unit.suit === 'spade' ? 1 : 0) : unit.atk);
+        let atkPower = getUnitAttackPower(myUnit);
+        let defPower = unit.isGluttony ? 8 : unit.atk;
         if (unit.isGluttony && unit.suit === 'spade') defPower += 1;
 
         if (isAdvantageous(myUnit.suit, unit.suit)) atkPower += 4;
@@ -3274,29 +3283,31 @@ function createUnitHtml(unit, pId, uIdx) {
     }
 
     const tappedClass = unit.isTapped ? ' tapped' : '';
+    const attackZeroClass = unit.adventAttacked ? ' advent-attacked' : '';
     const cardsText = unit.cards ? unit.cards.map(c => `${SUIT_ICONS[c.suit]}${c.val}`).join(' ') : '';
     const specialClass = unit.isAdvent ? ' advent-unit' : (unit.isGluttony ? ' gluttony-unit' : (unit.isJoker ? ' joker-unit' : ''));
 
-    const defZeroBadge = unit.isDefZero
-        ? ` <span style="color:#ff5252; font-size:9px;">(防${unit.isAdvent && unit.suit === 'spade' ? 1 : 0})</span>`
+    const adventAttackedBadge = unit.isAdvent && unit.adventAttacked
+        ? ` <span style="color:#ffcc80; font-size:9px;">(攻撃後)</span>`
         : '';
+    const displayedAttackPower = getUnitAttackPower(unit);
     const cannotAtkBadge = unit.cannotAttack ? ' <span style="color:#ff5252; font-size:9px;">🚫</span>' : '';
 
     const animationDataAttrs = `data-player-id="${pId}" data-unit-key="${getUnitAnimationKey(unit)}"`;
     if (unit.type === 'pig') {
-        return `<div class="unit pig${tappedClass}${targetClass}${selectedAttackerClass}${statusBadgeClass}" ${animationDataAttrs} ${clickAttr}>
+        return `<div class="unit pig${tappedClass}${attackZeroClass}${targetClass}${selectedAttackerClass}${statusBadgeClass}" ${animationDataAttrs} ${clickAttr}>
             <div>🐷 ブタ${cannotAtkBadge}</div>
             <div class="revealed-cards">${cardsText}</div>
-            <div>攻: ${unit.atk}</div>
+            <div>攻: ${displayedAttackPower}</div>
         </div>`;
     } else {
         let prefix = unit.isAdvent ? '🦅' : (unit.isGluttony ? '🍖' : (unit.isJoker ? '🃏' : ''));
-        let defText = unit.isGluttony ? ' 防:8' : '';
+        let defText = unit.isGluttony ? ' 防:8' : (unit.isAdvent && unit.adventAttacked ? ` 防:${unit.atk}` : '');
         const labelText = `${prefix}${SUIT_ICONS[unit.suit]} ${unit.val}`;
-        return `<div class="unit ${unit.suit}${specialClass}${tappedClass}${targetClass}${selectedAttackerClass}${statusBadgeClass}" ${animationDataAttrs} ${clickAttr}>
-            <div>${labelText}${defZeroBadge}</div>
+        return `<div class="unit ${unit.suit}${specialClass}${tappedClass}${attackZeroClass}${targetClass}${selectedAttackerClass}${statusBadgeClass}" ${animationDataAttrs} ${clickAttr}>
+            <div>${labelText}${adventAttackedBadge}</div>
             <div class="revealed-cards">${cardsText}</div>
-            <div>攻: ${unit.atk}${defText}</div>
+            <div>攻: ${displayedAttackPower}${defText}</div>
         </div>`;
     }
 }

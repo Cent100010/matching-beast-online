@@ -1291,15 +1291,14 @@
 <h4>アドベントビースト 🦅　手札1枚＋墓地のカード1枚</h4>
       手札1枚をコストにし、墓地の上から2枚のうち1枚を選んで組み合わせます。残った墓地のカードは山札に加え、山札と一緒にシャッフルします。攻撃力・属性は選んだ墓地カードを基準に決まります。<strong>生存プレイヤーが3人以上</strong>で、墓地にカードがある場合に召喚できます。<br/>
 <strong>攻撃後に攻撃力が0</strong>になります（♠️スペード属性は<strong>1</strong>）。防御力は変化せず、そのまま維持されます。
-    </div>
-<p>特殊ビーストが戦闘で倒された場合、持ち主への通常の撃破ダメージは発生しません。</p>
+<p>特殊ビーストが戦闘で倒された場合、持ち主への撃破ダメージは発生しません。</p>
 </section>
 <section class="rulebook-section">
 <h3>5. 戦闘・HPダメージ</h3>
 <ol class="rulebook-list">
 <li>攻撃側の攻撃力と、防御側の防御力を比べます。攻撃力が防御力を下回る場合、その相手には攻撃できません。</li>
 <li>攻撃力が防御力以上なら、通常は防御側ユニットを撃破します。撃破されたユニットを構成するカードは墓地へ送られます。</li>
-<li>通常のビーストやブタが撃破された場合、その持ち主はHPを1失います。特殊ビーストが撃破された場合、通常の撃破ダメージは発生しません。</li>
+<li>通常のビーストやブタが撃破された場合、その持ち主はHPを1失います。特殊ビーストが撃破された場合、撃破ダメージは発生しません。</li>
 <li>場にユニットがいない相手へのダイレクトアタックは、相手のHPを2減らします。</li>
 <li>HPが0以下になったプレイヤーは脱落します。脱落者が出てゲームが続く場合、そのプレイヤーの手札・場のカードと、山札・墓地を合わせてシャッフルし、新しい山札にします。</li>
 </ol>
@@ -1311,7 +1310,7 @@
 <ul class="rulebook-list">
 <li><strong>♠️ スペード：</strong>常に攻撃力・防御力が+1されます。</li>
 <li><strong>❤️ ハート：</strong>撃破可能な攻撃を1回耐えてタップ状態になります。タップ状態の時に撃破可能な攻撃を受けると撃破されます。</li>
-<li><strong>♣️️ クラブ：</strong>自分の♣️️属性ユニットがダイレクトアタックに成功すると、相手プレイヤーの場にあるユニット1体を選んで効果破壊します（通常の撃破ダメージは発生しません）。相手プレイヤー全員の場にユニットがいない場合、破壊効果はスキップします。その後、自分はカードを1枚引きます。ドロー元は山札・相手の手札・墓地の上2枚から選べます。</li>
+<li><strong>♣️️ クラブ：</strong>自分の♣️️属性ユニットがダイレクトアタックに成功すると、まず自分がカードを1枚引きます。続けて、相手プレイヤーの場にあるユニット1体を選んで効果破壊します（撃破ダメージは発生しません）。相手プレイヤー全員の場にユニットがいない場合、破壊効果はスキップします。ドロー元は山札・相手の手札・墓地の上2枚から選べます。</li>
 <li><strong>♦️ ダイヤ：</strong>自分の♦️属性ユニットが相手ユニットを撃破したとき、その持ち主に追加で1ダメージを与えます。</li>
 </ul>
 </section>
@@ -1962,6 +1961,20 @@ function handleClubStealCard(targetPId, cardIdx) {
 }
 
 function afterClubDraw() {
+    const attackerP = players[turnIndex];
+    const opponentsWithUnits = players.filter(pl =>
+        pl.id !== attackerP.id && pl.alive && pl.field.length > 0
+    );
+
+    if (opponentsWithUnits.length > 0) {
+        addLog(`♣️️ 効果：ドロー完了。続けて相手プレイヤーの場から、効果破壊するユニットを1体選んでください。`, 'important');
+        currentPhase = 'CLUB_SELECT_DESTROY_TARGET';
+        renderBoard();
+        return;
+    }
+
+    addLog(`♣️️ 効果：相手プレイヤー全員の場にユニットがいないため、破壊効果をスキップした。`, 'important');
+    currentPhase = 'WAIT';
     renderBoard();
     finishTurn();
 }
@@ -1978,10 +1991,10 @@ function handleSelectClubDestroyTarget(targetPId, uIdx) {
     sendUnitToGraveyard(targetUnit);
     targetP.field.splice(uIdx, 1);
     addLog(`💥 ♣️️️効果発動！ ${targetP.name} の ${uName} を効果破壊した！（通常の撃破ダメージなし）`, 'attack');
-    addLog(`♣️️ 効果：続けてカードを1枚引いてください。`, 'important');
 
-    currentPhase = 'CLUB_DRAW_CHOICE';
+    currentPhase = 'WAIT';
     renderBoard();
+    finishTurn();
 }
 
 async function finishTurn() {
@@ -2622,18 +2635,18 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit) {
         }
 
         if (attackerUnit.suit === 'club') {
-            const opponentsWithUnits = players.filter(pl =>
-                pl.id !== attackerP.id && pl.alive && pl.field.length > 0
-            );
-
             if (attackerP.isCPU) {
-                // CPUも人間と同じ順番で、相手ユニットの効果破壊→自分の1ドローを行う。
+                // 先に1枚ドローし、その後に相手ユニットを効果破壊する。
+                await cpuDraw(attackerP);
+                addLog(`♣️️ 効果：${attackerP.name} はカードを1枚引いた。`, 'attack');
+
                 const destroyableUnits = [];
-                opponentsWithUnits.forEach(pl => {
-                    pl.field.forEach((unit, uIdx) => {
-                        destroyableUnits.push({ player: pl, unit, uIdx });
+                players.filter(pl => pl.id !== attackerP.id && pl.alive && pl.field.length > 0)
+                    .forEach(pl => {
+                        pl.field.forEach((unit, uIdx) => {
+                            destroyableUnits.push({ player: pl, unit, uIdx });
+                        });
                     });
-                });
 
                 if (destroyableUnits.length > 0) {
                     destroyableUnits.sort((a, b) => getUnitAttackPower(b.unit) - getUnitAttackPower(a.unit));
@@ -2647,8 +2660,6 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit) {
                     addLog(`♣️️ 効果：相手プレイヤー全員の場にユニットがいないため、破壊効果をスキップした。`, 'important');
                 }
 
-                await cpuDraw(attackerP);
-                addLog(`♣️️ 効果：${attackerP.name} は続けてカードを1枚引いた。`, 'attack');
                 currentPhase = 'WAIT';
                 renderBoard();
                 await cpuSleep(800);
@@ -2656,14 +2667,8 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit) {
                 return;
             }
 
-            if (opponentsWithUnits.length > 0) {
-                currentPhase = 'CLUB_SELECT_DESTROY_TARGET';
-                addLog(`♣️️ 効果：相手プレイヤーの場から、効果破壊するユニットを1体選んでください。`, 'important');
-            } else {
-                addLog(`♣️️ 効果：相手プレイヤー全員の場にユニットがいないため、破壊効果をスキップした。`, 'important');
-                currentPhase = 'CLUB_DRAW_CHOICE';
-                addLog(`♣️️ 効果：続けてカードを1枚引いてください。`, 'important');
-            }
+            currentPhase = 'CLUB_DRAW_CHOICE';
+            addLog(`♣️️ 効果：まずカードを1枚引いてください。その後、相手の場のユニットを1体選んで効果破壊できます。`, 'important');
             renderBoard();
             return;
         }

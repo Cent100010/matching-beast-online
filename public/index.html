@@ -1801,6 +1801,106 @@ function cpuExpertUnitValue(unit) {
     return value;
 }
 
+// グラトニーは防御力8（スペードは9）を維持できるため、低攻撃力でも壁としての価値がある。
+function cpuExpertShouldMaintainGluttony(cpu, gluttonyUnit) {
+    if (!cpu || !gluttonyUnit || !gluttonyUnit.isGluttony) return false;
+
+    const value = cpuExpertUnitValue(gluttonyUnit);
+    const aliveOpponents = players.filter(pl => pl.id !== cpu.id && pl.alive);
+    let maxIncomingAttack = 0;
+
+    for (const enemy of aliveOpponents) {
+        for (const unit of enemy.field) {
+            if (unit.cannotAttack) continue;
+            let attack = getUnitAttackPower(unit);
+            if (isAdvantageous(unit.suit, gluttonyUnit.suit)) attack += 4;
+            maxIncomingAttack = Math.max(maxIncomingAttack, attack);
+        }
+    }
+
+    const underPressure = cpu.hp <= 5 || maxIncomingAttack >= cpu.hp;
+    // 通常のグラトニーは最低クラスでも防御力が高い。危機時はさらに低い個体も維持する。
+    return value >= 6.0 || (underPressure && value >= 4.5);
+}
+
+// アドベントは攻撃後に攻撃力が下がる一方、召喚時の防御力は残る。
+// 撃破価値と、攻撃後にどれだけ強い壁として残るかを合わせて評価する。
+function cpuExpertEvaluateAdventCandidate(cpu, card, gyChoice) {
+    if (!cpu || !card) return null;
+
+    const suit = card.suit;
+    const attackPower = card.val + (suit === 'spade' ? 1 : 0);
+    const defensePower = attackPower;
+    const aliveOpponents = players.filter(pl => pl.id !== cpu.id && pl.alive);
+    const threatContext = cpuExpertGetThreatContext(cpu, aliveOpponents);
+    let best = null;
+
+    for (const enemy of aliveOpponents) {
+        const hasBeastGuard = enemy.field.some(u => u.type === 'beast');
+
+        for (const enemyUnit of enemy.field) {
+            if (enemyUnit.type === 'pig' && hasBeastGuard) continue;
+            if (enemyUnit.type !== 'beast') continue;
+
+            let effectiveAttack = attackPower;
+            let effectiveDefense = enemyUnit.isGluttony
+                ? (enemyUnit.suit === 'spade' ? 9 : 8)
+                : enemyUnit.atk;
+
+            if (isAdvantageous(suit, enemyUnit.suit)) effectiveAttack += 4;
+            else if (isAdvantageous(enemyUnit.suit, suit)) effectiveDefense += 4;
+
+            if (effectiveAttack < effectiveDefense) continue;
+            if (enemyUnit.suit === 'heart' && !enemyUnit.isTapped) continue;
+
+            const targetValue = cpuExpertUnitValue(enemyUnit);
+            const isSpecialTarget = enemyUnit.isJoker || enemyUnit.isGluttony || enemyUnit.isAdvent;
+            const expectedDamage = isSpecialTarget ? 0 : (1 + (suit === 'diamond' ? 1 : 0));
+            const canKnockOut = !isSpecialTarget && enemy.hp <= expectedDamage;
+            const threatBonus = cpuExpertThreatTargetBonus(enemy, threatContext);
+
+            // 敵ユニットの除去価値。通常ユニットなら撃破ダメージも加味する。
+            let killScore = 14 + targetValue * 2.5;
+            killScore += isSpecialTarget ? 3 : 5 + expectedDamage * 2.5;
+            if (canKnockOut) killScore += 35;
+            else if (!isSpecialTarget && enemy.hp <= expectedDamage + 1) killScore += 4;
+            killScore += Math.max(0, threatBonus) * 0.8;
+
+            // 攻撃後に受ける可能性のある最大攻撃力を計算し、壁としての残りやすさを評価。
+            let maxIncomingAttack = 0;
+            let hasIncomingAttacker = false;
+            for (const other of aliveOpponents) {
+                const otherHasBeastGuard = other.field.some(u => u.type === 'beast');
+                for (const attacker of other.field) {
+                    if (attacker.type === 'pig' && otherHasBeastGuard) continue;
+                    if (attacker.cannotAttack) continue;
+                    let incoming = getUnitAttackPower(attacker);
+                    if (isAdvantageous(attacker.suit, suit)) incoming += 4;
+                    maxIncomingAttack = Math.max(maxIncomingAttack, incoming);
+                    if (incoming > 0) hasIncomingAttacker = true;
+                }
+            }
+
+            let wallScore = defensePower * 2.3;
+            if (hasIncomingAttacker) {
+                if (defensePower >= maxIncomingAttack) wallScore += 8;
+                else if (defensePower >= maxIncomingAttack - 2) wallScore += 4;
+            }
+
+            // 低攻撃力のアドベントを弱い相手に使うのは抑制。
+            // ただし、高い防御力が残る個体や、強敵・脱落を狙える局面は使用可能。
+            if (attackPower < 5 && targetValue < 5 && !canKnockOut && threatBonus < 8) continue;
+
+            const score = killScore + wallScore;
+            if (!best || score > best.score) {
+                best = { score, gyChoice, targetValue, attackPower, defensePower, targetPlayerId: enemy.id };
+            }
+        }
+    }
+
+    return best;
+}
+
 function cpuExpertPairScore(cpu, pair) {
     const suit = pair.suit;
     const rank = pair.val;
@@ -2214,15 +2314,62 @@ async function finishTurn() {
         if (hasActiveGluttony && p.field.length > 0) {
             if (p.isCPU) {
                 let minIdx = 0;
-                let minVal = 999;
-                p.field.forEach((u, idx) => {
-                    let val = u.atk;
-                    if (u.type === 'pig') val = 0.1; 
-                    if (val < minVal) {
-                        minVal = val;
-                        minIdx = idx;
+
+                if (cpuDifficulty === 'expert') {
+                    // エキスパートは維持コストにブタを最優先する。
+                    const pigIdx = p.field.findIndex(u => u.type === 'pig');
+                    const gluttony = p.field.find(u => u.isGluttony && !u.justSummoned);
+                    const shouldMaintain = cpuExpertShouldMaintainGluttony(p, gluttony);
+
+                    if (pigIdx >= 0) {
+                        minIdx = pigIdx;
+                    } else if (shouldMaintain) {
+                        // ブタを用意できなかった場合も、価値の高いグラトニーは残す。
+                        // まず通常ビーストのうち価値が最も低いものを維持コストにする。
+                        let candidates = p.field
+                            .map((u, idx) => ({ u, idx }))
+                            .filter(item => !item.u.isGluttony && !item.u.isJoker && !item.u.isAdvent && item.u.type !== 'pig');
+
+                        // 通常ビーストがなければ、グラトニー以外の特殊ユニットも候補にする。
+                        if (candidates.length === 0) {
+                            candidates = p.field
+                                .map((u, idx) => ({ u, idx }))
+                                .filter(item => !item.u.isGluttony && item.u.type !== 'pig');
+                        }
+
+                        if (candidates.length > 0) {
+                            candidates.sort((a, b) => cpuExpertUnitValue(a.u) - cpuExpertUnitValue(b.u));
+                            minIdx = candidates[0].idx;
+                        } else {
+                            // グラトニー以外に維持コストがない場合は、自身を墓地へ送る。
+                            minIdx = p.field.findIndex(u => u.isGluttony);
+                            if (minIdx < 0) minIdx = 0;
+                        }
+                    } else {
+                        // 維持価値が低い場合は従来どおり最も軽いユニットを選ぶ。
+                        let minVal = 999;
+                        p.field.forEach((u, idx) => {
+                            let val = u.atk;
+                            if (u.type === 'pig') val = 0.1;
+                            if (val < minVal) {
+                                minVal = val;
+                                minIdx = idx;
+                            }
+                        });
                     }
-                });
+                } else {
+                    // 通常・ハード等のCPUは従来の維持処理を変更しない。
+                    let minVal = 999;
+                    p.field.forEach((u, idx) => {
+                        let val = u.atk;
+                        if (u.type === 'pig') val = 0.1;
+                        if (val < minVal) {
+                            minVal = val;
+                            minIdx = idx;
+                        }
+                    });
+                }
+
                 const sacUnit = p.field.splice(minIdx, 1)[0];
                 sendUnitToGraveyard(sacUnit);
                 const uName = defenderUnitName(sacUnit);
@@ -3027,13 +3174,27 @@ async function cpuPlaySummon(cpu) {
 
     let summoned = false;
 
+    // グラトニーの維持が必要なターンは、維持用のブタを先に用意する。
+    // ブタが場にいなければ、手札2枚を使って召喚し、ターン終了時の維持コストに充てる。
+    if (cpuDifficulty === 'expert') {
+        const activeGluttony = cpu.field.find(u => u.isGluttony && !u.justSummoned);
+        if (activeGluttony && cpuExpertShouldMaintainGluttony(cpu, activeGluttony)) {
+            const hasPigForUpkeep = cpu.field.some(u => u.type === 'pig');
+            if (!hasPigForUpkeep && cpu.hand.length >= 2) {
+                const pigIndices = getCpuPigCostIndices(cpu);
+                summonPig(cpu, pigIndices);
+                summoned = true;
+            }
+        }
+    }
+
     const inputVal = parseFloat(document.getElementById('initial-hp-input').value);
     const startHp = isNaN(inputVal) || inputVal < 1 ? 10 : inputVal;
     const aliveCount = players.filter(pl => pl.alive).length;
     const opponentsWithCards = players.filter(pl => pl.id !== cpu.id && pl.alive && pl.hand.length > 0);
     const hasGraveyard = graveyard.length > 0;
 
-    if (jokerRuleSetting !== 'none' && !cpu.isJokerUsed && isLowestHp(cpu) && cpu.hand.length >= 1) {
+    if (!summoned && jokerRuleSetting !== 'none' && !cpu.isJokerUsed && isLowestHp(cpu) && cpu.hand.length >= 1) {
         const isPinch = (cpu.hp <= 6 || cpu.hp <= startHp * 0.6);
         const shouldSummonSpecial = isPinch && (pairs.length === 0 || cpu.hp <= 4);
 
@@ -3055,42 +3216,60 @@ async function cpuPlaySummon(cpu) {
             }
 
             if (canSummonAdvent(cpu)) {
-                let adventScore = -50; 
-                let canDefeatAnyBeast = false;
-                let maxDefeatedBeastAtk = -1;
-                let bestGyChoice = 0;
+                if (cpuDifficulty === 'expert') {
+                    let bestAdvent = null;
 
-                const gyCandidates = [];
-                if (graveyard.length >= 1) gyCandidates.push({ card: graveyard[graveyard.length - 1], choice: 0 });
-                if (graveyard.length >= 2) gyCandidates.push({ card: graveyard[graveyard.length - 2], choice: 1 });
+                    const gyCandidates = [];
+                    if (graveyard.length >= 1) {
+                        gyCandidates.push({ card: graveyard[graveyard.length - 1], choice: 0 });
+                    }
+                    if (graveyard.length >= 2) {
+                        gyCandidates.push({ card: graveyard[graveyard.length - 2], choice: 1 });
+                    }
 
-                const aliveOpponents = players.filter(pl => pl.id !== cpu.id && pl.alive);
+                    for (const candidate of gyCandidates) {
+                        const evaluation = cpuExpertEvaluateAdventCandidate(cpu, candidate.card, candidate.choice);
+                        if (evaluation && (!bestAdvent || evaluation.score > bestAdvent.score)) {
+                            bestAdvent = evaluation;
+                        }
+                    }
 
-                for (let gyCandidate of gyCandidates) {
-                    const c = gyCandidate.card;
-                    const mainSuit = c.suit;
-                    const val = c.val;
-                    let advAtk = val + (mainSuit === 'spade' ? 1 : 0);
+                    const adventScore = bestAdvent ? bestAdvent.score : -50;
+                    const bestGyChoice = bestAdvent ? bestAdvent.gyChoice : 0;
+                    specialCandidates.push({ type: 'advent', score: adventScore, gyChoice: bestGyChoice });
+                } else {
+                    // 通常・ハード等は従来のアドベント評価を維持する。
+                    let adventScore = -50;
+                    let canDefeatAnyBeast = false;
+                    let maxDefeatedBeastAtk = -1;
+                    let bestGyChoice = 0;
 
-                    for (let enemy of aliveOpponents) {
-                        const hasBeastGuard = enemy.field.some(u => u.type === 'beast');
-                        for (let enemyUnit of enemy.field) {
-                            if (enemyUnit.type === 'pig' && hasBeastGuard) continue;
+                    const gyCandidates = [];
+                    if (graveyard.length >= 1) gyCandidates.push({ card: graveyard[graveyard.length - 1], choice: 0 });
+                    if (graveyard.length >= 2) gyCandidates.push({ card: graveyard[graveyard.length - 2], choice: 1 });
 
-                            let atkP = advAtk;
-                            let defP = enemyUnit.isGluttony ? 8 : enemyUnit.atk;
-                            if (enemyUnit.isGluttony && enemyUnit.suit === 'spade') defP += 1;
+                    const aliveOpponents = players.filter(pl => pl.id !== cpu.id && pl.alive);
+                    for (const gyCandidate of gyCandidates) {
+                        const c = gyCandidate.card;
+                        const mainSuit = c.suit;
+                        const val = c.val;
+                        const advAtk = val + (mainSuit === 'spade' ? 1 : 0);
 
-                            if (isAdvantageous(mainSuit, enemyUnit.suit)) atkP += 4;
-                            else if (isAdvantageous(enemyUnit.suit, mainSuit)) defP += 4;
+                        for (const enemy of aliveOpponents) {
+                            const hasBeastGuard = enemy.field.some(u => u.type === 'beast');
+                            for (const enemyUnit of enemy.field) {
+                                if (enemyUnit.type === 'pig' && hasBeastGuard) continue;
 
-                            const heartWillSurvive = enemyUnit.suit === 'heart' && !enemyUnit.isTapped;
-                            if (atkP >= defP && !heartWillSurvive) {
-                                if (enemyUnit.type === 'beast') {
+                                let atkP = advAtk;
+                                let defP = enemyUnit.isGluttony ? 8 : enemyUnit.atk;
+                                if (enemyUnit.isGluttony && enemyUnit.suit === 'spade') defP += 1;
+                                if (isAdvantageous(mainSuit, enemyUnit.suit)) atkP += 4;
+                                else if (isAdvantageous(enemyUnit.suit, mainSuit)) defP += 4;
+
+                                const heartWillSurvive = enemyUnit.suit === 'heart' && !enemyUnit.isTapped;
+                                if (atkP >= defP && !heartWillSurvive && enemyUnit.type === 'beast') {
                                     canDefeatAnyBeast = true;
-                                    const targetValue = cpuDifficulty === 'expert'
-                                        ? cpuExpertUnitValue(enemyUnit)
-                                        : enemyUnit.atk;
+                                    const targetValue = enemyUnit.atk;
                                     if (targetValue > maxDefeatedBeastAtk) {
                                         maxDefeatedBeastAtk = targetValue;
                                         bestGyChoice = gyCandidate.choice;
@@ -3099,15 +3278,10 @@ async function cpuPlaySummon(cpu) {
                             }
                         }
                     }
-                }
 
-                if (canDefeatAnyBeast) {
-                    adventScore = 30 + (maxDefeatedBeastAtk * 15);
-                } else {
-                    adventScore = -50;
+                    adventScore = canDefeatAnyBeast ? 30 + (maxDefeatedBeastAtk * 15) : -50;
+                    specialCandidates.push({ type: 'advent', score: adventScore, gyChoice: bestGyChoice });
                 }
-
-                specialCandidates.push({ type: 'advent', score: adventScore, gyChoice: bestGyChoice });
             }
 
             specialCandidates.sort((a, b) => b.score - a.score);

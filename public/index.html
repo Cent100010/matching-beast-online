@@ -1154,8 +1154,8 @@
         </label>
 <label>CPU思考傾向: 
             <select id="cpu-difficulty-select" style="padding: 4px 8px; font-size: 13px;">
-<option selected="" value="counter">🛡️ 温存・逆転型 (カウンターAI)</option>
-<option value="expert">🧠 エキスパート (戦況分析型)</option>
+<option value="expert" selected="">🧠 エキスパート (戦況分析型)</option>
+<option value="counter">🛡️ 温存・逆転型 (カウンターAI)</option>
 <option value="hard">🔥 ハード (手強い攻撃型)</option>
 <option value="normal">🟢 ノーマル (標準)</option>
 </select>
@@ -1711,14 +1711,83 @@ async function startTurn() {
     }
 }
 
-// エキスパートAI用：相手の場・HP・手札枚数から脅威度を推定する。
-// 相手の手札の中身は参照せず、枚数だけを使う。
+// エキスパートAI用：公開情報から各プレイヤーの脅威度を評価する。
+// 手札の中身は参照せず、枚数だけを使う。HPが減っていること自体を
+// 脅威として誤評価しないよう、HPは生存力として控えめに加点する。
 function cpuExpertPlayerScore(player) {
     if (!player || !player.alive) return -Infinity;
-    const fieldAttack = player.field.reduce((sum, unit) => sum + getUnitAttackPower(unit), 0);
-    const unitCount = player.field.length;
-    const missingHp = Math.max(0, gameStartHp - player.hp);
-    return fieldAttack * 2.1 + unitCount * 1.4 + player.hand.length * 0.65 + missingHp * 0.8;
+
+    const field = Array.isArray(player.field) ? player.field : [];
+    const handCount = Array.isArray(player.hand) ? player.hand.length : 0;
+    const activeAttack = field.reduce((sum, unit) =>
+        sum + (unit.cannotAttack ? 0 : getUnitAttackPower(unit)), 0);
+    const totalAttack = field.reduce((sum, unit) => sum + getUnitAttackPower(unit), 0);
+    const defensePower = field.reduce((sum, unit) => {
+        const defense = unit.isGluttony
+            ? (unit.suit === 'spade' ? 9 : 8)
+            : (Number(unit.atk) || 0);
+        return sum + defense;
+    }, 0);
+    const heartGuards = field.filter(unit => unit.suit === 'heart' && !unit.isTapped).length;
+    const specialValue = field.reduce((sum, unit) => {
+        if (unit.isGluttony) return sum + 2.8;
+        if (unit.isJoker) return sum + 2.0;
+        if (unit.isAdvent) return sum + (unit.adventAttacked ? 0.8 : 1.8);
+        return sum;
+    }, 0);
+    const maxHp = Math.max(1, Number(gameStartHp) || 10);
+    const hpReserve = Math.max(0, Math.min(1, (Number(player.hp) || 0) / maxHp));
+    const handPotential = Math.min(8, handCount);
+
+    return activeAttack * 2.0
+        + totalAttack * 0.35
+        + defensePower * 0.35
+        + field.length * 1.25
+        + heartGuards * 1.8
+        + specialValue
+        + handPotential * 0.4
+        + hpReserve * 1.5;
+}
+
+// CPU全員が同じ公開盤面を見て「今もっとも危険な相手」を共有するための評価。
+// 脅威度トップが明確な場合は、そのプレイヤーへの攻撃を優先する。
+function cpuExpertGetThreatContext(cpu, aliveOpponents) {
+    const ranked = aliveOpponents
+        .map(player => ({ player, score: cpuExpertPlayerScore(player) }))
+        .sort((a, b) => b.score - a.score);
+
+    if (ranked.length === 0) {
+        return { topThreatId: null, topScore: 0, gap: 0, clearLeader: false };
+    }
+
+    const top = ranked[0];
+    const secondScore = ranked.length >= 2 ? ranked[1].score : 0;
+    const gap = top.score - secondScore;
+    const clearLeader = ranked.length >= 2
+        && gap >= Math.max(5, secondScore * 0.14);
+
+    return {
+        topThreatId: top.player.id,
+        topScore: top.score,
+        gap,
+        clearLeader
+    };
+}
+
+// 脅威度トップへの攻撃を後押しし、それ以外への攻撃は僅かに抑える。
+// ただし撃破・脱落を狙える大きな戦術価値を覆すほど強くはしない。
+function cpuExpertThreatTargetBonus(targetPlayer, threatContext) {
+    if (!targetPlayer || !threatContext || threatContext.topThreatId === null) return 0;
+
+    if (targetPlayer.id === threatContext.topThreatId) {
+        if (!threatContext.clearLeader) return 3.5;
+        return 8 + Math.min(18, threatContext.gap * 0.6);
+    }
+
+    if (threatContext.clearLeader) {
+        return -Math.min(6, threatContext.gap * 0.18);
+    }
+    return 0;
 }
 
 function cpuExpertUnitValue(unit) {
@@ -1841,7 +1910,7 @@ async function cpuDraw(cpu) {
             }
         }
 
-        // 相手の手札を覗かず、手札枚数と盤面の脅威度で奪う相手を選ぶ。
+        // 相手の手札の中身は覗かず、公開盤面の脅威度と手札枚数で奪う相手を選ぶ。
         if (!isFirstTurn && livingOpponents.length > 0 && cpu.hand.length < 7) {
             livingOpponents.sort((a, b) =>
                 (cpuExpertPlayerScore(b) + b.hand.length * 0.35) -
@@ -3263,6 +3332,7 @@ async function cpuPlayExpertAttack(cpu) {
     }
 
     let possibleAttacks = [];
+    const threatContext = cpuExpertGetThreatContext(cpu, aliveOpponents);
     const strongestEnemyUnit = aliveOpponents
         .flatMap(player => player.field.map(unit => ({ player, unit })))
         .sort((a, b) => cpuExpertUnitValue(b.unit) - cpuExpertUnitValue(a.unit))[0];
@@ -3274,7 +3344,8 @@ async function cpuPlayExpertAttack(cpu) {
             const playerThreat = cpuExpertPlayerScore(enemy);
 
             if (enemy.field.length === 0) {
-                let score = 8 + playerThreat * 0.12;
+                let score = 8 + playerThreat * 0.06
+                    + cpuExpertThreatTargetBonus(enemy, threatContext);
                 // 2ダメージで脱落させられるなら、他の攻撃より大幅に優先する。
                 if (enemy.hp <= 2) score += 120;
                 else if (enemy.hp <= 4) score += 13;
@@ -3319,7 +3390,8 @@ async function cpuPlayExpertAttack(cpu) {
                     if (myUnit.suit === 'diamond' && !isSpecial) score += 1.2;
                 }
 
-                score += playerThreat * 0.10;
+                score += playerThreat * 0.04;
+                score += cpuExpertThreatTargetBonus(enemy, threatContext);
                 // 攻撃力の高いユニットを除去すると、次の相手ターンの脅威を下げられる。
                 score += getUnitAttackPower(targetUnit) * 0.45;
                 // 必要以上の過剰火力はわずかに減点し、強い攻撃役を温存する。

@@ -3005,13 +3005,22 @@ async function cpuPlaySummon(cpu) {
             const c1 = cpu.hand[i];
             const c2 = cpu.hand[j];
             if (c1.val === c2.val && isSameColor(c1.suit, c2.suit)) {
-                const pair = { i, j, val: c1.val, suit: c1.suit };
-                let score = c1.val;
-                if (c1.suit === 'spade' || c2.suit === 'spade') score += 1.5;
-                if (c1.suit === 'heart' || c2.suit === 'heart') score += 1.0;
-                if (cpuDifficulty === 'expert') score = cpuExpertPairScore(cpu, pair);
-                pair.score = score;
-                pairs.push(pair);
+                // 通常CPUは従来どおり先にあるカードの属性を使う。
+                // エキスパートCPUは、同色ペアのどちらのスートを召喚属性にするか
+                // 両方を候補として評価し、盤面との属性相性が良い方を選べるようにする。
+                const candidateSuits = cpuDifficulty === 'expert'
+                    ? [...new Set([c1.suit, c2.suit])]
+                    : [c1.suit];
+
+                for (const mainSuit of candidateSuits) {
+                    const pair = { i, j, val: c1.val, suit: mainSuit };
+                    let score = c1.val;
+                    if (c1.suit === 'spade' || c2.suit === 'spade') score += 1.5;
+                    if (c1.suit === 'heart' || c2.suit === 'heart') score += 1.0;
+                    if (cpuDifficulty === 'expert') score = cpuExpertPairScore(cpu, pair);
+                    pair.score = score;
+                    pairs.push(pair);
+                }
             }
         }
     }

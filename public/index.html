@@ -1745,7 +1745,7 @@ function cpuExpertPlayerScore(player) {
         + field.length * 1.25
         + heartGuards * 1.8
         + specialValue
-        + handPotential * 0.4
+        + handPotential * 0.45
         + hpReserve * 1.5;
 }
 
@@ -1794,37 +1794,94 @@ function cpuExpertUnitValue(unit) {
     if (!unit) return 0;
     const attack = getUnitAttackPower(unit);
     const defense = unit.isGluttony ? (unit.suit === 'spade' ? 9 : 8) : unit.atk;
-    let value = attack * 1.25 + defense * 0.35;
-    if (unit.suit === 'heart' && !unit.isTapped) value += 1.4;
-    if (unit.isJoker || unit.isGluttony || unit.isAdvent) value += 2.2;
-    if (unit.type === 'pig') value *= 0.55;
+    let value = attack * 1.35 + defense * 0.35;
+    if (unit.suit === 'heart' && !unit.isTapped) value += 1.8;
+    if (unit.suit === 'diamond') value += 0.8;
+    if (unit.suit === 'club') value += 0.6;
+    if (unit.isGluttony) value += 2.6;
+    else if (unit.isJoker) value += 1.6;
+    else if (unit.isAdvent) value += (unit.adventAttacked ? 0.5 : 1.6);
+    if (unit.type === 'pig') value *= 0.45;
     return value;
 }
 
-// グラトニーは防御力8（スペードは9）を維持できるため、低攻撃力でも壁としての価値がある。
+function cpuExpertCountNonPairCards(hand) {
+    if (!Array.isArray(hand)) return 0;
+    let nonPair = 0;
+    for (let i = 0; i < hand.length; i++) {
+        const c = hand[i];
+        const hasPair = hand.some((other, oIdx) => oIdx !== i && other.val === c.val && isSameColor(other.suit, c.suit));
+        if (!hasPair) nonPair++;
+    }
+    return nonPair;
+}
+
+function cpuExpertHasUpkeepSacrificeOnField(cpu) {
+    if (!cpu || !Array.isArray(cpu.field)) return false;
+    return cpu.field.some(u =>
+        u.type === 'pig' ||
+        (!u.isGluttony && !u.isJoker && (!u.isAdvent || u.adventAttacked) && getUnitAttackPower(u) <= 3 && !(u.suit === 'heart' && !u.isTapped))
+    );
+}
+
+// グラトニーの維持価値判定：攻撃力が低いグラトニーに手札や他戦力を捧げないよう厳格化。
 function cpuExpertShouldMaintainGluttony(cpu, gluttonyUnit) {
     if (!cpu || !gluttonyUnit || !gluttonyUnit.isGluttony) return false;
 
-    const value = cpuExpertUnitValue(gluttonyUnit);
-    const aliveOpponents = players.filter(pl => pl.id !== cpu.id && pl.alive);
-    let maxIncomingAttack = 0;
+    const atk = getUnitAttackPower(gluttonyUnit);
+    // 攻撃力1〜2のグラトニーは戦力として弱いため、1ターン壁にした後はノーダメージで自壊させる。
+    if (atk <= 2) return false;
 
-    for (const enemy of aliveOpponents) {
-        for (const unit of enemy.field) {
-            if (unit.cannotAttack) continue;
-            let attack = getUnitAttackPower(unit);
-            if (isAdvantageous(unit.suit, gluttonyUnit.suit)) attack += 4;
-            maxIncomingAttack = Math.max(maxIncomingAttack, attack);
+    const aliveOpponents = players.filter(pl => pl.id !== cpu.id && pl.alive);
+    const hasFieldSacrifice = cpuExpertHasUpkeepSacrificeOnField(cpu);
+    const hasHealthyHand = cpu.hand.length >= 5;
+
+    // 攻撃力3〜4は、すでに維持用ユニットが場にあるか、致命的ピンチで手札にも余裕がある時だけ維持。
+    if (atk <= 4) {
+        if (hasFieldSacrifice) {
+            return atk >= 4 || cpu.hp <= 4;
         }
+        // 手札から新規にブタを出して維持するなら、攻4以上かつ手札余裕または絶体絶命のみ
+        const isCriticalWall = cpu.hp <= 3 && cpu.field.length === 1;
+        return atk >= 4 && ((gluttonyUnit.suit === 'spade' || gluttonyUnit.suit === 'heart') && hasHealthyHand || (isCriticalWall && cpu.hand.length >= 4));
     }
 
-    const underPressure = cpu.hp <= 5 || maxIncomingAttack >= cpu.hp;
-    // 通常のグラトニーは最低クラスでも防御力が高い。危機時はさらに低い個体も維持する。
-    return value >= 6.0 || (underPressure && value >= 4.5);
+    // 攻撃力5以上はエース兼高防御壁として維持価値が高い（ただし手札が極端に少ない時は無理にブタを出さない）
+    if (hasFieldSacrifice) return true;
+    if (cpu.hand.length >= 4) return true;
+    // 手札3枚以下でも、場に他の犠牲にできる通常ビーストがいれば維持可能
+    const otherUnits = cpu.field.filter(u => u !== gluttonyUnit);
+    return otherUnits.some(u => getUnitAttackPower(u) < atk);
 }
 
-// アドベントは攻撃後に攻撃力が下がる一方、召喚時の防御力は残る。
-// 撃破価値と、攻撃後にどれだけ強い壁として残るかを合わせて評価する。
+// グラトニー維持のために手札2枚を消費してブタを召喚すべきか判定する。
+// 手札を枯らして逆転の芽を摘まないことを最優先にする。
+function cpuExpertShouldSummonPigForGluttony(cpu, gluttonyUnit, pairs) {
+    if (!cpu || !gluttonyUnit || !gluttonyUnit.isGluttony) return false;
+    if (cpu.hand.length < 2) return false;
+    if (cpuExpertHasUpkeepSacrificeOnField(cpu)) return false;
+    if (!cpuExpertShouldMaintainGluttony(cpu, gluttonyUnit)) return false;
+
+    const atk = getUnitAttackPower(gluttonyUnit);
+    // 攻撃力4以下のグラトニーのためにわざわざ手札2枚でブタを召喚しない
+    if (atk < 5) return false;
+
+    // ブタ召喚後も最低2〜3枚の手札が残ることを必須とし、手札枯渇を防ぐ
+    const minHandRequired = (atk >= 7 && cpu.hp <= 4) ? 4 : 5;
+    if (cpu.hand.length < minHandRequired) return false;
+
+    // 強い通常ペア（数字4以上）を壊してまでブタを作らない
+    const nonPairCount = cpuExpertCountNonPairCards(cpu.hand);
+    if (nonPairCount < 2) {
+        const hasStrongPair = Array.isArray(pairs) && pairs.some(p => p.val >= 4);
+        if (hasStrongPair) return false;
+    }
+
+    return true;
+}
+
+// アドベントは1ゲーム1回の特殊枠を消費し、攻撃後に攻撃力が0(♠は1)になる。
+// 低攻撃力で雑魚を倒すだけの無駄打ちを排除し、真に勝ちにつながる場面のみ評価する。
 function cpuExpertEvaluateAdventCandidate(cpu, card, gyChoice) {
     if (!cpu || !card) return null;
 
@@ -1834,6 +1891,21 @@ function cpuExpertEvaluateAdventCandidate(cpu, card, gyChoice) {
     const aliveOpponents = players.filter(pl => pl.id !== cpu.id && pl.alive);
     const threatContext = cpuExpertGetThreatContext(cpu, aliveOpponents);
     let best = null;
+
+    // 攻撃後に受ける可能性のある最大攻撃力を事前計算
+    let maxIncomingAttack = 0;
+    let hasIncomingAttacker = false;
+    for (const other of aliveOpponents) {
+        const otherHasBeastGuard = other.field.some(u => u.type === 'beast');
+        for (const attacker of other.field) {
+            if (attacker.type === 'pig' && otherHasBeastGuard) continue;
+            if (attacker.cannotAttack) continue;
+            let incoming = getUnitAttackPower(attacker);
+            if (isAdvantageous(attacker.suit, suit)) incoming += 4;
+            maxIncomingAttack = Math.max(maxIncomingAttack, incoming);
+            if (incoming > 0) hasIncomingAttacker = true;
+        }
+    }
 
     for (const enemy of aliveOpponents) {
         const hasBeastGuard = enemy.field.some(u => u.type === 'beast');
@@ -1853,45 +1925,40 @@ function cpuExpertEvaluateAdventCandidate(cpu, card, gyChoice) {
             if (effectiveAttack < effectiveDefense) continue;
             if (enemyUnit.suit === 'heart' && !enemyUnit.isTapped) continue;
 
+            const targetAtk = getUnitAttackPower(enemyUnit);
             const targetValue = cpuExpertUnitValue(enemyUnit);
             const isSpecialTarget = enemyUnit.isJoker || enemyUnit.isGluttony || enemyUnit.isAdvent;
             const expectedDamage = isSpecialTarget ? 0 : (1 + (suit === 'diamond' ? 1 : 0));
             const canKnockOut = !isSpecialTarget && enemy.hp <= expectedDamage;
             const threatBonus = cpuExpertThreatTargetBonus(enemy, threatContext);
 
-            // 敵ユニットの除去価値。通常ユニットなら撃破ダメージも加味する。
-            let killScore = 14 + targetValue * 2.5;
-            killScore += isSpecialTarget ? 3 : 5 + expectedDamage * 2.5;
-            if (canKnockOut) killScore += 35;
-            else if (!isSpecialTarget && enemy.hp <= expectedDamage + 1) killScore += 4;
-            killScore += Math.max(0, threatBonus) * 0.8;
+            // 低攻撃力アドベント（攻撃力4以下）は、即脱落か相手エース級（攻6以上またはグラトニー）除去以外は厳禁
+            const isHighValueTarget = enemyUnit.isGluttony || targetAtk >= 6;
+            if (attackPower <= 4 && !canKnockOut && !isHighValueTarget) continue;
 
-            // 攻撃後に受ける可能性のある最大攻撃力を計算し、壁としての残りやすさを評価。
-            let maxIncomingAttack = 0;
-            let hasIncomingAttacker = false;
-            for (const other of aliveOpponents) {
-                const otherHasBeastGuard = other.field.some(u => u.type === 'beast');
-                for (const attacker of other.field) {
-                    if (attacker.type === 'pig' && otherHasBeastGuard) continue;
-                    if (attacker.cannotAttack) continue;
-                    let incoming = getUnitAttackPower(attacker);
-                    if (isAdvantageous(attacker.suit, suit)) incoming += 4;
-                    maxIncomingAttack = Math.max(maxIncomingAttack, incoming);
-                    if (incoming > 0) hasIncomingAttacker = true;
-                }
-            }
+            // 攻撃力5でも、相手が格下の雑魚（攻4以下で非特殊）かつ脱落も取れないなら特殊枠の無駄遣い
+            if (attackPower === 5 && targetAtk <= 4 && !isSpecialTarget && !canKnockOut && cpu.hp > 3) continue;
 
-            let wallScore = defensePower * 2.3;
+            // 敵ユニットの除去価値
+            let killScore = targetValue * 2.4;
+            killScore += isSpecialTarget ? 4 : (3 + expectedDamage * 2.5);
+            if (canKnockOut) killScore += 45;
+            else if (!isSpecialTarget && enemy.hp <= expectedDamage + 1) killScore += 5;
+            killScore += Math.max(0, threatBonus) * 0.7;
+
+            // 攻撃後に高い防御壁として残れるか
+            let wallScore = defensePower * 2.2;
             if (hasIncomingAttacker) {
-                if (defensePower >= maxIncomingAttack) wallScore += 8;
+                if (defensePower >= maxIncomingAttack) wallScore += 9;
                 else if (defensePower >= maxIncomingAttack - 2) wallScore += 4;
+                else if (defensePower <= 4) wallScore -= 6;
             }
 
-            // 低攻撃力のアドベントを弱い相手に使うのは抑制。
-            // ただし、高い防御力が残る個体や、強敵・脱落を狙える局面は使用可能。
-            if (attackPower < 5 && targetValue < 5 && !canKnockOut && threatBonus < 8) continue;
+            // 1ゲーム1回きりの特殊枠＋手札1枚コストの機会費用を差し引く
+            const opportunityCost = 22;
+            const score = killScore + wallScore - opportunityCost;
+            if (score <= 0) continue;
 
-            const score = killScore + wallScore;
             if (!best || score > best.score) {
                 best = { score, gyChoice, targetValue, attackPower, defensePower, targetPlayerId: enemy.id };
             }
@@ -1907,13 +1974,23 @@ function cpuExpertPairScore(cpu, pair) {
     const attack = rank + (suit === 'spade' ? 1 : 0);
     let score = rank * 2;
 
-    // スート固有の役割を評価する。相性は盤面の相手を見て追加評価する。
-    if (suit === 'spade') score += 2.3;
-    else if (suit === 'heart') score += 2.2;
-    else if (suit === 'diamond') score += 1.8;
-    else if (suit === 'club') score += 1.7;
+    if (suit === 'spade') score += 2.6;
+    else if (suit === 'heart') score += 2.4;
+    else if (suit === 'diamond') score += 1.9;
+    else if (suit === 'club') score += 1.8;
 
     const opponents = players.filter(player => player.id !== cpu.id && player.alive);
+    const hasOpenOpponent = opponents.some(enemy => enemy.field.length === 0);
+    if (suit === 'club' && hasOpenOpponent) {
+        score += 2.4;
+    }
+    if (suit === 'heart' && (cpu.field.length === 0 || cpu.hp <= 5)) {
+        score += 1.6;
+    }
+    if (suit === 'diamond' && opponents.some(enemy => enemy.hp <= 2 && enemy.field.some(u => u.type === 'beast' && !u.isGluttony && !(u.suit === 'heart' && !u.isTapped)))) {
+        score += 1.5;
+    }
+
     for (const enemy of opponents) {
         const hasBeastGuard = enemy.field.some(unit => unit.type === 'beast');
         for (const enemyUnit of enemy.field) {
@@ -1927,25 +2004,23 @@ function cpuExpertPairScore(cpu, pair) {
             else if (isAdvantageous(enemyUnit.suit, suit)) theirDefense += 4;
 
             if (ourAttack >= theirDefense) {
-                score += enemyUnit.suit === 'heart' && !enemyUnit.isTapped ? 0.45 : 0.9;
-                score += Math.min(2, getUnitAttackPower(enemyUnit) * 0.12);
-                if (enemyUnit.isJoker || enemyUnit.isGluttony || enemyUnit.isAdvent) score += 0.55;
+                score += enemyUnit.suit === 'heart' && !enemyUnit.isTapped ? 0.5 : 1.05;
+                score += Math.min(2.2, getUnitAttackPower(enemyUnit) * 0.14);
+                if (enemyUnit.isJoker || enemyUnit.isGluttony || enemyUnit.isAdvent) score += 0.65;
             }
 
-            // 召喚後に相手から倒されやすい組み合わせには小さな減点を付ける。
             let theirAttack = getUnitAttackPower(enemyUnit);
             let ourDefense = attack;
             if (isAdvantageous(enemyUnit.suit, suit)) theirAttack += 4;
             else if (isAdvantageous(suit, enemyUnit.suit)) ourDefense += 4;
             if (theirAttack >= ourDefense) {
-                score -= 0.35 + Math.min(1.3, (theirAttack - ourDefense + 1) * 0.12);
+                score -= 0.4 + Math.min(1.4, (theirAttack - ourDefense + 1) * 0.13);
             }
         }
     }
 
-    // ハートは一度攻撃を耐え、ダイヤは撃破時の追加ダメージを期待できる。
-    if (suit === 'heart') score += 0.8;
-    if (suit === 'diamond') score += 0.7;
+    if (suit === 'heart') score += 0.6;
+    if (suit === 'diamond') score += 0.5;
     return score;
 }
 
@@ -1964,9 +2039,11 @@ async function cpuDraw(cpu) {
     }
 
     if (cpuDifficulty === 'expert') {
-        // まず墓地上2枚から、手札と組み合わせて最も強いペアになるカードを探す。
+        // まず墓地上2枚から、手札と組み合わせて強いペアになるカードを探す。
+        // ただし数字1〜2の弱すぎるペアしか作れない場合は、手札や盤面が苦しい時以外は山札等を優先する。
         let bestPairChoice = -1;
         let bestPairScore = -Infinity;
+        let bestPairVal = 0;
         if (canGraveyard) {
             const gyOptions = [
                 { choice: 0, card: graveyard[graveyard.length - 1] },
@@ -1978,15 +2055,17 @@ async function cpuDraw(cpu) {
                 if (pairScore > bestPairScore) {
                     bestPairScore = pairScore;
                     bestPairChoice = option.choice;
+                    bestPairVal = option.card.val;
                 }
             }
         }
-        if (bestPairChoice !== -1) {
+        const needEmergencyUnit = cpu.field.length === 0 && cpu.hp <= 5;
+        if (bestPairChoice !== -1 && (bestPairVal >= 3 || needEmergencyUnit || cpu.hand.length <= 3)) {
             performDraw(cpu, 'graveyard', null, null, bestPairChoice);
             return;
         }
 
-        // ペアが作れない場合も、墓地上2枚の高品質カードを優先する。
+        // ペアが作れない場合も、墓地上2枚の高数値カード（6以上など）を優先して回収する。
         if (canGraveyard) {
             let bestGyChoice = 0;
             let bestGyScore = -Infinity;
@@ -1995,29 +2074,29 @@ async function cpuDraw(cpu) {
                 ...(graveyard.length >= 2 ? [{ choice: 1, card: graveyard[graveyard.length - 2] }] : [])
             ];
             for (const option of gyOptions) {
-                const cardScore = option.card.val * 1.7
+                const cardScore = option.card.val * 1.75
                     + (option.card.suit === 'spade' ? 1.8 : 0)
-                    + (option.card.suit === 'heart' ? 1.2 : 0)
-                    + (checkPairWithHand(cpu.hand, option.card) ? 5 : 0);
+                    + (option.card.suit === 'heart' ? 1.3 : 0)
+                    + (checkPairWithHand(cpu.hand, option.card) ? 4 : 0);
                 if (cardScore > bestGyScore) {
                     bestGyScore = cardScore;
                     bestGyChoice = option.choice;
                 }
             }
-            if (bestGyScore >= 10.5) {
+            if (bestGyScore >= 11.0) {
                 performDraw(cpu, 'graveyard', null, null, bestGyChoice);
                 return;
             }
         }
 
-        // 相手の手札の中身は覗かず、公開盤面の脅威度と手札枚数で奪う相手を選ぶ。
+        // 相手の手札の中身は覗かず、公開盤面の脅威度と手札枚数で奪う相手を選ぶ（相手のペア崩し）。
         if (!isFirstTurn && livingOpponents.length > 0 && cpu.hand.length < 7) {
             livingOpponents.sort((a, b) =>
-                (cpuExpertPlayerScore(b) + b.hand.length * 0.35) -
-                (cpuExpertPlayerScore(a) + a.hand.length * 0.35)
+                (cpuExpertPlayerScore(b) + b.hand.length * 0.45) -
+                (cpuExpertPlayerScore(a) + a.hand.length * 0.45)
             );
             const targetP = livingOpponents[0];
-            if (targetP.hand.length >= 4 || (targetP.hand.length >= 3 && cpuExpertPlayerScore(targetP) >= 16)) {
+            if (targetP.hand.length >= 4 || (targetP.hand.length >= 3 && cpuExpertPlayerScore(targetP) >= 15)) {
                 const cardIdx = Math.floor(Math.random() * targetP.hand.length);
                 const card = performDraw(cpu, 'steal', targetP.id, cardIdx);
                 const cardInfo = (networkRole === 'solo' && targetP.id === 0 && card) ? ` [${SUIT_ICONS[card.suit]}${card.val}]` : '';
@@ -2370,10 +2449,13 @@ async function finishTurn() {
                     });
                 }
 
+                if (minIdx < 0 || minIdx >= p.field.length) minIdx = 0;
                 const sacUnit = p.field.splice(minIdx, 1)[0];
-                sendUnitToGraveyard(sacUnit);
-                const uName = defenderUnitName(sacUnit);
-                addLog(`🍖 ${p.name} はグラトニービーストの効果により、自分の場の ${uName} を墓地に送った。（被ダメージなし）`, 'important');
+                if (sacUnit) {
+                    sendUnitToGraveyard(sacUnit);
+                    const uName = defenderUnitName(sacUnit);
+                    addLog(`🍖 ${p.name} はグラトニービーストの効果により、自分の場の ${uName} を墓地に送った。（被ダメージなし）`, 'important');
+                }
                 
                 p.field.forEach(u => { if (u.isGluttony) u.justSummoned = false; });
 
@@ -2515,7 +2597,9 @@ function handleSummonPig() {
 }
 
 function summonPig(p, indices) {
-    const cards = consumeCards(p, indices);
+    if (!p || !Array.isArray(indices) || indices.length !== 2 || p.hand.length < 2) return false;
+    const cards = consumeCards(p, indices).filter(Boolean);
+    if (cards.length < 2) return false;
     const cardsText = cards.map(c => `${SUIT_ICONS[c.suit]}${c.val}`).join(' ');
     
     p.field.push({
@@ -3001,7 +3085,15 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit) {
                     });
 
                 if (destroyableUnits.length > 0) {
-                    destroyableUnits.sort((a, b) => getUnitAttackPower(b.unit) - getUnitAttackPower(a.unit));
+                    if (cpuDifficulty === 'expert') {
+                        destroyableUnits.sort((a, b) => {
+                            const scoreA = cpuExpertUnitValue(a.unit) + cpuExpertPlayerScore(a.player) * 0.2;
+                            const scoreB = cpuExpertUnitValue(b.unit) + cpuExpertPlayerScore(b.player) * 0.2;
+                            return scoreB - scoreA;
+                        });
+                    } else {
+                        destroyableUnits.sort((a, b) => getUnitAttackPower(b.unit) - getUnitAttackPower(a.unit));
+                    }
                     const target = destroyableUnits[0];
                     const targetUName = defenderUnitName(target.unit);
                     registerUnitDefeatEffect(target.player.id, target.unit);
@@ -3131,7 +3223,7 @@ function handleSkipAttack() {
 }
 
 function getCpuPigCostIndices(cpu) {
-    if (cpu.hand.length < 2) return [0, 1];
+    if (!cpu || !Array.isArray(cpu.hand) || cpu.hand.length < 2) return null;
     
     let cardScores = cpu.hand.map((c, idx) => {
         const hasPair = cpu.hand.some((other, oIdx) => oIdx !== idx && other.val === c.val && isSameColor(other.suit, c.suit));
@@ -3174,14 +3266,12 @@ async function cpuPlaySummon(cpu) {
 
     let summoned = false;
 
-    // グラトニーの維持が必要なターンは、維持用のブタを先に用意する。
-    // ブタが場にいなければ、手札2枚を使って召喚し、ターン終了時の維持コストに充てる。
+    // グラトニーの維持が必要なターンは、手札に十分な余裕があり、かつグラトニーが真に維持に値する時だけブタを用意する。
     if (cpuDifficulty === 'expert') {
         const activeGluttony = cpu.field.find(u => u.isGluttony && !u.justSummoned);
-        if (activeGluttony && cpuExpertShouldMaintainGluttony(cpu, activeGluttony)) {
-            const hasPigForUpkeep = cpu.field.some(u => u.type === 'pig');
-            if (!hasPigForUpkeep && cpu.hand.length >= 2) {
-                const pigIndices = getCpuPigCostIndices(cpu);
+        if (activeGluttony && cpuExpertShouldSummonPigForGluttony(cpu, activeGluttony, pairs)) {
+            const pigIndices = getCpuPigCostIndices(cpu);
+            if (pigIndices) {
                 summonPig(cpu, pigIndices);
                 summoned = true;
             }
@@ -3196,7 +3286,10 @@ async function cpuPlaySummon(cpu) {
 
     if (!summoned && jokerRuleSetting !== 'none' && !cpu.isJokerUsed && isLowestHp(cpu) && cpu.hand.length >= 1) {
         const isPinch = (cpu.hp <= 6 || cpu.hp <= startHp * 0.6);
-        const shouldSummonSpecial = isPinch && (pairs.length === 0 || cpu.hp <= 4);
+        const hasStrongNormalPair = cpuDifficulty === 'expert' && pairs.some(p => p.val >= 5);
+        const shouldSummonSpecial = cpuDifficulty === 'expert'
+            ? (isPinch && (!hasStrongNormalPair || cpu.hp <= 3))
+            : (isPinch && (pairs.length === 0 || cpu.hp <= 4));
 
         if (shouldSummonSpecial) {
             let specialCandidates = [];
@@ -3320,17 +3413,22 @@ async function cpuPlaySummon(cpu) {
         if (cpuDifficulty === 'expert') {
             const aliveOpponents = players.filter(pl => pl.id !== cpu.id && pl.alive);
             const enemyMaxAtk = Math.max(0, ...aliveOpponents.flatMap(p => p.field.map(u => getUnitAttackPower(u))));
+            const hasStrongMainUnit = cpu.field.some(u => getUnitAttackPower(u) >= 5 || (u.suit === 'heart' && !u.isTapped));
 
             if (pairs.length > 0) {
                 pairs.sort((a, b) => b.score - a.score);
                 const bestPair = pairs[0];
                 const isPinch = cpu.hp <= 4 || (isLowestHp(cpu) && cpu.hp <= 5);
-                const shouldSummon = cpu.field.length === 0
+                // すでに主力ユニットが場にいる時、数字1〜3の弱小ペアは相手の的になるため温存する
+                const isWeakFodder = hasStrongMainUnit && bestPair.val <= 3 && cpu.hand.length < 8;
+                const shouldSummon = !isWeakFodder && (
+                    cpu.field.length === 0
                     || cpu.hand.length >= 8
-                    || bestPair.score >= 14
-                    || (cpu.field.length <= 1 && bestPair.score >= 11.5)
-                    || (isPinch && bestPair.score >= 9.5)
-                    || (enemyMaxAtk >= cpu.hp && bestPair.score >= 10.5);
+                    || bestPair.score >= 13.5
+                    || (cpu.field.length <= 1 && bestPair.score >= 11.0)
+                    || (isPinch && bestPair.score >= 9.0)
+                    || (enemyMaxAtk >= cpu.hp && bestPair.score >= 10.0)
+                );
 
                 if (shouldSummon) {
                     summonBeast(cpu, [bestPair.i, bestPair.j], bestPair.suit, bestPair.val);
@@ -3338,10 +3436,12 @@ async function cpuPlaySummon(cpu) {
                 }
             }
 
-            if (!summoned && (cpu.hand.length >= 8 || (cpu.field.length === 0 && cpu.hp <= 4))) {
+            if (!summoned && cpu.hand.length >= 2 && (cpu.hand.length >= 8 || (cpu.field.length === 0 && cpu.hp <= 3 && enemyMaxAtk >= 2))) {
                 const pigIndices = getCpuPigCostIndices(cpu);
-                summonPig(cpu, pigIndices);
-                summoned = true;
+                if (pigIndices) {
+                    summonPig(cpu, pigIndices);
+                    summoned = true;
+                }
             }
         } else if (cpuDifficulty === 'counter') {
             const aliveOpponents = players.filter(pl => pl.id !== cpu.id && pl.alive);
@@ -3382,10 +3482,12 @@ async function cpuPlaySummon(cpu) {
                 summonBeast(cpu, [bestPair.i, bestPair.j], bestPair.suit, bestPair.val);
                 summoned = true;
             } else {
-                if ((cpu.field.length === 0 && enemyMaxAtk >= 3) || cpu.hand.length >= 8) {
+                if (cpu.hand.length >= 2 && ((cpu.field.length === 0 && enemyMaxAtk >= 3) || cpu.hand.length >= 8)) {
                     const pigIndices = getCpuPigCostIndices(cpu);
-                    summonPig(cpu, pigIndices);
-                    summoned = true;
+                    if (pigIndices) {
+                        summonPig(cpu, pigIndices);
+                        summoned = true;
+                    }
                 }
             }
         } else {
@@ -3558,6 +3660,8 @@ async function cpuPlayExpertAttack(cpu) {
                 if (isHeartShield) {
                     // ハートは撃破できずタップさせるだけなので、撃破より低く評価する。
                     score = 2.4 + targetUnitValue * 0.2;
+                    // 未攻撃アドベントで未タップのハートを叩くと攻撃力を失うだけの損になりやすい
+                    if (myUnit.isAdvent && !myUnit.adventAttacked) score -= 8;
                 } else {
                     score = 6 + targetUnitValue * 1.05;
                     if (!isSpecial) {
@@ -3579,6 +3683,10 @@ async function cpuPlayExpertAttack(cpu) {
                 score += getUnitAttackPower(targetUnit) * 0.45;
                 // 必要以上の過剰火力はわずかに減点し、強い攻撃役を温存する。
                 score -= Math.max(0, values.attack - values.defense) * 0.08;
+                // 未攻撃アドベントが攻撃すると以後攻撃力が0(♠は1)になるため、通常ユニットで代用できるなら温存する
+                if (myUnit.isAdvent && !myUnit.adventAttacked) {
+                    score -= 1.8;
+                }
                 possibleAttacks.push({ myUnit, enemy, unit: targetUnit, score });
             }
         }

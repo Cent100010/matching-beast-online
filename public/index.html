@@ -1725,7 +1725,15 @@ function cpuExpertPlayerScore(player) {
         const defense = getUnitDefensePower(unit);
         return sum + defense;
     }, 0);
-    const heartGuards = field.filter(unit => unit.suit === 'heart' && !unit.isTapped).length;
+    const hasTappedHeart = field.some(unit => unit.suit === 'heart' && unit.isTapped);
+    const hasUntappedHeart = field.some(unit => unit.suit === 'heart' && !unit.isTapped);
+    const effectiveHeartGuard = (!hasTappedHeart && hasUntappedHeart) ? 1 : 0;
+    const hasDiamondAura = field.some(unit => unit.type === 'beast' && unit.suit === 'diamond');
+    const diamondAuraThreat = hasDiamondAura
+        ? 1.4 + Math.min(2.4, field.filter(unit => !unit.cannotAttack).length * 0.8)
+        : 0;
+    const clubBeasts = field.filter(unit => unit.type === 'beast' && unit.suit === 'club').length;
+    const clubReachThreat = (clubBeasts === 1 && handCount >= 2) ? 1.4 : 0;
     const specialValue = field.reduce((sum, unit) => {
         if (unit.isGluttony) return sum + 2.8;
         if (unit.isJoker) return sum + 2.0;
@@ -1740,7 +1748,9 @@ function cpuExpertPlayerScore(player) {
         + totalAttack * 0.35
         + defensePower * 0.35
         + field.length * 1.25
-        + heartGuards * 1.8
+        + effectiveHeartGuard * 1.8
+        + diamondAuraThreat
+        + clubReachThreat
         + specialValue
         + handPotential * 0.4
         + hpReserve * 1.5;
@@ -1791,8 +1801,22 @@ function cpuExpertUnitValue(unit) {
     if (!unit) return 0;
     const attack = getUnitAttackPower(unit);
     const defense = getUnitDefensePower(unit);
+    const owner = Array.isArray(players)
+        ? players.find(pl => pl && pl.alive && Array.isArray(pl.field) && pl.field.includes(unit))
+        : null;
     let value = attack * 1.25 + defense * 0.35;
-    if (unit.suit === 'heart' && !unit.isTapped) value += 1.4;
+    if (unit.suit === 'heart' && !unit.isTapped) {
+        const hasOtherTappedHeart = owner ? owner.field.some(u => u !== unit && u.suit === 'heart' && u.isTapped) : false;
+        if (!hasOtherTappedHeart) value += 1.4;
+    }
+    if (unit.type === 'beast' && unit.suit === 'diamond') {
+        const dCount = owner ? owner.field.filter(u => u.type === 'beast' && u.suit === 'diamond').length : 1;
+        value += (dCount <= 1 ? 2.2 : 0.8);
+    }
+    if (unit.type === 'beast' && unit.suit === 'club') {
+        const cCount = owner ? owner.field.filter(u => u.type === 'beast' && u.suit === 'club').length : 0;
+        if (cCount === 1) value += 1.5;
+    }
     if (unit.isJoker || unit.isGluttony || unit.isAdvent) value += 2.2;
     if (unit.type === 'pig') value *= 0.55;
     return value;
@@ -1897,7 +1921,7 @@ function cpuExpertPairScore(cpu, pair) {
     else if (suit === 'diamond') {
         const hasD = cpu.field.some(u => u.type === 'beast' && u.suit === 'diamond');
         const otherAttackers = cpu.field.filter(u => !u.isTapped && getUnitAttackPower(u) >= 2).length;
-        score += hasD ? 1.4 : (2.2 + Math.min(2.0, otherAttackers * 0.9));
+        score += hasD ? 0.3 : (2.2 + Math.min(2.0, otherAttackers * 0.9));
     } else if (suit === 'club') {
         const myClubBeasts = cpu.field.filter(u => u.type === 'beast' && u.suit === 'club').length;
         if (myClubBeasts === 1) {
@@ -1943,9 +1967,6 @@ function cpuExpertPairScore(cpu, pair) {
         }
     }
 
-    // ハートは一度攻撃を耐え、ダイヤは撃破時の追加ダメージを期待できる。
-    if (suit === 'heart') score += 0.8;
-    if (suit === 'diamond') score += 0.7;
     return score;
 }
 
@@ -1986,7 +2007,7 @@ async function cpuDraw(cpu) {
             return;
         }
 
-        // ペアが作れない場合も、墓地上2枚の高品質カードを優先する。
+        // ペアが作れない場合は、7以上または♠6クラスの本物の高打点札（11.8以上）のみ墓地から拾い、それ以外は妨害・山札に回す。
         if (canGraveyard) {
             let bestGyChoice = 0;
             let bestGyScore = -Infinity;
@@ -1997,27 +2018,27 @@ async function cpuDraw(cpu) {
             for (const option of gyOptions) {
                 const cardScore = option.card.val * 1.7
                     + (option.card.suit === 'spade' ? 1.8 : 0)
-                    + (option.card.suit === 'heart' ? 1.2 : 0)
-                    + (checkPairWithHand(cpu.hand, option.card) ? 5 : 0);
+                    + (option.card.suit === 'heart' ? 1.2 : 0);
                 if (cardScore > bestGyScore) {
                     bestGyScore = cardScore;
                     bestGyChoice = option.choice;
                 }
             }
-            if (bestGyScore >= 10.5) {
+            if (bestGyScore >= 11.8) {
                 performDraw(cpu, 'graveyard', null, null, bestGyChoice);
                 return;
             }
         }
 
-        // 相手の手札の中身は覗かず、公開盤面の脅威度と手札枚数で奪う相手を選ぶ。
+        // 相手の手札の中身は覗かず、1枚のみの相手（山札リフレッシュ利敵）を避けつつ手札が少ない相手を優先して妨害する（同枚数は脅威度優先）。
         if (!isFirstTurn && livingOpponents.length > 0 && cpu.hand.length < 7) {
-            livingOpponents.sort((a, b) =>
-                (cpuExpertPlayerScore(b) + b.hand.length * 0.35) -
-                (cpuExpertPlayerScore(a) + a.hand.length * 0.35)
-            );
-            const targetP = livingOpponents[0];
-            if (targetP.hand.length >= 4 || (targetP.hand.length >= 3 && cpuExpertPlayerScore(targetP) >= 16)) {
+            const stealCandidates = livingOpponents.filter(pl => pl.hand.length >= 2);
+            if (stealCandidates.length > 0) {
+                stealCandidates.sort((a, b) =>
+                    (a.hand.length - b.hand.length) ||
+                    (cpuExpertPlayerScore(b) - cpuExpertPlayerScore(a))
+                );
+                const targetP = stealCandidates[0];
                 const cardIdx = Math.floor(Math.random() * targetP.hand.length);
                 const card = performDraw(cpu, 'steal', targetP.id, cardIdx);
                 const cardInfo = (networkRole === 'solo' && targetP.id === 0 && card) ? ` [${SUIT_ICONS[card.suit]}${card.val}]` : '';

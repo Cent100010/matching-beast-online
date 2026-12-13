@@ -2030,8 +2030,18 @@ async function cpuDraw(cpu) {
             }
         }
 
+        // 手札の♣・♦割合が75%以上、または場のビースト総攻撃力が単独トップのときは山札ドローを優先する。
+        const cdCount = cpu.hand.filter(c => c.suit === 'club' || c.suit === 'diamond').length;
+        const isCdHeavy = cpu.hand.length > 0 && (cdCount / cpu.hand.length) >= 0.75;
+        const getFieldBeastAtk = (pl) => pl.field.reduce((sum, u) => sum + (u.type === 'beast' ? getUnitAttackPower(u) : 0), 0);
+        const allOpponents = players.filter(pl => pl.id !== cpu.id && pl.alive);
+        const myFieldAtk = getFieldBeastAtk(cpu);
+        const maxOppFieldAtk = allOpponents.length > 0 ? Math.max(...allOpponents.map(getFieldBeastAtk)) : 0;
+        const isBoardAtkLeader = myFieldAtk > 0 && myFieldAtk > maxOppFieldAtk;
+        const preferDeckDraw = isCdHeavy || isBoardAtkLeader;
+
         // 相手の手札の中身は覗かず、1枚のみの相手（山札リフレッシュ利敵）を避けつつ手札が少ない相手を優先して妨害する（同枚数は脅威度優先）。
-        if (!isFirstTurn && livingOpponents.length > 0 && cpu.hand.length < 7) {
+        if (!isFirstTurn && livingOpponents.length > 0 && cpu.hand.length < 7 && !preferDeckDraw) {
             const stealCandidates = livingOpponents.filter(pl => pl.hand.length >= 2);
             if (stealCandidates.length > 0) {
                 stealCandidates.sort((a, b) =>

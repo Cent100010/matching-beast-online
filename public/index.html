@@ -2007,7 +2007,7 @@ async function cpuDraw(cpu) {
             return;
         }
 
-        // ペアが作れない場合は、7以上または♠6クラスの本物の高打点札（11.8以上）のみ墓地から拾い、それ以外は妨害・山札に回す。
+        // ペアが作れない場合は、ランク8クラス（13.6以上）かつ手札に同色カードがある本命札のみ墓地から拾い、それ以外は妨害・山札に回す。
         if (canGraveyard) {
             let bestGyChoice = 0;
             let bestGyScore = -Infinity;
@@ -2016,6 +2016,7 @@ async function cpuDraw(cpu) {
                 ...(graveyard.length >= 2 ? [{ choice: 1, card: graveyard[graveyard.length - 2] }] : [])
             ];
             for (const option of gyOptions) {
+                if (!cpu.hand.some(c => isSameColor(c.suit, option.card.suit))) continue;
                 const cardScore = option.card.val * 1.7
                     + (option.card.suit === 'spade' ? 1.8 : 0)
                     + (option.card.suit === 'heart' ? 1.2 : 0);
@@ -2024,7 +2025,7 @@ async function cpuDraw(cpu) {
                     bestGyChoice = option.choice;
                 }
             }
-            if (bestGyScore >= 11.8) {
+            if (bestGyScore >= 13.6) {
                 performDraw(cpu, 'graveyard', null, null, bestGyChoice);
                 return;
             }
@@ -3418,7 +3419,7 @@ async function cpuPlaySummon(cpu) {
                 // 3〜4人戦では十分な戦力が場にあるなら無理に展開せずヘイトを抑えて手札を温存（1v1では全力展開）
                 const aliveN = aliveOpponents.length + 1;
                 const myBoardAtk = cpu.field.reduce((acc, u) => acc + getUnitAttackPower(u), 0);
-                const holdForHate = aliveN >= 3 && cpu.field.length >= 2 && myBoardAtk >= 8 && cpu.hand.length < 7 && bestPair.val < 7;
+                const holdForHate = aliveN >= 3 && cpu.field.length >= 1 && myBoardAtk >= 6 && cpu.hand.length < 7 && bestPair.val < 7;
                 const shouldSummon = !holdForHate && (
                     cpu.field.length === 0
                     || cpu.hand.length >= 8
@@ -3684,7 +3685,7 @@ async function cpuPlayExpertAttack(cpu) {
                 if (threatensMyField) score += 3.2;
                 // 未攻撃アドベントが攻撃すると攻撃力が0(♠は1)に落ちるため、通常ユニットで代用できるなら温存する
                 if (myUnit.isAdvent && !myUnit.adventAttacked) {
-                    score -= isHeartShield ? 8.0 : 1.5;
+                    score -= isHeartShield ? 8.0 : 4.0;
                 }
                 // 必要以上の過剰火力はわずかに減点し、強い攻撃役を温存する。
                 score -= Math.max(0, values.attack - values.defense) * 0.08;

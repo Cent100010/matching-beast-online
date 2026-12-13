@@ -1379,56 +1379,9 @@ function openOpponentHandPicker(targetPId, mode) {
     }[mode];
     if (!isGameStarted || !targetP || !targetP.alive || targetP.hand.length === 0 || currentPhase !== expectedPhase) return;
 
-    // 1枚しかなければ選択画面を挟まず、そのカードを選ぶ。
-    if (targetP.hand.length === 1) {
-        chooseOpponentHandCard(targetPId, 0, mode);
-        return;
-    }
-
-    const previous = document.getElementById('opponent-hand-picker');
-    if (previous) previous.remove();
-
-    const overlay = document.createElement('div');
-    overlay.id = 'opponent-hand-picker';
-    overlay.className = 'modal-overlay';
-    overlay.setAttribute('role', 'presentation');
-    overlay.addEventListener('click', event => {
-        if (event.target === overlay) overlay.remove();
-    });
-
-    const dialog = document.createElement('div');
-    dialog.className = 'modal-content opponent-hand-picker-content';
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
-    const title = mode === 'gluttony'
-        ? '🍖 グラトニー：抜き取るカードを選択'
-        : (mode === 'club' ? '♣️️️ 引くカードを選択' : '🃏 相手の手札から引くカードを選択');
-    dialog.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <h2>${title}</h2>
-            <button type="button" aria-label="閉じる" class="opponent-hand-picker-close">✕</button>
-        </div>
-        <p style="font-size:12px;color:#ddd;margin:8px 0 0;">裏向きのカードを1枚選んでください。</p>
-        <div class="opponent-hand-picker-grid" aria-label="相手の裏向きの手札"></div>
-        <button type="button" class="opponent-hand-picker-cancel" style="width:100%;margin-top:5px;">キャンセル</button>
-    `;
-    const closePicker = () => overlay.remove();
-    dialog.querySelector('.opponent-hand-picker-close').addEventListener('click', closePicker);
-    dialog.querySelector('.opponent-hand-picker-cancel').addEventListener('click', closePicker);
-
-    const grid = dialog.querySelector('.opponent-hand-picker-grid');
-    for (let idx = 0; idx < targetP.hand.length; idx++) {
-        const choice = document.createElement('button');
-        choice.type = 'button';
-        choice.className = 'opponent-hand-choice';
-        choice.setAttribute('aria-label', `裏向きのカード ${idx + 1} を選択`);
-        choice.innerHTML = `<div class="card back"></div><span>${idx + 1}</span>`;
-        choice.addEventListener('click', () => chooseOpponentHandCard(targetPId, idx, mode));
-        grid.appendChild(choice);
-    }
-
-    overlay.appendChild(dialog);
-    document.body.appendChild(overlay);
+    // 相手の手札はソート順による偏りを防ぐため、常にランダムで1枚引く。
+    const randomIdx = Math.floor(Math.random() * targetP.hand.length);
+    chooseOpponentHandCard(targetPId, randomIdx, mode);
 }
 
 function chooseOpponentHandCard(targetPId, cardIdx, mode) {
@@ -1822,16 +1775,10 @@ function cpuExpertUnitValue(unit) {
     return value;
 }
 
-// グラトニーの維持判定：低攻撃力の個体まで維持して手札を枯らさないよう、攻撃力と手札余裕を基準にする。
+// グラトニーの維持判定：攻撃力7以上の本命クラスのみ維持し、6以下は1ターン壁＋妨害として使い切る。
 function cpuExpertShouldMaintainGluttony(cpu, gluttonyUnit) {
     if (!cpu || !gluttonyUnit || !gluttonyUnit.isGluttony) return false;
-
-    const atk = getUnitAttackPower(gluttonyUnit);
-    // 攻撃力3以下は1ターン壁にした後ノーダメージで退場させ、手札温存を優先する
-    if (atk <= 3) return false;
-    if (atk >= 5) return true;
-    // 攻撃力4は、危機的状況かつ場にブタがいるか手札が十分な時だけ維持
-    return cpu.hp <= 4 && (cpu.field.some(u => u.type === 'pig') || cpu.hand.length >= 5);
+    return getUnitAttackPower(gluttonyUnit) >= 7;
 }
 
 // アドベントは攻撃後に攻撃力が下がる一方、召喚時の防御力は残る。
@@ -2007,7 +1954,7 @@ async function cpuDraw(cpu) {
             return;
         }
 
-        // ペアが作れない場合は、ランク8クラス（13.6以上）かつ手札に同色カードがある本命札のみ墓地から拾い、それ以外は妨害・山札に回す。
+        // ペアが作れない場合は、8以上または♠7クラスの本命札（13.6以上）のみ墓地から拾い、それ以外は妨害・山札に回す。
         if (canGraveyard) {
             let bestGyChoice = 0;
             let bestGyScore = -Infinity;
@@ -2016,7 +1963,6 @@ async function cpuDraw(cpu) {
                 ...(graveyard.length >= 2 ? [{ choice: 1, card: graveyard[graveyard.length - 2] }] : [])
             ];
             for (const option of gyOptions) {
-                if (!cpu.hand.some(c => isSameColor(c.suit, option.card.suit))) continue;
                 const cardScore = option.card.val * 1.7
                     + (option.card.suit === 'spade' ? 1.8 : 0)
                     + (option.card.suit === 'heart' ? 1.2 : 0);
@@ -2334,11 +2280,21 @@ async function triggerCpuClubEffect(cpu, spawnedUnit) {
 
     if (destroyableUnits.length > 0) {
         if (cpuDifficulty === 'expert') {
-            destroyableUnits.sort((a, b) => {
-                const scoreA = cpuExpertUnitValue(a.unit) + cpuExpertPlayerScore(a.player) * 0.2;
-                const scoreB = cpuExpertUnitValue(b.unit) + cpuExpertPlayerScore(b.player) * 0.2;
-                return scoreB - scoreA;
-            });
+            const aliveOpponents = players.filter(pl => pl.id !== cpu.id && pl.alive);
+            const threatContext = cpuExpertGetThreatContext(cpu, aliveOpponents);
+            const calcClubScore = (item) => {
+                const isSpecial = item.unit.isJoker || item.unit.isGluttony || item.unit.isAdvent;
+                let s = cpuExpertUnitValue(item.unit) + cpuExpertPlayerScore(item.player) * 0.2;
+                if (!isSpecial) {
+                    s += 2.7;
+                    if (item.player.hp <= 1) s += 115;
+                    else if (item.player.hp <= 2) s += 5;
+                }
+                if (item.player.field.length === 1) s += 2.8;
+                s += cpuExpertThreatTargetBonus(item.player, threatContext);
+                return s;
+            };
+            destroyableUnits.sort((a, b) => calcClubScore(b) - calcClubScore(a));
         } else {
             destroyableUnits.sort((a, b) => getUnitAttackPower(b.unit) - getUnitAttackPower(a.unit));
         }
@@ -3655,8 +3611,8 @@ async function cpuPlayExpertAttack(cpu) {
                 let score;
 
                 if (isHeartShield) {
-                    // ハートは撃破できずタップさせるだけなので、撃破より低く評価する。
-                    score = 2.4 + targetUnitValue * 0.2;
+                    // ハートは撃破できずタップさせるだけなので、撃破より低く評価しつつ無防備化も評価する。
+                    score = 5.4 + targetUnitValue * 0.2;
                 } else {
                     score = 6 + targetUnitValue * 1.05;
                     if (!isSpecial) {
@@ -3686,6 +3642,11 @@ async function cpuPlayExpertAttack(cpu) {
                 // 未攻撃アドベントが攻撃すると攻撃力が0(♠は1)に落ちるため、通常ユニットで代用できるなら温存する
                 if (myUnit.isAdvent && !myUnit.adventAttacked) {
                     score -= isHeartShield ? 8.0 : 4.0;
+                }
+                // 残り2人（1v1終盤）では相手の攻撃が100%自分に向くため、高攻撃力ユニットと天敵の除去を強める。
+                if (aliveOpponents.length === 1) {
+                    score += getUnitAttackPower(targetUnit) * 0.75;
+                    if (threatensMyField) score += 2.8;
                 }
                 // 必要以上の過剰火力はわずかに減点し、強い攻撃役を温存する。
                 score -= Math.max(0, values.attack - values.defense) * 0.08;
@@ -4040,7 +4001,7 @@ function renderBoard() {
                     const gyText = hasGyPair ? '✨ 🪦 墓地から引く (ペア作成可能！)' : '🪦 墓地から引く (上2枚から選択)';
                     actionHtml += `<button class="${gyClass}" ${gyDisabled} onclick="handleDrawFromGraveyard()">${gyText}</button>`;
                 } else if (currentPhase === 'SELECT_TARGET_HAND') {
-                    actionHtml += `<span style="font-size:11px; color:#ffeb3b; align-self:center;">💡 相手の情報欄の裏向きカードを押し、表示された一覧から1枚選んでください</span>`;
+                    actionHtml += `<span style="font-size:11px; color:#ffeb3b; align-self:center;">💡 相手の情報欄の裏向きカードを押して、ランダムに1枚引いてください</span>`;
                     actionHtml += `<button onclick="handleCancelStealMode()">もとに戻る</button>`;
                 } else if (currentPhase === 'SELECT_GRAVEYARD_CARD' || currentPhase === 'CLUB_SELECT_GRAVEYARD_CARD') {
                     const isClub = currentPhase === 'CLUB_SELECT_GRAVEYARD_CARD';
@@ -4076,7 +4037,7 @@ function renderBoard() {
                     const gyDisabled = graveyard.length === 0 ? 'disabled' : '';
                     actionHtml += `<button class="btn-attack" ${gyDisabled} onclick="handleClubDrawFromGraveyard()">🪦 墓地から引く</button>`;
                 } else if (currentPhase === 'CLUB_SELECT_TARGET_HAND') {
-                    actionHtml += `<span style="font-size:11px; color:#ffeb3b; align-self:center;">💡 相手の情報欄の裏向きカードを押し、表示された一覧から1枚選んでください</span>`;
+                    actionHtml += `<span style="font-size:11px; color:#ffeb3b; align-self:center;">💡 相手の情報欄の裏向きカードを押して、ランダムに1枚引いてください</span>`;
                     actionHtml += `<button onclick="handleCancelClubStealMode()">もとに戻る</button>`;
                 } else if (currentPhase === 'CLUB_SELECT_DESTROY_TARGET') {
                     actionHtml += `<span style="font-size:11px; color:#ffeb3b; align-self:center;">💡 相手プレイヤーの場にあるユニットをクリックしてください</span>`;
@@ -4096,7 +4057,7 @@ function renderBoard() {
                     
                     actionHtml += `<button onclick="handleSkipSummon()">⏭ 召喚スキップ</button>`;
                 } else if (currentPhase === 'SELECT_GLUTTONY_STEAL_TARGET') {
-                    actionHtml += `<span style="font-size:11px; color:#ffeb3b; align-self:center;">💡 相手の情報欄の裏向きカードを押し、表示された一覧から1枚選んでください</span>`;
+                    actionHtml += `<span style="font-size:11px; color:#ffeb3b; align-self:center;">💡 相手の情報欄の裏向きカードを押して、ランダムに1枚引いてください</span>`;
                     actionHtml += `<button onclick="handleCancelGluttonySteal()">もとに戻る</button>`;
                 } else if (currentPhase === 'SELECT_ADVENT_GRAVEYARD_CARD') {
                     const topCard = graveyard[graveyard.length - 1];
@@ -4145,8 +4106,8 @@ function renderBoard() {
         else if (isGameOver) prompt = 'ゲーム終了';
         else if (turnIndex !== localPlayerId) prompt = `${players[turnIndex] ? players[turnIndex].name : '相手'}のターンです。`;
         else if (currentPhase === 'DRAW_CHOICE') prompt = 'ドローする前は手札を選択できません。';
-        else if (currentPhase === 'SELECT_TARGET_HAND') prompt = '相手の情報欄の裏向きカードを押し、一覧から1枚選んでください。';
-        else if (currentPhase === 'SELECT_GLUTTONY_STEAL_TARGET') prompt = '相手の情報欄の裏向きカードを押し、一覧から1枚選んでください。';
+        else if (currentPhase === 'SELECT_TARGET_HAND') prompt = '相手の情報欄の裏向きカードを押して、ランダムに1枚引いてください。';
+        else if (currentPhase === 'SELECT_GLUTTONY_STEAL_TARGET') prompt = '相手の情報欄の裏向きカードを押して、ランダムに1枚引いてください。';
         else if (currentPhase === 'SUMMON' && selectedHandIndices.length === 1) prompt = 'もう1枚選ぶか、召喚コマンドを押してください。';
         else if (currentPhase === 'SUMMON') prompt = '通常召喚には手札2枚を選びます。';
         handPrompt.textContent = prompt;

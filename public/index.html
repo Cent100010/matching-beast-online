@@ -1285,7 +1285,7 @@
 <div class="rulebook-card">
 <h4>グラトニービースト 🍖　手札1枚＋相手の手札1枚</h4>
       自分の手札1枚をコストにし、相手の手札から選んだ1枚と組み合わせて召喚します。カードを取られた相手は山札から1枚補充します。攻撃力と属性は、相手から取ったカードを基準に決まり、防御力は<strong>8</strong>です。山札にカードが1枚以上あり、手札を持つ相手がいる必要があります。<br/>
-<strong>維持コスト：</strong>召喚したターンの終了時は除き、その後の自分のターン終了時に、自分の場のユニット1体を墓地へ送ります。グラトニービースト自身を選ぶこともできます。
+<strong>維持コスト：</strong>グラトニービーストが<strong>攻撃を行わなかった場合</strong>そのターンの終了時に、自分の場のユニット1体を墓地へ送ります。グラトニービースト自身を選ぶこともできます。
     </div>
 <div class="rulebook-card">
 <h4>アドベントビースト 🦅　手札1枚＋墓地のカード1枚</h4>
@@ -2378,7 +2378,7 @@ async function finishTurn() {
 
     if (p.alive) {
         // アドベントビーストの弱体化は召喚ターン終了時ではなく、自身の攻撃後に適用する。
-        const hasActiveGluttony = p.field.some(u => u.isGluttony && !u.justSummoned);
+        const hasActiveGluttony = p.field.some(u => u.isGluttony && !u.gluttonyAttackedThisTurn);
 
         if (hasActiveGluttony && p.field.length > 0) {
             if (p.isCPU) {
@@ -2387,7 +2387,7 @@ async function finishTurn() {
                 if (cpuDifficulty === 'expert') {
                     // エキスパートは維持コストにブタを最優先する。
                     const pigIdx = p.field.findIndex(u => u.type === 'pig');
-                    const gluttony = p.field.find(u => u.isGluttony && !u.justSummoned);
+                    const gluttony = p.field.find(u => u.isGluttony && !u.gluttonyAttackedThisTurn);
                     const shouldMaintain = cpuExpertShouldMaintainGluttony(p, gluttony);
 
                     if (pigIdx >= 0) {
@@ -2447,7 +2447,7 @@ async function finishTurn() {
                     addLog(`🍖 ${p.name} はグラトニービーストの効果により、自分の場の ${uName} を墓地に送った。（被ダメージなし）`, 'important');
                 }
                 
-                p.field.forEach(u => { if (u.isGluttony) u.justSummoned = false; });
+                p.field.forEach(u => { if (u.isGluttony) { u.justSummoned = false; u.gluttonyAttackedThisTurn = false; } });
 
                 renderBoard();
                 await cpuSleep(600);
@@ -2460,7 +2460,7 @@ async function finishTurn() {
                     const uName = defenderUnitName(sacUnit);
                     addLog(`🍖 グラトニービーストの効果により、場に1体しかいない ${uName} を墓地に送りました。（被ダメージなし）`, 'important');
                     
-                    p.field.forEach(u => { if (u.isGluttony) u.justSummoned = false; });
+                    p.field.forEach(u => { if (u.isGluttony) { u.justSummoned = false; u.gluttonyAttackedThisTurn = false; } });
 
                     renderBoard();
                     nextTurn();
@@ -2474,7 +2474,7 @@ async function finishTurn() {
             }
         }
 
-        p.field.forEach(u => { if (u.isGluttony) u.justSummoned = false; });
+        p.field.forEach(u => { if (u.isGluttony) { u.justSummoned = false; u.gluttonyAttackedThisTurn = false; } });
     }
 
     nextTurn();
@@ -2488,7 +2488,7 @@ function handleGluttonySacrifice(uIdx) {
     const uName = defenderUnitName(sacUnit);
     addLog(`🍖 ${p.name} はグラトニービーストの効果により、${uName} を墓地に送りました。（被ダメージなし）`, 'important');
     
-    p.field.forEach(u => { if (u.isGluttony) u.justSummoned = false; });
+    p.field.forEach(u => { if (u.isGluttony) { u.justSummoned = false; u.gluttonyAttackedThisTurn = false; } });
 
     selectedHandIndices = [];
     selectedAttackerIndex = null;
@@ -2710,6 +2710,7 @@ function handleGluttonyStealCard(targetPId, cardIdx) {
         adventAttacked: false,
         cannotAttack: false,
         justSummoned: true,
+        gluttonyAttackedThisTurn: false,
         cards: [stolenCard, costCard]
     });
 
@@ -3048,6 +3049,7 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit) {
     }
 
     if (!defenderUnit) {
+        if (attackerUnit.isGluttony) attackerUnit.gluttonyAttackedThisTurn = true;
         const uName = defenderUnitName(attackerUnit);
         const hasDiamondAura = attackerP.field.some(u => u.type === 'beast' && u.suit === 'diamond');
         const dmg = hasDiamondAura ? 3 : 2;
@@ -3092,6 +3094,8 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit) {
         }
         return;
     }
+
+    if (attackerUnit.isGluttony) attackerUnit.gluttonyAttackedThisTurn = true;
 
     // 攻撃成立後、アドベントの攻撃力だけを低下させる。防御力と攻撃可能状態は維持する。
     applyAdventPostAttackPenalty(attackerP, attackerUnit);
@@ -3217,13 +3221,22 @@ async function cpuPlaySummon(cpu) {
 
     let summoned = false;
 
-    // グラトニーの維持が必要なターンは、維持用のブタを先に用意する。
-    // ブタが場にいなければ、手札2枚を使って召喚し、ターン終了時の維持コストに充てる。
+    // グラトニーが攻撃できない場合のみ、維持用のブタを先に用意する。
+    // 攻撃できる敵がいればグラトニーの攻撃で維持コストが免除されるため、手札を温存する。
     if (cpuDifficulty === 'expert') {
         const activeGluttony = cpu.field.find(u => u.isGluttony && !u.justSummoned);
         if (activeGluttony && cpuExpertShouldMaintainGluttony(cpu, activeGluttony)) {
             const hasPigForUpkeep = cpu.field.some(u => u.type === 'pig');
-            if (!hasPigForUpkeep && cpu.hand.length >= 5) {
+            const glutCanAttack = !activeGluttony.cannotAttack && players.some(op =>
+                op.id !== cpu.id && op.alive && (
+                    op.field.length === 0 ||
+                    op.field.some(u =>
+                        !(u.type === 'pig' && op.field.some(b => b.type === 'beast')) &&
+                        cpuExpertGetCombatValues(activeGluttony, u).attack >= cpuExpertGetCombatValues(activeGluttony, u).defense
+                    )
+                )
+            );
+            if (!hasPigForUpkeep && cpu.hand.length >= 5 && !glutCanAttack) {
                 const pigIndices = getCpuPigCostIndices(cpu);
                 if (pigIndices) {
                     summonPig(cpu, pigIndices);
@@ -3251,12 +3264,32 @@ async function cpuPlaySummon(cpu) {
             }
 
             if (canSummonGluttony(cpu)) {
-                const allAlivePlayers = players.filter(pl => pl.alive);
-                const isFourAlive = (allAlivePlayers.length === 4);
-                const isAllHpThreeOrLess = allAlivePlayers.every(pl => pl.hp <= 3);
-
-                if (!isFourAlive || isAllHpThreeOrLess) {
-                    specialCandidates.push({ type: 'gluttony', score: 50 });
+                if (cpuDifficulty === 'expert') {
+                    const allAlivePlayers = players.filter(pl => pl.alive);
+                    const isFourAlive = (allAlivePlayers.length === 4);
+                    const opponents = allAlivePlayers.filter(pl => pl.id !== cpu.id);
+                    const anyEmptyEnemy = opponents.some(op => op.field.length === 0);
+                    let minEnemyDef = Infinity;
+                    for (const op of opponents) {
+                        const hasBeast = op.field.some(u => u.type === 'beast');
+                        for (const u of op.field) {
+                            if (u.type === 'pig' && hasBeast) continue;
+                            const d = getUnitDefensePower(u);
+                            if (d < minEnemyDef) minEnemyDef = d;
+                        }
+                    }
+                    const hasPig = cpu.field.some(u => u.type === 'pig');
+                    const shouldHoldBack = !hasPig && !anyEmptyEnemy && minEnemyDef >= 5;
+                    if (!isFourAlive && !shouldHoldBack) {
+                        specialCandidates.push({ type: 'gluttony', score: 45 });
+                    }
+                } else {
+                    const allAlivePlayers = players.filter(pl => pl.alive);
+                    const isFourAlive = (allAlivePlayers.length === 4);
+                    const isAllHpThreeOrLess = allAlivePlayers.every(pl => pl.hp <= 3);
+                    if (!isFourAlive || isAllHpThreeOrLess) {
+                        specialCandidates.push({ type: 'gluttony', score: 50 });
+                    }
                 }
             }
 
@@ -3493,6 +3526,7 @@ function cpuSummonGluttony(cpu, costIdx, targetP, stolenCardIdx) {
         adventAttacked: false,
         cannotAttack: false,
         justSummoned: true,
+        gluttonyAttackedThisTurn: false,
         cards: [stolenCard, costCard]
     });
 
@@ -3593,6 +3627,7 @@ async function cpuPlayExpertAttack(cpu) {
                 if (enemy.hp <= (hasDA ? 3 : 2)) score += 120;
                 else if (enemy.hp <= 4) score += 13;
                 else if (enemy.hp <= 6) score += 3;
+                if (myUnit.isGluttony) score += 2.5;
                 possibleAttacks.push({ myUnit, enemy, unit: null, score });
                 continue;
             }
@@ -3650,6 +3685,7 @@ async function cpuPlayExpertAttack(cpu) {
                 }
                 // 必要以上の過剰火力はわずかに減点し、強い攻撃役を温存する。
                 score -= Math.max(0, values.attack - values.defense) * 0.08;
+                if (myUnit.isGluttony) score += 2.5;
                 possibleAttacks.push({ myUnit, enemy, unit: targetUnit, score });
             }
         }

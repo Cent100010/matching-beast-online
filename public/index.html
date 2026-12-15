@@ -1285,7 +1285,7 @@
 <div class="rulebook-card">
 <h4>グラトニービースト 🍖　手札1枚＋相手の手札1枚</h4>
       自分の手札1枚をコストにし、相手の手札から選んだ1枚と組み合わせて召喚します。カードを取られた相手は山札から1枚補充します。攻撃力と属性は、相手から取ったカードを基準に決まり、防御力は<strong>8</strong>です。山札にカードが1枚以上あり、手札を持つ相手がいる必要があります。<br/>
-<strong>攻撃コスト：</strong>グラトニービーストが<strong>攻撃する時</strong>に、グラトニービースト以外の<strong>自分の場のユニット1体</strong>をコストとして墓地へ送る必要があります（味方が他にいない時は攻撃できません）。
+<strong>攻撃コスト：</strong>グラトニービーストが<strong>攻撃する時</strong>に、グラトニービースト以外の<strong>自分の場のユニット1体</strong>をコストとして墓地へ送る必要があります（味方ユニットが他にいない時は攻撃できません）。
     </div>
 <div class="rulebook-card">
 <h4>アドベントビースト 🦅　手札1枚＋墓地のカード1枚</h4>
@@ -2420,6 +2420,13 @@ async function handleGluttonySacrifice(uIdx) {
     }
 }
 
+function handleCancelGluttonyAttack() {
+    if (currentPhase !== 'GLUTTONY_SACRIFICE') return;
+    pendingGluttonyAttack = null;
+    currentPhase = 'ATTACK';
+    renderBoard();
+}
+
 function nextTurn() {
     if (isGameOver) return;
     const alivePlayers = players.filter(p => p.alive);
@@ -2771,7 +2778,8 @@ async function enterAttackPhase() {
 
 function selectAttacker(uIdx) {
     if (!isGameStarted || currentPhase !== 'ATTACK' || players[turnIndex].isCPU || isGameOver) return;
-    const u = players[turnIndex].field[uIdx];
+    const p = players[turnIndex];
+    const u = p.field[uIdx];
     if (u) {
         if (u.cannotAttack) {
             alert("⚠️ このユニットはデバフにより攻撃宣言できません！");
@@ -2976,21 +2984,33 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit, s
         }
     }
 
-    let gluttonyAutoSacUnit = null;
     if (attackerUnit.isGluttony && !skipGluttonyCost) {
         const otherAllies = attackerP.field.filter(u => u !== attackerUnit);
         if (otherAllies.length === 0) {
             if (attackerP.id === 0) alert("⚠️ グラトニービーストが攻撃するには、自身以外の味方ユニットが1体以上必要です！");
             return;
         }
-        if (attackerP.isCPU) {
-            gluttonyAutoSacUnit = getGluttonyAttackCostUnit(attackerP, attackerUnit);
-        } else if (otherAllies.length === 1) {
-            gluttonyAutoSacUnit = otherAllies[0];
-        } else {
+    }
+
+    const payGluttonyAttackCostForCpu = () => {
+        if (attackerP.isCPU && attackerUnit.isGluttony && !skipGluttonyCost) {
+            const sacTarget = getGluttonyAttackCostUnit(attackerP, attackerUnit);
+            if (sacTarget) {
+                const idx = attackerP.field.indexOf(sacTarget);
+                if (idx >= 0) {
+                    const sac = attackerP.field.splice(idx, 1)[0];
+                    sendUnitToGraveyard(sac);
+                    addLog(`🍖 ${attackerP.name} はグラトニービーストの攻撃コストとして ${defenderUnitName(sac)} を墓地に送った。`, 'important');
+                }
+            }
+        }
+    };
+
+    if (!defenderUnit) {
+        if (!attackerP.isCPU && attackerUnit.isGluttony && !skipGluttonyCost) {
             pendingGluttonyAttack = {
                 defenderPId: defenderP.id,
-                defenderUnitIndex: defenderUnit ? defenderP.field.indexOf(defenderUnit) : null,
+                defenderUnitIndex: null,
                 attackerUnitIndex: attackerP.field.indexOf(attackerUnit)
             };
             currentPhase = 'GLUTTONY_SACRIFICE';
@@ -2998,22 +3018,7 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit, s
             renderBoard();
             return;
         }
-    }
-
-    const payGluttonyAttackCost = () => {
-        if (gluttonyAutoSacUnit) {
-            const idx = attackerP.field.indexOf(gluttonyAutoSacUnit);
-            if (idx >= 0) {
-                const sac = attackerP.field.splice(idx, 1)[0];
-                sendUnitToGraveyard(sac);
-                addLog(`🍖 ${attackerP.name} はグラトニービーストの攻撃コストとして ${defenderUnitName(sac)} を墓地に送った。`, 'important');
-            }
-            gluttonyAutoSacUnit = null;
-        }
-    };
-
-    if (!defenderUnit) {
-        payGluttonyAttackCost();
+        payGluttonyAttackCostForCpu();
         if (attackerUnit.isGluttony) attackerUnit.gluttonyAttackedThisTurn = true;
         const uName = defenderUnitName(attackerUnit);
         const hasDiamondAura = attackerP.field.some(u => u.type === 'beast' && u.suit === 'diamond');
@@ -3060,7 +3065,19 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit, s
         return;
     }
 
-    payGluttonyAttackCost();
+    if (!attackerP.isCPU && attackerUnit.isGluttony && !skipGluttonyCost) {
+        pendingGluttonyAttack = {
+            defenderPId: defenderP.id,
+            defenderUnitIndex: defenderP.field.indexOf(defenderUnit),
+            attackerUnitIndex: attackerP.field.indexOf(attackerUnit)
+        };
+        currentPhase = 'GLUTTONY_SACRIFICE';
+        addLog(`🍖 グラトニービーストの攻撃コスト：墓地へ送る自分のユニット（黄枠）を1体選択してください。`, 'important');
+        renderBoard();
+        return;
+    }
+
+    payGluttonyAttackCostForCpu();
     if (attackerUnit.isGluttony) attackerUnit.gluttonyAttackedThisTurn = true;
 
     // 攻撃成立後、アドベントの攻撃力だけを低下させる。防御力と攻撃可能状態は維持する。
@@ -4054,7 +4071,8 @@ function renderBoard() {
 
                     actionHtml += `<button onclick="handleSkipAttack()">⏭ 攻撃スキップ</button>`;
                 } else if (currentPhase === 'GLUTTONY_SACRIFICE') {
-                    actionHtml += `<span style="font-size:11px; color:#ffeb3b; align-self:center;">💡 墓地へ送る自分のユニットをクリックしてください</span>`;
+                    actionHtml += `<span style="font-size:11px; color:#ffeb3b; align-self:center;">💡 攻撃コストとして墓地へ送る自分のユニットをクリックしてください</span>`;
+                    actionHtml += `<button onclick="handleCancelGluttonyAttack()">もとに戻る</button>`;
                 }
 
                 actions.innerHTML = actionHtml;

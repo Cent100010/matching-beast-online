@@ -1153,7 +1153,9 @@
         </label>
 <label>CPU思考傾向: 
             <select id="cpu-difficulty-select" style="padding: 4px 8px; font-size: 13px;">
-<option value="expert" selected="">🧠 エキスパート (最強)</option>
+<option value="expert_mc2" selected="">🧠 エキスパート++ (UCB1探索・最強)</option>
+<option value="expert_mc">🧠 エキスパート+ (MC探索)</option>
+<option value="expert">🧠 エキスパート (従来)</option>
 <option value="hard">🔥 ハード (普通)</option>
 <option value="normal">🟢 ノーマル (弱い)</option>
 </select>
@@ -1263,7 +1265,7 @@
 <li>数字が同じで、色が同じカード2枚を使います。</li>
 <li>色の組み合わせは、黒（♠️スペード・♣️クラブ）同士、または赤（❤️ハート・♦️ダイヤ）同士です。</li>
 <li><strong>属性は、召喚時に最初に選んだカードのスート（マーク）</strong>で決まります。</li>
-<li>攻撃力・防御力はカードの数字です。♠️スペード属性は攻撃力に+1されます。</li>
+<li>攻撃力・防御力はカードの数字です。</li>
 </ul>
 </div>
 <div class="rulebook-card">
@@ -1278,16 +1280,16 @@
       特殊ビーストは<strong>1人につきゲーム中1回だけ</strong>召喚できる切り札です（ジョーカー・グラトニー・アドベントの3つの召喚方法から1つを選びます）。自分のHPが初期HPより低く、かつ生存プレイヤーの中でHPが最も低いとき（同率最下位を含む）に召喚できます。<strong>戦闘や効果で破壊されても、持ち主への撃破ダメージは発生しません（0ダメージ）。</strong>
     </div>
 <div class="rulebook-card">
-<h4>召喚方法①：ジョーカー 🃏　手札1枚＋山札の上から1枚（同スートでHP+1）</h4>
-      自分の手札1枚をコストにし、山札の一番上から1枚引いて召喚します。コストに出した手札と山札から引いたカードが<strong>同じスートの場合、自分のHPを1回復</strong>します（初期HPを超えません）。攻撃力・防御力・属性は引いた山札カードを基準に決まります。山札にカードが1枚以上必要です。
+<h4>召喚方法①：ジョーカー 🃏　手札1枚＋山札の上から1枚</h4>
+      自分の手札1枚をコストにし、山札の一番上から1枚引いて召喚します。コストに出した手札と山札から引いたカードが<strong>同じスートの場合、自分のHPを1回復</strong>します。攻撃力・防御力・属性は引いた山札カードを基準に決まります。山札にカードが1枚以上必要です。
     </div>
 <div class="rulebook-card">
-<h4>召喚方法②：グラトニー 🍖　手札1枚＋相手の手札1枚（補充なし）</h4>
+<h4>召喚方法②：グラトニー 🍖　手札1枚＋相手の手札1枚</h4>
       自分の手札1枚をコストにし、生存している相手の手札からランダムに1枚引いて召喚します（引かれた相手は山札から補充しません）。攻撃力・防御力・属性は相手から引いたカードを基準に決まります。手札を持つ相手がいる必要があります。
     </div>
 <div class="rulebook-card">
-<h4>召喚方法③：アドベント 🦅　手札1枚＋墓地のカード2枚（片割れを手札に）</h4>
-      自分の手札1枚をコストにし、墓地の上から2枚のうち1枚を選んで召喚します（1枚目か2枚目のどちらをメインにして属性・数値を決めるか選べます）。選ばなかった方の片割れは<strong>自分の手札に加えます</strong>。残った墓地のカードは山札に加え、山札と一緒にシャッフルします。<strong>生存人数に制限はなく（タイマンでも可）</strong>、手札が1枚以上かつ墓地にカードが2枚以上ある場合に召喚できます。
+<h4>召喚方法③：アドベント 🦅　手札1枚＋墓地の上2枚から選択</h4>
+      自分の手札1枚をコストにし、墓地の上から2枚のうち1枚を選んで召喚します（1枚目か2枚目のどちらをメインにして属性・数値を決めるか選べます）。残った墓地のカードは<strong>山札へ戻してシャッフル</strong>します。手札が1枚以上かつ墓地にカードが2枚以上ある場合に召喚できます。
     </div>
 </section>
 <section class="rulebook-section">
@@ -1305,10 +1307,10 @@
 <div class="rulebook-intro"><strong>属性相性：</strong>♠️スペード ＞ ❤️ハート ＞ ♣️クラブ ＞ ♦️ダイヤ ＞ ♠️スペード<br/>
       相性で有利な側の攻撃力または防御力に<strong>+4</strong>します。相性はビースト同士の戦闘で適用され、属性を持たないブタには適用されません。</div>
 <ul class="rulebook-list">
-<li><strong>♠️ スペード：</strong>常に攻撃力が+1されます。</li>
+<li><strong>♠️ スペード：</strong>敵の攻撃を1回だけ耐える（撃破とダメージを無効化して場に残り、🛡️シールドを消費する。※♣️の効果破壊は貫通）。</li>
 <li><strong>❤️ ハート：</strong>❤️属性のビーストが相手ユニットを撃破したとき、またはダイレクトアタックに成功したとき、山札・相手の手札・墓地の上2枚からカードを1枚引きます。</li>
-<li><strong>♣️️ クラブ：</strong>♣️️属性のビーストを召喚して自分の場の♣️️属性のビーストが2体になったとき、相手プレイヤーの場にあるユニット1体を選んで効果破壊します（通常ビースト・ブタを破壊した場合はその持ち主に1ダメージ、特殊ビーストを破壊した場合は0ダメージ。相手の場にユニットがいない場合は破壊をスキップ）。※破壊後のドローはありません。</li>
-<li><strong>♦️ ダイヤ：</strong>自分の場の♦️属性のビースト1体につき、自分のビースト・ブタが相手ユニットを撃破したとき、またはダイレクトアタックに成功したときの相手プレイヤーへのダメージが+1されます（重複あり）。</li>
+<li><strong>♣️️ クラブ：</strong>♣️️属性のビーストを召喚して自分の場の♣️️属性のビーストが2体になったとき、相手プレイヤーの場にあるユニット1体を選んで効果破壊します（通常ビースト・ブタを破壊した場合はその持ち主に1ダメージ、特殊ビーストを破壊した場合は0ダメージ。相手の場にユニットがいない場合は破壊をスキップ）。</li>
+<li><strong>♦️ ダイヤ：</strong>自分の場の♦️属性のビースト1体につき、自分のビースト・ブタが相手ユニットを撃破したとき、またはダイレクトアタックに成功したときの相手プレイヤーへのダメージが+1されます。</li>
 </ul>
 </section>
 <section class="rulebook-section">
@@ -1343,7 +1345,7 @@ let pendingGluttonyAttack = null;
 let isFirstRound = [true, true, true, true];
 let isGameOver = false;
 let isGameStarted = false;
-let cpuDifficulty = 'expert';
+let cpuDifficulty = 'expert_mc2';
 let jokerRuleSetting = 'all';
 let gameStartHp = 10;
 let networkRole = 'solo'; // solo | host | client
@@ -1664,6 +1666,106 @@ async function startTurn() {
 // エキスパートAI用：公開情報から各プレイヤーの脅威度を評価する。
 // 手札の中身は参照せず、枚数だけを使う。HPが減っていること自体を
 // 脅威として誤評価しないよう、HPは生存力として控えめに加点する。
+
+// --- 公開情報カウンティング（手札・全員の場・墓地・墓地から回収された公開カード） ---
+function countPublicCards(cpu) {
+    const remSuit = { spade: 16, heart: 16, club: 16, diamond: 16 };
+    const remPairKey = {};
+    for (let c = 0; c <= 1; c++) {
+        for (let v = 1; v <= 8; v++) remPairKey[`${c}-${v}`] = 4;
+    }
+    const subtract = (card) => {
+        if (!card || remSuit[card.suit] === undefined) return;
+        remSuit[card.suit] = Math.max(0, remSuit[card.suit] - 1);
+        const key = `${SUIT_COLOR_GROUP[card.suit]}-${card.val}`;
+        if (remPairKey[key] !== undefined) remPairKey[key] = Math.max(0, remPairKey[key] - 1);
+    };
+    if (cpu && Array.isArray(cpu.hand)) {
+        for (const c of cpu.hand) subtract(c);
+    }
+    for (const pl of players) {
+        if (!pl) continue;
+        if (Array.isArray(pl.field)) {
+            for (const u of pl.field) {
+                if (u && Array.isArray(u.cards)) {
+                    for (const c of u.cards) subtract(c);
+                }
+            }
+        }
+        if (cpu && pl.id !== cpu.id && Array.isArray(pl.hand)) {
+            for (const c of pl.hand) {
+                if (c && c._publicOwnerId === pl.id) subtract(c);
+            }
+        }
+    }
+    for (const c of graveyard) subtract(c);
+    return { remSuit, remPairKey };
+}
+
+function getCardPairChanceScore(cpu, card, publicCounts) {
+    const hasPair = cpu.hand.some(other => other !== card && other.val === card.val && isSameColor(other.suit, card.suit));
+    if (hasPair) return 50 + card.val;
+    const key = `${SUIT_COLOR_GROUP[card.suit]}-${card.val}`;
+    const remainingCopies = publicCounts.remPairKey[key] ?? 0;
+    if (remainingCopies === 0) return -15 + card.val * 0.25; // 死に札（リシャッフルまでペア不可）
+    return remainingCopies * 2.5 + card.val * 0.7;
+}
+
+function getCpuExpertSpecialHpThreshold() {
+    return Math.max(1, Math.floor((Number(gameStartHp) || 10) * 0.5));
+}
+
+function isCpuSummonLethalAnyOp(cpu, suit, val) {
+    if (isFirstRound[cpu.id]) return { lethal1v1: false, lethalAny: false };
+    const aliveOps = players.filter(pl => pl.id !== cpu.id && pl.alive);
+    const hasClubTrigger = suit === 'club'
+        && cpu.field.filter(u => u.type === 'beast' && u.suit === 'club').length === 1;
+    let lethalAny = false;
+    let lethal1v1 = false;
+
+    for (const op of aliveOps) {
+        let canKill = false;
+        if (hasClubTrigger && op.hp <= 1 && op.field.some(u => !u.isJoker && !u.isGluttony && !u.isAdvent)) {
+            canKill = true;
+        }
+        if (!canKill) {
+            const diamondCount = cpu.field.filter(u => u.type === 'beast' && u.suit === 'diamond').length + (suit === 'diamond' ? 1 : 0);
+            const directDmg = 2 + diamondCount;
+            const defeatDmg = 1 + diamondCount;
+            const attackers = [
+                ...cpu.field.filter(u => !u.cannotAttack).map(u => ({
+                    suit: u.type === 'beast' ? u.suit : null,
+                    atk: getUnitAttackPower(u)
+                })),
+                { suit, atk: val + (suit === 'spade' ? 0 : 0) }
+            ];
+            if (op.field.length === 0 && op.hp <= directDmg) {
+                canKill = true;
+            } else if (op.hp <= defeatDmg && op.field.length > 0) {
+                for (const target of op.field) {
+                    if (target.isJoker || target.isGluttony || target.isAdvent) continue;
+                    if (target.type === 'beast' && target.suit === 'spade' && !target.spadeShieldUsed) continue;
+                    if (target.type === 'pig' && op.field.some(u => u.type === 'beast')) continue;
+                    const def = getUnitDefensePower(target);
+                    for (const a of attackers) {
+                        const atkP = a.atk + (a.suit && target.type === 'beast' && isAdvantageous(a.suit, target.suit) ? 4 : 0);
+                        const defP = def + (a.suit && target.type === 'beast' && isAdvantageous(target.suit, a.suit) ? 4 : 0);
+                        if (atkP >= defP) { canKill = true; break; }
+                    }
+                    if (canKill) break;
+                }
+            }
+        }
+        if (canKill) {
+            lethalAny = true;
+            if (aliveOps.length === 1 && !canCurrentFieldLethalOp(cpu, op)) {
+                lethal1v1 = true;
+            }
+        }
+    }
+    return { lethal1v1, lethalAny };
+}
+
 function cpuExpertPlayerScore(player) {
     if (!player || !player.alive) return -Infinity;
 
@@ -1676,10 +1778,10 @@ function cpuExpertPlayerScore(player) {
         const defense = getUnitDefensePower(unit);
         return sum + defense;
     }, 0);
-    const effectiveHeartGuard = 0;
-    const hasDiamondAura = field.some(unit => unit.type === 'beast' && unit.suit === 'diamond');
-    const diamondAuraThreat = hasDiamondAura
-        ? 1.4 + Math.min(2.4, field.filter(unit => !unit.cannotAttack).length * 0.8)
+    const diamondCount = field.filter(unit => unit.type === 'beast' && unit.suit === 'diamond').length;
+    const activeUnits = field.filter(unit => !unit.cannotAttack).length;
+    const diamondAuraThreat = diamondCount > 0
+        ? diamondCount * (1.5 + Math.min(2.4, activeUnits * 0.8))
         : 0;
     const clubBeasts = field.filter(unit => unit.type === 'beast' && unit.suit === 'club').length;
     const clubReachThreat = (clubBeasts === 1 && handCount >= 2) ? 1.4 : 0;
@@ -1697,7 +1799,6 @@ function cpuExpertPlayerScore(player) {
         + totalAttack * 0.35
         + defensePower * 0.35
         + field.length * 1.25
-        + effectiveHeartGuard * 1.8
         + diamondAuraThreat
         + clubReachThreat
         + specialValue
@@ -1759,6 +1860,7 @@ function cpuExpertUnitValue(unit) {
         ? players.find(pl => pl && pl.alive && Array.isArray(pl.field) && pl.field.includes(unit))
         : null;
     let value = attack * 1.25 + defense * 0.35;
+    if (unit.type === 'beast' && unit.suit === 'spade' && !unit.spadeShieldUsed) value += 2.2;
     if (unit.type === 'beast' && unit.suit === 'heart') value += 1.2;
     if (unit.type === 'beast' && unit.suit === 'diamond') {
         value += 1.8;
@@ -1789,7 +1891,7 @@ function cpuExpertEvaluateAdventCandidate(cpu, card, gyChoice) {
     if (!cpu || !card) return null;
 
     const suit = card.suit;
-    const attackPower = card.val + (suit === 'spade' ? 1 : 0);
+    const attackPower = card.val + (suit === 'spade' ? 0 : 0);
     const defensePower = card.val;
     const aliveOpponents = players.filter(pl => pl.id !== cpu.id && pl.alive);
     const threatContext = cpuExpertGetThreatContext(cpu, aliveOpponents);
@@ -1906,7 +2008,7 @@ function isCpu1v1SummonLethal(cpu, suit, val) {
             suit: u.type === 'beast' ? u.suit : null,
             atk: getUnitAttackPower(u)
         })),
-        { suit, atk: val + (suit === 'spade' ? 1 : 0) }
+        { suit, atk: val + (suit === 'spade' ? 0 : 0) }
     ];
     if (op.field.length === 0 && op.hp <= directDmg) return true;
     if (op.hp <= defeatDmg && op.field.length > 0) {
@@ -1928,12 +2030,12 @@ function isCpu1v1SummonLethal(cpu, suit, val) {
 function cpuExpertPairScore(cpu, pair) {
     const suit = pair.suit;
     const rank = pair.val;
-    const attack = rank + (suit === 'spade' ? 1 : 0);
+    const attack = rank + (suit === 'spade' ? 0 : 0);
     let score = rank * 2;
     if (isCpu1v1SummonLethal(cpu, suit, rank)) score += 20;
 
     // スート固有の役割を評価する。相性は盤面の相手を見て追加評価する。
-    if (suit === 'spade') score += 1.3;
+    if (suit === 'spade') score += 2.4;
     else if (suit === 'heart') score += 2.5;
     else if (suit === 'diamond') {
         const hasD = cpu.field.some(u => u.type === 'beast' && u.suit === 'diamond');
@@ -1942,12 +2044,13 @@ function cpuExpertPairScore(cpu, pair) {
     } else if (suit === 'club') {
         const myClubBeasts = cpu.field.filter(u => u.type === 'beast' && u.suit === 'club').length;
         if (myClubBeasts === 1) {
-            const enemyUnits = players.filter(pl => pl.id !== cpu.id && pl.alive).flatMap(pl => pl.field);
+            const enemyUnits = players.filter(pl => pl.id !== cpu.id && pl.alive).flatMap(pl => pl.field.map(u => ({ pl, u })));
             if (enemyUnits.length > 0) {
-                const maxVal = Math.max(...enemyUnits.map(u => cpuExpertUnitValue(u)));
+                const maxVal = Math.max(...enemyUnits.map(({ u }) => cpuExpertUnitValue(u)));
                 score += Math.min(10.5, 4.8 + maxVal * 0.45);
+                if (enemyUnits.some(({ pl, u }) => !u.isJoker && !u.isGluttony && !u.isAdvent && pl.hp <= 1)) score += 10;
             } else {
-                score += 2.8;
+                score -= 1.2;
             }
         } else if (myClubBeasts === 0) {
             score += 1.8;
@@ -1989,8 +2092,9 @@ function cpuExpertPairScore(cpu, pair) {
 
 async function cpuDraw(cpu) {
     const livingOpponents = players.filter(pl => pl.id !== cpu.id && pl.alive && pl.hand.length > 0);
-    const reserveGraveyardForAdvent = cpuDifficulty === 'expert'
+    const reserveGraveyardForAdvent = (cpuDifficulty === 'expert' || cpuDifficulty === 'expert_mc' || cpuDifficulty === 'expert_mc2')
         && canSummonAdvent(cpu)
+        && cpu.hp <= getCpuExpertSpecialHpThreshold()
         && graveyard.length >= 2
         && Math.max(graveyard[graveyard.length - 1].val, graveyard[graveyard.length - 2].val) >= 7;
     const canGraveyard = graveyard.length > 0 && !reserveGraveyardForAdvent;
@@ -2005,7 +2109,7 @@ async function cpuDraw(cpu) {
         }
     }
 
-    if (cpuDifficulty === 'expert') {
+    if ((cpuDifficulty === 'expert' || cpuDifficulty === 'expert_mc' || cpuDifficulty === 'expert_mc2')) {
         // まず墓地上2枚から、手札と組み合わせて最も強いペアになるカードを探す。
         let bestPairChoice = -1;
         let bestPairScore = -Infinity;
@@ -2058,8 +2162,8 @@ async function cpuDraw(cpu) {
             }
         }
 
-        // 手札の♥・♣割合が75%以上、または場のビースト総攻撃力が単独トップのときは山札ドローを優先する。
-        const hcCount = cpu.hand.filter(c => c.suit === 'heart' || c.suit === 'club').length;
+        // 手札の♠・♦割合が75%以上、または場のビースト総攻撃力が単独トップのときは山札ドローを優先する。
+        const hcCount = cpu.hand.filter(c => c.suit === 'spade' || c.suit === 'diamond').length;
         const isHcHeavy = cpu.hand.length > 0 && (hcCount / cpu.hand.length) >= 0.75;
         const getFieldBeastAtk = (pl) => pl.field.reduce((sum, u) => sum + (u.type === 'beast' ? getUnitAttackPower(u) : 0), 0);
         const allOpponents = players.filter(pl => pl.id !== cpu.id && pl.alive);
@@ -2359,7 +2463,7 @@ async function triggerCpuClubEffect(cpu, spawnedUnit) {
         });
 
     if (destroyableUnits.length > 0) {
-        if (cpuDifficulty === 'expert') {
+        if ((cpuDifficulty === 'expert' || cpuDifficulty === 'expert_mc' || cpuDifficulty === 'expert_mc2')) {
             const aliveOpponents = players.filter(pl => pl.id !== cpu.id && pl.alive);
             const threatContext = cpuExpertGetThreatContext(cpu, aliveOpponents);
             const calcClubScore = (item) => {
@@ -2378,7 +2482,11 @@ async function triggerCpuClubEffect(cpu, spawnedUnit) {
         } else {
             destroyableUnits.sort((a, b) => getUnitAttackPower(b.unit) - getUnitAttackPower(a.unit));
         }
-        const target = destroyableUnits[0];
+        let target = destroyableUnits[0];
+        if (cpuDifficulty === 'expert_mc2' && destroyableUnits.length > 1) {
+            const mcClubTarget = mc2ChooseBestClubDestroy(cpu, destroyableUnits);
+            if (mcClubTarget) target = mcClubTarget;
+        }
         const targetUName = defenderUnitName(target.unit);
         registerUnitDefeatEffect(target.player.id, target.unit);
         sendUnitToGraveyard(target.unit);
@@ -2556,7 +2664,7 @@ function handleSummonBeast() {
 function summonBeast(p, indices, mainSuit, val) {
     const cards = consumeCards(p, indices);
     let atk = val;
-    if (mainSuit === 'spade') atk += 1;
+    /* spade shield: no atk+1 */
 
     const cardsText = cards.map(c => `${SUIT_ICONS[c.suit]}${c.val}`).join(' ');
 
@@ -2629,26 +2737,16 @@ function handleSummonJoker() {
 }
 
 function getCpuExpertJokerMatchIndex(p) {
-    // 公開情報（自分の手札・全員の場・墓地）から各スートの残り推定枚数を数える
-    const rem = { spade: 16, heart: 16, club: 16, diamond: 16 };
-    const sub = (c) => { if (c && rem[c.suit] !== undefined) rem[c.suit]--; };
-    for (const c of p.hand) sub(c);
-    for (const pl of players) {
-        for (const u of pl.field) {
-            if (u && Array.isArray(u.cards)) {
-                for (const c of u.cards) sub(c);
-            }
-        }
-    }
-    for (const c of graveyard) sub(c);
-
+    const { remSuit, remPairKey } = countPublicCards(p);
     let bestIdx = 0;
     let bestScore = -99999;
     for (let i = 0; i < p.hand.length; i++) {
         const c = p.hand[i];
         const isPair = checkPairWithHand(p.hand.filter((_, k) => k !== i), c);
-        const cntBonus = (p.hp < gameStartHp) ? rem[c.suit] : 0;
-        const sc = (isPair ? -1000 : 0) + cntBonus - c.val;
+        const key = `${SUIT_COLOR_GROUP[c.suit]}-${c.val}`;
+        const deadBonus = (!isPair && (remPairKey[key] ?? 0) === 0) ? 12 : 0;
+        const cntBonus = (p.hp < gameStartHp) ? remSuit[c.suit] * 1.1 : 0;
+        const sc = (isPair ? -1000 : 0) + deadBonus + cntBonus - c.val * 0.9;
         if (sc > bestScore) {
             bestScore = sc;
             bestIdx = i;
@@ -2659,7 +2757,7 @@ function getCpuExpertJokerMatchIndex(p) {
 
 function summonJoker(p, handIndex) {
     if (deck.length < 1) return;
-    if (p.isCPU && cpuDifficulty === 'expert') {
+    if (p.isCPU && (cpuDifficulty === 'expert' || cpuDifficulty === 'expert_mc' || cpuDifficulty === 'expert_mc2')) {
         handIndex = getCpuExpertJokerMatchIndex(p);
     }
     const costCard = p.hand.splice(handIndex, 1)[0];
@@ -2670,7 +2768,7 @@ function summonJoker(p, handIndex) {
     const mainSuit = drawnCard.suit;
     const val = drawnCard.val;
     let atk = val;
-    if (mainSuit === 'spade') atk += 1;
+    /* spade shield: no atk+1 */
 
     p.field.push({
         type: 'beast',
@@ -2740,7 +2838,7 @@ function handleGluttonyStealCard(targetPId, cardIdx) {
     const mainSuit = stolenCard.suit;
     const val = stolenCard.val;
     let atk = val;
-    if (mainSuit === 'spade') atk += 1;
+    /* spade shield: no atk+1 */
 
     p.field.push({
         type: 'beast',
@@ -2810,7 +2908,7 @@ function handlePickAdventGraveyardCard(choice) {
     const partnerCard = (choice === 1) ? topCard : nextCard;
     if (partnerCard) {
         delete partnerCard._publicOwnerId;
-        p.hand.push(partnerCard);
+        deck.push(partnerCard);
     }
 
     deck.push(...graveyard);
@@ -2820,7 +2918,7 @@ function handlePickAdventGraveyardCard(choice) {
     const mainSuit = selectedCard.suit;
     const val = selectedCard.val;
     let atk = val;
-    if (mainSuit === 'spade') atk += 1;
+    /* spade shield: no atk+1 */
 
     p.field.push({
         type: 'beast',
@@ -2839,7 +2937,7 @@ function handlePickAdventGraveyardCard(choice) {
     p.isJokerUsed = true;
     selectedHandIndices = [];
 
-    addLog(`🦅 【特殊ビースト・アドベント】${p.name} はコスト[${SUIT_ICONS[costCard.suit]}${costCard.val}]を払い、墓地の[${SUIT_ICONS[selectedCard.suit]}${selectedCard.val}]で ${SUIT_ICONS[mainSuit]}${val} (攻:${atk}) を召喚！もう片方の[${SUIT_ICONS[partnerCard.suit]}${partnerCard.val}]を手札に加えた。残りの墓地は山札に戻されシャッフルされた。`, 'summon');
+    addLog(`🦅 【特殊ビースト・アドベント】${p.name} はコスト[${SUIT_ICONS[costCard.suit]}${costCard.val}]を払い、墓地の[${SUIT_ICONS[selectedCard.suit]}${selectedCard.val}]で ${SUIT_ICONS[mainSuit]}${val} (攻:${atk}) を召喚！選ばなかった[${SUIT_ICONS[partnerCard.suit]}${partnerCard.val}]と残りの墓地は山札に戻されシャッフルされた。`, 'summon');
 
     afterHumanSummon(p, p.field[p.field.length - 1]);
 }
@@ -3211,6 +3309,15 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit, s
     const unitLabel = defenderUnit.isAdvent ? 'アドベント' : (defenderUnit.isGluttony ? 'グラトニー' : (defenderUnit.isJoker ? 'ジョーカー' : (isPigDefeated ? 'ブタ' : 'ビースト')));
     addLog(`${defenderP.name} の ${defName} (${unitLabel}) を撃破！カードは墓地に送られます。`, 'attack');
 
+    if (defenderUnit.type === 'beast' && defenderUnit.suit === 'spade' && !defenderUnit.spadeShieldUsed) {
+        defenderUnit.spadeShieldUsed = true;
+        addLog(`🛡️ ♠️効果発動！ ${defenderP.name} の ${defName} は攻撃を1回耐えて場に残った！（0ダメージ）`, 'summon');
+        currentPhase = 'WAIT';
+        renderBoard();
+        await cpuSleep(800);
+        finishTurn();
+        return;
+    }
     registerUnitDefeatEffect(defenderP.id, defenderUnit);
     sendUnitToGraveyard(defenderUnit);
     defenderP.field = defenderP.field.filter(u => u !== defenderUnit);
@@ -3288,12 +3395,16 @@ function handleSkipAttack() {
 
 function getCpuPigCostIndices(cpu) {
     if (!cpu || !Array.isArray(cpu.hand) || cpu.hand.length < 2) return null;
-    
+    const publicCounts = (cpuDifficulty === 'expert' || cpuDifficulty === 'expert_mc' || cpuDifficulty === 'expert_mc2') ? countPublicCards(cpu) : null;
     let cardScores = cpu.hand.map((c, idx) => {
-        const hasPair = cpu.hand.some((other, oIdx) => oIdx !== idx && other.val === c.val && isSameColor(other.suit, c.suit));
-        let score = c.val;
-        if (hasPair) score += 50;
-        if (c.suit === 'spade' || c.suit === 'heart') score += 2;
+        let score;
+        if (publicCounts) {
+            score = getCardPairChanceScore(cpu, c, publicCounts)
+                + ((c.suit === 'spade' || c.suit === 'heart') ? 1.5 : 0);
+        } else {
+            const hasPair = cpu.hand.some((other, oIdx) => oIdx !== idx && other.val === c.val && isSameColor(other.suit, c.suit));
+            score = c.val + (hasPair ? 50 : 0) + ((c.suit === 'spade' || c.suit === 'heart') ? 2 : 0);
+        }
         return { idx, score };
     });
 
@@ -3302,6 +3413,72 @@ function getCpuPigCostIndices(cpu) {
 }
 
 async function cpuPlaySummon(cpu) {
+    if (cpuDifficulty === 'expert_mc2') {
+        const mcPick = mc2ChooseBestSummon(cpu, 8, 120, 14);
+        let mcSummoned = false;
+        if (mcPick) {
+            if (mcPick.kind === 'beast') {
+                summonBeast(cpu, [mcPick.i, mcPick.j], mcPick.suit, mcPick.val);
+                await triggerCpuClubEffect(cpu, cpu.field[cpu.field.length - 1]);
+                mcSummoned = true;
+            } else if (mcPick.kind === 'pig') {
+                summonPig(cpu, [mcPick.i, mcPick.j]);
+                mcSummoned = true;
+            } else if (mcPick.kind === 'joker') {
+                summonJoker(cpu, mcPick.costIdx);
+                await triggerCpuClubEffect(cpu, cpu.field[cpu.field.length - 1]);
+                mcSummoned = true;
+            } else if (mcPick.kind === 'gluttony') {
+                cpuSummonGluttony(cpu, mcPick.costIdx);
+                await triggerCpuClubEffect(cpu, cpu.field[cpu.field.length - 1]);
+                mcSummoned = true;
+            } else if (mcPick.kind === 'advent') {
+                cpuSummonAdvent(cpu, mcPick.costIdx, mcPick.gyChoice);
+                await triggerCpuClubEffect(cpu, cpu.field[cpu.field.length - 1]);
+                mcSummoned = true;
+            }
+        }
+        if (!mcSummoned) {
+            addLog(`${cpu.name} は召喚を行いませんでした。`);
+        }
+        renderBoard();
+        await enterAttackPhase();
+        return;
+    }
+
+    if (cpuDifficulty === 'expert_mc') {
+        const mcPick = mcChooseBestSummon(cpu, 24, 12);
+        let mcSummoned = false;
+        if (mcPick) {
+            if (mcPick.kind === 'beast') {
+                summonBeast(cpu, [mcPick.i, mcPick.j], mcPick.suit, mcPick.val);
+                await triggerCpuClubEffect(cpu, cpu.field[cpu.field.length - 1]);
+                mcSummoned = true;
+            } else if (mcPick.kind === 'pig') {
+                summonPig(cpu, [mcPick.i, mcPick.j]);
+                mcSummoned = true;
+            } else if (mcPick.kind === 'joker') {
+                summonJoker(cpu, mcPick.costIdx);
+                await triggerCpuClubEffect(cpu, cpu.field[cpu.field.length - 1]);
+                mcSummoned = true;
+            } else if (mcPick.kind === 'gluttony') {
+                cpuSummonGluttony(cpu, mcPick.costIdx);
+                await triggerCpuClubEffect(cpu, cpu.field[cpu.field.length - 1]);
+                mcSummoned = true;
+            } else if (mcPick.kind === 'advent') {
+                cpuSummonAdvent(cpu, mcPick.costIdx, mcPick.gyChoice);
+                await triggerCpuClubEffect(cpu, cpu.field[cpu.field.length - 1]);
+                mcSummoned = true;
+            }
+        }
+        if (!mcSummoned) {
+            addLog(`${cpu.name} は召喚を行いませんでした。`);
+        }
+        renderBoard();
+        await enterAttackPhase();
+        return;
+    }
+
     let pairs = [];
     for (let i = 0; i < cpu.hand.length; i++) {
         for (let j = i + 1; j < cpu.hand.length; j++) {
@@ -3311,7 +3488,7 @@ async function cpuPlaySummon(cpu) {
                 // 通常CPUは従来どおり先にあるカードの属性を使う。
                 // エキスパートCPUは、同色ペアのどちらのスートを召喚属性にするか
                 // 両方を候補として評価し、盤面との属性相性が良い方を選べるようにする。
-                const candidateSuits = cpuDifficulty === 'expert'
+                const candidateSuits = (cpuDifficulty === 'expert' || cpuDifficulty === 'expert_mc' || cpuDifficulty === 'expert_mc2')
                     ? [...new Set([c1.suit, c2.suit])]
                     : [c1.suit];
 
@@ -3320,7 +3497,7 @@ async function cpuPlaySummon(cpu) {
                     let score = c1.val;
                     if (c1.suit === 'spade' || c2.suit === 'spade') score += 1.5;
                     if (c1.suit === 'heart' || c2.suit === 'heart') score += 1.0;
-                    if (cpuDifficulty === 'expert') score = cpuExpertPairScore(cpu, pair);
+                    if ((cpuDifficulty === 'expert' || cpuDifficulty === 'expert_mc' || cpuDifficulty === 'expert_mc2')) score = cpuExpertPairScore(cpu, pair);
                     pair.score = score;
                     pairs.push(pair);
                 }
@@ -3343,8 +3520,9 @@ async function cpuPlaySummon(cpu) {
         const bestPairScore = pairs.length > 0 ? Math.max(...pairs.map(pr => pr.score)) : 0;
         const specialHpThreshold = Math.max(1, Math.floor((Number(gameStartHp) || 10) * 0.5));
         const boardStrong = cpu.field.length >= 2 && cpu.hp >= specialHpThreshold;
-        const shouldSummonSpecial = cpuDifficulty === 'expert'
-            ? (!boardStrong && cpu.hp <= specialHpThreshold && (pairs.length === 0 || bestPairScore < 16.0 || cpu.hp <= 2))
+        const hasLethal1v1Pair = (cpuDifficulty === 'expert' || cpuDifficulty === 'expert_mc' || cpuDifficulty === 'expert_mc2') && pairs.some(pr => isCpu1v1SummonLethal(cpu, pr.suit, pr.val));
+        const shouldSummonSpecial = (cpuDifficulty === 'expert' || cpuDifficulty === 'expert_mc' || cpuDifficulty === 'expert_mc2')
+            ? (!hasLethal1v1Pair && !boardStrong && cpu.hp <= specialHpThreshold && (pairs.length === 0 || bestPairScore < 16.0 || (cpu.hp <= 2 && bestPairScore < 20.0)))
             : (isPinch && (pairs.length === 0 || cpu.hp <= 4));
 
         if (shouldSummonSpecial) {
@@ -3352,14 +3530,14 @@ async function cpuPlaySummon(cpu) {
 
             if (canSummonJoker(cpu)) {
                 let jScore = 40;
-                if (cpuDifficulty === 'expert') {
+                if ((cpuDifficulty === 'expert' || cpuDifficulty === 'expert_mc' || cpuDifficulty === 'expert_mc2')) {
                     jScore = 40.5;
                 }
                 specialCandidates.push({ type: 'joker', score: jScore });
             }
 
             if (canSummonGluttony(cpu)) {
-                if (cpuDifficulty === 'expert') {
+                if ((cpuDifficulty === 'expert' || cpuDifficulty === 'expert_mc' || cpuDifficulty === 'expert_mc2')) {
                     let gSc = 39.5;
                     const aliveCnt = players.filter(pl => pl.alive).length;
                     const hasOneClub = cpu.field.filter(u => u.type === 'beast' && u.suit === 'club').length === 1;
@@ -3372,7 +3550,7 @@ async function cpuPlaySummon(cpu) {
             }
 
             if (canSummonAdvent(cpu)) {
-                if (cpuDifficulty === 'expert') {
+                if ((cpuDifficulty === 'expert' || cpuDifficulty === 'expert_mc' || cpuDifficulty === 'expert_mc2')) {
                     const gyCandidates = [];
                     if (graveyard.length >= 1) {
                         gyCandidates.push({ card: graveyard[graveyard.length - 1], choice: 0 });
@@ -3413,7 +3591,7 @@ async function cpuPlaySummon(cpu) {
                         const c = gyCandidate.card;
                         const mainSuit = c.suit;
                         const val = c.val;
-                        const advAtk = val + (mainSuit === 'spade' ? 1 : 0);
+                        const advAtk = val + (mainSuit === 'spade' ? 0 : 0);
 
                         for (const enemy of aliveOpponents) {
                             const hasBeastGuard = enemy.field.some(u => u.type === 'beast');
@@ -3469,7 +3647,7 @@ async function cpuPlaySummon(cpu) {
     }
 
     if (!summoned) {
-        if (cpuDifficulty === 'expert') {
+        if ((cpuDifficulty === 'expert' || cpuDifficulty === 'expert_mc' || cpuDifficulty === 'expert_mc2')) {
             const aliveOpponents = players.filter(pl => pl.id !== cpu.id && pl.alive);
             const enemyMaxAtk = Math.max(0, ...aliveOpponents.flatMap(p => p.field.map(u => getUnitAttackPower(u))));
 
@@ -3480,9 +3658,12 @@ async function cpuPlaySummon(cpu) {
                 // 3〜4人戦では十分な戦力が場にあるなら無理に展開せずヘイトを抑えて手札を温存（1v1では全力展開）
                 const aliveN = aliveOpponents.length + 1;
                 const myBoardAtk = cpu.field.reduce((acc, u) => acc + getUnitAttackPower(u), 0);
-                const holdForHate = aliveN >= 3 && cpu.field.length >= 1 && myBoardAtk >= 6 && cpu.hand.length < 7 && bestPair.val < 7;
+                const isClub2 = bestPair.suit === 'club' && cpu.field.filter(u => u.type === 'beast' && u.suit === 'club').length === 1;
+                const bestLethalAny = isCpuSummonLethalAnyOp(cpu, bestPair.suit, bestPair.val).lethalAny;
+                const holdForHate = aliveN >= 3 && cpu.field.length >= 1 && myBoardAtk >= 6 && cpu.hand.length < 7 && bestPair.val < 7 && !isClub2 && !bestLethalAny;
                 const shouldSummon = !holdForHate && (
                     cpu.field.length === 0
+                    || bestLethalAny
                     || cpu.hand.length >= 8
                     || bestPair.score >= 14
                     || (cpu.field.length <= 1 && bestPair.score >= 11.5)
@@ -3582,7 +3763,7 @@ function cpuSummonGluttony(cpu, costIdx) {
     const costCard = cpu.hand.splice(costIdx, 1)[0];
     if (costCard) delete costCard._publicOwnerId;
 
-    if (cpuDifficulty === 'expert') {
+    if ((cpuDifficulty === 'expert' || cpuDifficulty === 'expert_mc' || cpuDifficulty === 'expert_mc2')) {
         opponentsWithCards.sort((a, b) => {
             const aLow = a.hand.length <= 2 ? 2.5 : 0;
             const bLow = b.hand.length <= 2 ? 2.5 : 0;
@@ -3599,7 +3780,7 @@ function cpuSummonGluttony(cpu, costIdx) {
     const mainSuit = stolenCard.suit;
     const val = stolenCard.val;
     let atk = val;
-    if (mainSuit === 'spade') atk += 1;
+    /* spade shield: no atk+1 */
 
     cpu.field.push({
         type: 'beast',
@@ -3630,7 +3811,7 @@ function cpuSummonAdvent(cpu, costIdx, gyChoice) {
     const partnerCard = (gyChoice === 1) ? topCard : nextCard;
     if (partnerCard) {
         delete partnerCard._publicOwnerId;
-        cpu.hand.push(partnerCard);
+        deck.push(partnerCard);
     }
 
     deck.push(...graveyard);
@@ -3640,7 +3821,7 @@ function cpuSummonAdvent(cpu, costIdx, gyChoice) {
     const mainSuit = selectedCard.suit;
     const val = selectedCard.val;
     let atk = val;
-    if (mainSuit === 'spade') atk += 1;
+    /* spade shield: no atk+1 */
 
     cpu.field.push({
         type: 'beast',
@@ -3658,7 +3839,7 @@ function cpuSummonAdvent(cpu, costIdx, gyChoice) {
 
     cpu.isJokerUsed = true;
     const costText = costCard ? `コスト[${SUIT_ICONS[costCard.suit]}${costCard.val}]を払い、` : '';
-    const addText = partnerCard ? `もう片方の[${SUIT_ICONS[partnerCard.suit]}${partnerCard.val}]を手札に加えた。` : '';
+    const addText = partnerCard ? `選ばなかった[${SUIT_ICONS[partnerCard.suit]}${partnerCard.val}]と` : '';
     addLog(`🦅 【特殊ビースト・アドベント】${cpu.name} は${costText}墓地の[${SUIT_ICONS[selectedCard.suit]}${selectedCard.val}]で ${SUIT_ICONS[mainSuit]}${val} (攻:${atk}) を召喚！${addText}残りの墓地は山札にシャッフルされた。`, 'summon');
 }
 
@@ -3667,12 +3848,18 @@ function getCpuExpertGlutCostIndex(p) {
 }
 
 function getCpuLowestCostIndex(cpu) {
+    const publicCounts = (cpuDifficulty === 'expert' || cpuDifficulty === 'expert_mc' || cpuDifficulty === 'expert_mc2') ? countPublicCards(cpu) : null;
     let bestCostIdx = 0;
-    let minScore = 999;
+    let minScore = 99999;
     cpu.hand.forEach((c, idx) => {
-        const hasPair = cpu.hand.some((other, oIdx) => oIdx !== idx && other.val === c.val && isSameColor(other.suit, c.suit));
-        let score = c.val + (hasPair ? 50 : 0);
-        if (c.suit === 'heart' || c.suit === 'club') score += 2;
+        let score;
+        if (publicCounts) {
+            score = getCardPairChanceScore(cpu, c, publicCounts)
+                + ((c.suit === 'heart' || c.suit === 'club') ? 1.5 : 0);
+        } else {
+            const hasPair = cpu.hand.some((other, oIdx) => oIdx !== idx && other.val === c.val && isSameColor(other.suit, c.suit));
+            score = c.val + (hasPair ? 50 : 0) + ((c.suit === 'heart' || c.suit === 'club') ? 2 : 0);
+        }
         if (score < minScore) {
             minScore = score;
             bestCostIdx = idx;
@@ -3805,6 +3992,37 @@ async function cpuPlayExpertAttack(cpu) {
 }
 
 async function cpuPlayAttack(cpu) {
+    if (cpuDifficulty === 'expert_mc2') {
+        if (cpu.field.length === 0) { finishTurn(); return; }
+        const mcPick = mc2ChooseBestAttack(cpu, 8, 80, 14);
+        if (!mcPick) {
+            addLog(`${cpu.name} は攻撃を行いませんでした。`);
+            await cpuSleep(600);
+            finishTurn();
+            return;
+        }
+        const myUnit = cpu.field[mcPick.myIdx];
+        const enemy = players[mcPick.opId];
+        const targetUnit = mcPick.targetIdx >= 0 ? enemy.field[mcPick.targetIdx] : null;
+        await executeAttack(cpu, myUnit, enemy, targetUnit);
+        return;
+    }
+
+    if (cpuDifficulty === 'expert_mc') {
+        if (cpu.field.length === 0) { finishTurn(); return; }
+        const mcPick = mcChooseBestAttack(cpu, 24, 12);
+        if (!mcPick) {
+            addLog(`${cpu.name} は攻撃を行いませんでした。`);
+            await cpuSleep(600);
+            finishTurn();
+            return;
+        }
+        const myUnit = cpu.field[mcPick.myIdx];
+        const enemy = players[mcPick.opId];
+        const targetUnit = mcPick.targetIdx >= 0 ? enemy.field[mcPick.targetIdx] : null;
+        await executeAttack(cpu, myUnit, enemy, targetUnit);
+        return;
+    }
     if (cpuDifficulty === 'expert') {
         await cpuPlayExpertAttack(cpu);
         return;
@@ -4005,7 +4223,8 @@ function createUnitHtml(unit, pId, uIdx) {
         let prefix = unit.isAdvent ? '🦅' : (unit.isGluttony ? '🍖' : (unit.isJoker ? '🃏' : ''));
         const displayedDefPower = getUnitDefensePower(unit);
         let defText = (displayedDefPower !== displayedAttackPower) ? ` 防:${displayedDefPower}` : '';
-        const labelText = `${prefix}${SUIT_ICONS[unit.suit]} ${unit.val}`;
+        const shieldBadge = (unit.type === 'beast' && unit.suit === 'spade' && !unit.spadeShieldUsed) ? ' <span title="攻撃1回耐え">🛡️</span>' : '';
+        const labelText = `${prefix}${SUIT_ICONS[unit.suit]} ${unit.val}${shieldBadge}`;
         return `<div class="unit ${unit.suit}${specialClass}${tappedClass}${targetClass}${selectedAttackerClass}${statusBadgeClass}" ${animationDataAttrs} ${clickAttr}>
             <div>${labelText}</div>
             <div class="revealed-cards">${cardsText}</div>
@@ -4514,6 +4733,1441 @@ if (typeof io === 'function') {
       return original.apply(this, args);
     };
   });
+}
+
+
+// ---- Determinized Monte Carlo Rollout AI (Expert+) ----
+// Lightweight Determinized Monte Carlo Rollout Engine for Matching Beast Expert CPU
+// Uses ONLY public information (own hand, all fields, graveyard, deck count, and _publicOwnerId cards).
+
+const MC_SUIT_ADV = { spade: 'heart', heart: 'club', club: 'diamond', diamond: 'spade' };
+const MC_COLOR = { spade: 0, club: 0, heart: 1, diamond: 1 };
+const MC_SUITS = ['spade', 'club', 'heart', 'diamond'];
+
+function mcShuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+}
+
+function mcIsAdv(s1, s2) {
+    return !!(s1 && s2 && MC_SUIT_ADV[s1] === s2);
+}
+
+function mcUnitAtk(u) { return u.atk; }
+function mcUnitDef(u) { return u.type === 'pig' ? u.atk : u.val; }
+function mcIsSpecial(u) { return !!(u.isJoker || u.isGluttony || u.isAdvent); }
+
+function mcBuildDeterminization(cpuId, rootState) {
+    // Count exact remaining copies of each (suit, val) in unseen pool
+    const counts = {};
+    for (const s of MC_SUITS) {
+        for (let v = 1; v <= 8; v++) counts[s + v] = 2;
+    }
+    const sub = (c) => {
+        if (!c) return;
+        const k = c.suit + c.val;
+        if (counts[k] > 0) counts[k]--;
+    };
+
+    for (const c of rootState.graveyard) sub(c);
+    for (const p of rootState.players) {
+        for (const u of p.field) {
+            if (u.cards) for (const c of u.cards) sub(c);
+        }
+        if (p.id === cpuId) {
+            for (const c of p.hand) sub(c);
+        } else {
+            for (const c of p.hand) {
+                if (c._pub === p.id) sub(c);
+            }
+        }
+    }
+
+    const pool = [];
+    for (const s of MC_SUITS) {
+        for (let v = 1; v <= 8; v++) {
+            const n = counts[s + v];
+            for (let i = 0; i < n; i++) pool.push({ suit: s, val: v });
+        }
+    }
+    mcShuffle(pool);
+
+    const playersCopy = rootState.players.map(p => {
+        const hand = [];
+        if (p.id === cpuId) {
+            for (const c of p.hand) hand.push({ suit: c.suit, val: c.val });
+        } else {
+            for (const c of p.hand) {
+                if (c._pub === p.id) hand.push({ suit: c.suit, val: c.val, _pub: p.id });
+                else if (pool.length > 0) hand.push(pool.pop());
+            }
+        }
+        return {
+            id: p.id,
+            hp: p.hp,
+            alive: p.alive,
+            isJokerUsed: p.isJokerUsed,
+            hand,
+            field: p.field.map(u => ({
+                type: u.type,
+                suit: u.suit,
+                val: u.val,
+                atk: u.atk,
+                isJoker: u.isJoker,
+                isGluttony: u.isGluttony,
+                isAdvent: u.isAdvent,
+                cannotAttack: u.cannotAttack, spadeShieldUsed: !!u.spadeShieldUsed,
+                cards: u.cards ? u.cards.map(c => ({ suit: c.suit, val: c.val })) : []
+            }))
+        };
+    });
+
+    return {
+        players: playersCopy,
+        deck: pool,
+        graveyard: rootState.graveyard.map(c => ({ suit: c.suit, val: c.val })),
+        turnIndex: rootState.turnIndex,
+        isFirstRound: rootState.isFirstRound.slice(),
+        startHp: rootState.startHp,
+        jokerRule: rootState.jokerRule,
+        over: false
+    };
+}
+
+function mcDrawFromDeck(st, p) {
+    if (st.deck.length === 0) {
+        const rec = st.graveyard.slice();
+        st.graveyard.length = 0;
+        for (const pl of st.players) {
+            for (const c of pl.hand) rec.push(c);
+            pl.hand.length = 0;
+        }
+        st.deck = rec;
+        mcShuffle(st.deck);
+        const alive = st.players.filter(pl => pl.alive);
+        const need = alive.length * 6 + 1;
+        if (st.deck.length < need) {
+            for (const pl of alive) {
+                for (const u of pl.field) {
+                    if (u.cards) for (const c of u.cards) st.deck.push(c);
+                }
+                pl.field.length = 0;
+            }
+            mcShuffle(st.deck);
+        }
+        for (const pl of alive) {
+            for (let i = 0; i < 6; i++) {
+                if (st.deck.length > 0) pl.hand.push(st.deck.pop());
+            }
+        }
+    }
+    if (st.deck.length > 0) {
+        const c = st.deck.pop();
+        p.hand.push(c);
+        return c;
+    }
+    return null;
+}
+
+function mcCheckDefeat(st, p) {
+    if (p.hp <= 0 && p.alive) {
+        p.alive = false;
+        const alive = st.players.filter(pl => pl.alive);
+        if (alive.length <= 1) {
+            st.over = true;
+            return;
+        }
+        const rec = [...p.hand, ...st.deck, ...st.graveyard];
+        st.graveyard.length = 0;
+        for (const u of p.field) if (u.cards) for (const c of u.cards) rec.push(c);
+        p.hand.length = 0;
+        p.field.length = 0;
+        st.deck = rec;
+        mcShuffle(st.deck);
+    }
+}
+
+function mcSendToGy(st, u) {
+    if (u.cards && u.cards.length >= 2) {
+        st.graveyard.push(u.cards[1], u.cards[0]);
+    }
+}
+
+function mcTriggerClub(st, p, spawnedUnit) {
+    if (!spawnedUnit || spawnedUnit.type !== 'beast' || spawnedUnit.suit !== 'club') return;
+    let clubCount = 0;
+    for (const u of p.field) if (u.type === 'beast' && u.suit === 'club') clubCount++;
+    if (clubCount !== 2) return;
+
+    let best = null, bestSc = -1e9;
+    for (const op of st.players) {
+        if (op.id === p.id || !op.alive || op.field.length === 0) continue;
+        for (let i = 0; i < op.field.length; i++) {
+            const u = op.field[i];
+            const sp = mcIsSpecial(u);
+            let sc = u.atk * 1.3 + (u.suit === 'diamond' ? 2.0 : u.suit === 'heart' ? 1.5 : 0) + (sp ? 2.0 : 2.8);
+            if (!sp && op.hp <= 1) sc += 100;
+            if (op.field.length === 1) sc += 2.5;
+            if (sc > bestSc) { bestSc = sc; best = { op, u, i }; }
+        }
+    }
+    if (!best) return;
+    mcSendToGy(st, best.u);
+    best.op.field.splice(best.i, 1);
+    if (!mcIsSpecial(best.u)) {
+        best.op.hp -= 1;
+        mcCheckDefeat(st, best.op);
+    }
+}
+
+function mcHasPair(hand, card) {
+    for (const h of hand) {
+        if (h.val === card.val && MC_COLOR[h.suit] === MC_COLOR[card.suit]) return true;
+    }
+    return false;
+}
+
+function mcDoDraw(st, p, source, targetId = -1, gyChoice = 0) {
+    if (source === 'deck') {
+        mcDrawFromDeck(st, p);
+    } else if (source === 'steal') {
+        const tp = st.players[targetId];
+        if (tp && tp.hand.length > 0) {
+            const idx = Math.floor(Math.random() * tp.hand.length);
+            const c = tp.hand.splice(idx, 1)[0];
+            p.hand.push(c);
+            mcDrawFromDeck(st, tp);
+        }
+    } else if (source === 'graveyard' && st.graveyard.length > 0) {
+        let c;
+        if (st.graveyard.length >= 2 && gyChoice === 1) c = st.graveyard.splice(st.graveyard.length - 2, 1)[0];
+        else c = st.graveyard.pop();
+        p.hand.push(c);
+        for (const g of st.graveyard) st.deck.push(g);
+        st.graveyard.length = 0;
+        mcShuffle(st.deck);
+    }
+}
+
+function mcFastDraw(st, p) {
+    if (st.graveyard.length > 0) {
+        const top = st.graveyard[st.graveyard.length - 1];
+        const next = st.graveyard.length >= 2 ? st.graveyard[st.graveyard.length - 2] : null;
+        if (mcHasPair(p.hand, top) && top.val >= 3) { mcDoDraw(st, p, 'graveyard', -1, 0); return; }
+        if (next && mcHasPair(p.hand, next) && next.val >= 3) { mcDoDraw(st, p, 'graveyard', -1, 1); return; }
+        if (top.val >= 8 || (top.suit === 'spade' && top.val >= 7)) { mcDoDraw(st, p, 'graveyard', -1, 0); return; }
+        if (next && (next.val >= 8 || (next.suit === 'spade' && next.val >= 7))) { mcDoDraw(st, p, 'graveyard', -1, 1); return; }
+    }
+    if (!st.isFirstRound[p.id] && p.hand.length < 7) {
+        const ops = st.players.filter(pl => pl.id !== p.id && pl.alive && pl.hand.length >= 2);
+        if (ops.length > 0 && Math.random() < 0.65) {
+            ops.sort((a, b) => a.hand.length - b.hand.length);
+            mcDoDraw(st, p, 'steal', ops[0].id, 0);
+            return;
+        }
+    }
+    mcDoDraw(st, p, 'deck');
+}
+
+function mcFindPairs(p) {
+    const out = [];
+    for (let i = 0; i < p.hand.length; i++) {
+        for (let j = i + 1; j < p.hand.length; j++) {
+            const c1 = p.hand[i], c2 = p.hand[j];
+            if (c1.val === c2.val && MC_COLOR[c1.suit] === MC_COLOR[c2.suit]) {
+                out.push({ i, j, val: c1.val, suit: c1.suit });
+                if (c2.suit !== c1.suit) out.push({ i, j, val: c1.val, suit: c2.suit });
+            }
+        }
+    }
+    return out;
+}
+
+function mcSummonBeast(st, p, i, j, suit, val) {
+    const hi = i > j ? i : j, lo = i > j ? j : i;
+    const cHi = p.hand.splice(hi, 1)[0];
+    const cLo = p.hand.splice(lo, 1)[0];
+    const atk = val + (suit === 'spade' ? 0 : 0);
+    const u = { type: 'beast', suit, val, atk, isJoker: false, isGluttony: false, isAdvent: false, cannotAttack: false, cards: [cLo, cHi] };
+    p.field.push(u);
+    mcTriggerClub(st, p, u);
+}
+
+function mcSummonPig(st, p, i, j) {
+    const hi = i > j ? i : j, lo = i > j ? j : i;
+    const cHi = p.hand.splice(hi, 1)[0];
+    const cLo = p.hand.splice(lo, 1)[0];
+    p.field.push({ type: 'pig', suit: null, val: 0.5, atk: 0.5, isJoker: false, isGluttony: false, isAdvent: false, cannotAttack: false, cards: [cLo, cHi] });
+}
+
+function mcIsLowestHp(st, p) {
+    if (p.hp >= st.startHp) return false;
+    let minHp = Infinity;
+    for (const pl of st.players) if (pl.alive && pl.hp < minHp) minHp = pl.hp;
+    return p.hp === minHp;
+}
+
+function mcLowestCostIdx(p) {
+    let best = 0, min = 1e9;
+    for (let i = 0; i < p.hand.length; i++) {
+        const c = p.hand[i];
+        let hasP = false;
+        for (let j = 0; j < p.hand.length; j++) {
+            if (j !== i && p.hand[j].val === c.val && MC_COLOR[p.hand[j].suit] === MC_COLOR[c.suit]) { hasP = true; break; }
+        }
+        const sc = c.val + (hasP ? 50 : 0) + ((c.suit === 'heart' || c.suit === 'club') ? 2 : 0);
+        if (sc < min) { min = sc; best = i; }
+    }
+    return best;
+}
+
+function mcApplySpecial(st, p, type, costIdx, gyChoice = 0) {
+    if (type === 'joker' && st.deck.length >= 1 && p.hand.length >= 1) {
+        const cost = p.hand.splice(costIdx, 1)[0];
+        const drawn = st.deck.pop();
+        const atk = drawn.val + (drawn.suit === 'spade' ? 0 : 0);
+        const u = { type: 'beast', suit: drawn.suit, val: drawn.val, atk, isJoker: true, isGluttony: false, isAdvent: false, cannotAttack: false, cards: [drawn, cost] };
+        p.field.push(u);
+        p.isJokerUsed = true;
+        if (drawn.suit === cost.suit) p.hp = Math.min(st.startHp, p.hp + 1);
+        mcTriggerClub(st, p, u);
+    } else if (type === 'gluttony' && p.hand.length >= 1) {
+        const ops = st.players.filter(pl => pl.id !== p.id && pl.alive && pl.hand.length > 0);
+        if (ops.length === 0) return;
+        const cost = p.hand.splice(costIdx, 1)[0];
+        ops.sort((a, b) => a.hand.length - b.hand.length);
+        const tp = ops[0];
+        const stolen = tp.hand.splice(Math.floor(Math.random() * tp.hand.length), 1)[0];
+        const atk = stolen.val + (stolen.suit === 'spade' ? 0 : 0);
+        const u = { type: 'beast', suit: stolen.suit, val: stolen.val, atk, isJoker: false, isGluttony: true, isAdvent: false, cannotAttack: false, cards: [stolen, cost] };
+        p.field.push(u);
+        p.isJokerUsed = true;
+        mcTriggerClub(st, p, u);
+    } else if (type === 'advent' && st.graveyard.length >= 2 && p.hand.length >= 1) {
+        const cost = p.hand.splice(costIdx, 1)[0];
+        const top = st.graveyard.pop();
+        const next = st.graveyard.pop();
+        const sel = gyChoice === 1 ? next : top;
+        const part = gyChoice === 1 ? top : next;
+        st.deck.push(part);
+        for (const g of st.graveyard) st.deck.push(g);
+        st.graveyard.length = 0;
+        mcShuffle(st.deck);
+        const atk = sel.val + (sel.suit === 'spade' ? 0 : 0);
+        const u = { type: 'beast', suit: sel.suit, val: sel.val, atk, isJoker: false, isGluttony: false, isAdvent: true, cannotAttack: false, cards: [sel, cost] };
+        p.field.push(u);
+        p.isJokerUsed = true;
+        mcTriggerClub(st, p, u);
+    }
+}
+
+function mcFastSummon(st, p) {
+    const pairs = mcFindPairs(p);
+    if (st.jokerRule !== 'none' && !p.isJokerUsed && mcIsLowestHp(st, p) && p.hand.length >= 1 && p.hp <= Math.max(1, Math.floor(st.startHp * 0.5)) && (pairs.length === 0 || p.hp <= 2)) {
+        const costIdx = mcLowestCostIdx(p);
+        if (st.jokerRule === 'all' && st.graveyard.length >= 2) {
+            const top = st.graveyard[st.graveyard.length - 1];
+            const next = st.graveyard[st.graveyard.length - 2];
+            if (Math.max(top.val, next.val) >= 7) {
+                mcApplySpecial(st, p, 'advent', costIdx, next.val > top.val ? 1 : 0);
+                return;
+            }
+        }
+        if (st.deck.length >= 1) {
+            mcApplySpecial(st, p, 'joker', costIdx, 0);
+            return;
+        }
+    }
+    if (pairs.length > 0) {
+        let best = pairs[0], bestSc = -1e9;
+        for (const pr of pairs) {
+            const sc = pr.val * 2 + (pr.suit === 'spade' ? 1.3 : pr.suit === 'heart' ? 2.5 : pr.suit === 'diamond' ? 2.2 : 1.8);
+            if (sc > bestSc) { bestSc = sc; best = pr; }
+        }
+        if (p.field.length === 0 || p.hand.length >= 8 || best.val >= 6 || p.hp <= 5) {
+            mcSummonBeast(st, p, best.i, best.j, best.suit, best.val);
+            return;
+        }
+    }
+    if (p.hand.length >= 8 && p.hand.length >= 2) {
+        const c1 = mcLowestCostIdx(p);
+        let c2 = c1 === 0 ? 1 : 0, min = 1e9;
+        for (let i = 0; i < p.hand.length; i++) if (i !== c1 && p.hand[i].val < min) { min = p.hand[i].val; c2 = i; }
+        mcSummonPig(st, p, c1, c2);
+    }
+}
+
+function mcExecuteAttack(st, p, myUnit, op, targetUnit) {
+    let diamondCount = 0;
+    for (const u of p.field) if (u.type === 'beast' && u.suit === 'diamond') diamondCount++;
+    if (!targetUnit) {
+        op.hp -= (2 + diamondCount);
+        mcCheckDefeat(st, op);
+        if (!st.over && myUnit.type === 'beast' && myUnit.suit === 'heart' && p.alive) mcFastDraw(st, p);
+        return;
+    }
+    if (targetUnit.type === 'beast' && targetUnit.suit === 'spade' && !targetUnit.spadeShieldUsed) {
+        targetUnit.spadeShieldUsed = true;
+        return;
+    }
+    mcSendToGy(st, targetUnit);
+    op.field = op.field.filter(u => u !== targetUnit);
+    if (!mcIsSpecial(targetUnit)) op.hp -= 1;
+    if (diamondCount > 0) op.hp -= diamondCount;
+    mcCheckDefeat(st, op);
+    if (!st.over && myUnit.type === 'beast' && myUnit.suit === 'heart' && p.alive) mcFastDraw(st, p);
+}
+
+function mcFastAttack(st, p) {
+    if (st.isFirstRound[p.id]) { st.isFirstRound[p.id] = false; return; }
+    if (p.field.length === 0) return;
+
+    let best = null, bestSc = -1e9;
+    let diamondCount = 0;
+    for (const u of p.field) if (u.type === 'beast' && u.suit === 'diamond') diamondCount++;
+
+    // Find top threat score
+    let topThreatId = -1, topScore = -1e9, secondScore = -1e9;
+    for (const pl of st.players) {
+        if (!pl.alive) continue;
+        let atk = 0;
+        for (const u of pl.field) atk += u.atk;
+        const sc = atk * 2 + pl.field.length * 1.2 + pl.hand.length * 0.4;
+        if (sc > topScore) { secondScore = topScore; topScore = sc; topThreatId = pl.id; }
+        else if (sc > secondScore) secondScore = sc;
+    }
+    if (topThreatId === p.id) topThreatId = -1;
+
+    for (const myUnit of p.field) {
+        if (myUnit.cannotAttack) continue;
+        const isHeart = myUnit.type === 'beast' && myUnit.suit === 'heart';
+        for (const op of st.players) {
+            if (op.id === p.id || !op.alive) continue;
+            const tBonus = op.id === topThreatId ? 5 : 0;
+            if (op.field.length === 0) {
+                const dmg = 2 + diamondCount;
+                let sc = 8 + diamondCount * 1.5 + tBonus + (isHeart ? 10 : 0);
+                if (op.hp <= dmg) sc += 120;
+                else if (op.hp <= 4) sc += 12;
+                if (sc > bestSc) { bestSc = sc; best = { myUnit, op, targetUnit: null }; }
+            } else {
+                const hasBeast = op.field.some(u => u.type === 'beast');
+                for (const tu of op.field) {
+                    if (tu.type === 'pig' && hasBeast) continue;
+                    let ap = myUnit.atk, dp = mcUnitDef(tu);
+                    if (mcIsAdv(myUnit.suit, tu.suit)) ap += 4;
+                    else if (mcIsAdv(tu.suit, myUnit.suit)) dp += 4;
+                    if (ap < dp) continue;
+                    const sp = mcIsSpecial(tu);
+                    let sc = 6 + tu.atk * 1.7 + (sp ? 1.5 : (1 + diamondCount) * 2.7) + tBonus + (isHeart ? 10 : 0);
+                    if (!sp && op.hp <= 1 + diamondCount) sc += 115;
+                    if (op.field.length === 1) sc += 2.8;
+                    if (sc > bestSc) { bestSc = sc; best = { myUnit, op, targetUnit: tu }; }
+                }
+            }
+        }
+    }
+    if (best) mcExecuteAttack(st, p, best.myUnit, best.op, best.targetUnit);
+}
+
+function mcEvaluatePlayer(st, p) {
+    if (!p.alive) return -100;
+    let atk = 0, def = 0, dCount = 0, cCount = 0, spCount = 0, hCount = 0;
+    for (const u of p.field) {
+        atk += u.atk;
+        def += mcUnitDef(u);
+        if (u.type === 'beast') {
+            if (u.suit === 'diamond') dCount++;
+            else if (u.suit === 'club') cCount++;
+            else if (u.suit === 'heart') hCount++;
+        }
+        if (mcIsSpecial(u)) spCount++;
+    }
+    const pairBonus = mcFindPairs(p).length > 0 ? 4.5 : 0;
+    const handVal = Math.min(8, p.hand.length) * 1.3;
+    const specialUnusedBonus = (!p.isJokerUsed && st.jokerRule !== 'none') ? 2.2 : 0;
+    const hpVal = p.hp * 4.2;
+    return hpVal + atk * 1.6 + def * 0.5 + p.field.length * 2.2 + dCount * 2.4 + hCount * 1.5 + (cCount === 1 ? 1.5 : 0) + spCount * 1.8 + handVal + pairBonus + specialUnusedBonus;
+}
+
+function mcEvaluateState(st, cpuId) {
+    const alive = st.players.filter(p => p.alive);
+    const me = st.players[cpuId];
+    if (!me.alive) return -1000;
+    if (alive.length === 1) return 1000;
+    const mySc = mcEvaluatePlayer(st, me);
+    const ops = alive.filter(p => p.id !== cpuId);
+    const opScores = ops.map(p => mcEvaluatePlayer(st, p));
+    const maxOp = Math.max(...opScores);
+    const avgOp = opScores.reduce((a, b) => a + b, 0) / opScores.length;
+    if (ops.length === 1) return mySc - maxOp;
+    return mySc - avgOp * 0.65 - maxOp * 0.35;
+}
+
+function mcRollout(st, cpuId, maxPlies) {
+    let plies = 0;
+    while (!st.over && plies < maxPlies) {
+        st.turnIndex = (st.turnIndex + 1) % st.players.length;
+        const p = st.players[st.turnIndex];
+        if (!p.alive) continue;
+        mcFastDraw(st, p);
+        if (st.over) break;
+        mcFastSummon(st, p);
+        if (st.over) break;
+        mcFastAttack(st, p);
+        plies++;
+    }
+    return mcEvaluateState(st, cpuId);
+}
+
+function mcMakeRootState(cpu) {
+    return {
+        players: players.map(p => ({
+            id: p.id,
+            hp: p.hp,
+            alive: p.alive,
+            isJokerUsed: p.isJokerUsed,
+            hand: p.hand.map(c => ({ suit: c.suit, val: c.val, _pub: c._publicOwnerId })),
+            field: p.field.map(u => ({
+                type: u.type,
+                suit: u.suit,
+                val: u.val,
+                atk: u.atk,
+                isJoker: !!u.isJoker,
+                isGluttony: !!u.isGluttony,
+                isAdvent: !!u.isAdvent,
+                cannotAttack: !!u.cannotAttack, spadeShieldUsed: !!u.spadeShieldUsed,
+                cards: u.cards ? u.cards.map(c => ({ suit: c.suit, val: c.val })) : []
+            }))
+        })),
+        graveyard: graveyard.map(c => ({ suit: c.suit, val: c.val })),
+        turnIndex,
+        isFirstRound: isFirstRound.slice(),
+        startHp: gameStartHp,
+        jokerRule: jokerRuleSetting
+    };
+}
+
+// Public API: choose best Summon action via determinized MC rollouts
+function mcChooseBestSummon(cpu, rolloutsPerCand = 24, maxPlies = 8) {
+    const root = mcMakeRootState(cpu);
+    const candidates = [];
+
+    // 1. Skip (if allowed)
+    if (cpu.hand.length < 8) {
+        candidates.push({ kind: 'skip' });
+    }
+
+    // 2. Beast pairs (deduped by val+suit+pair cards)
+    const seen = new Set();
+    const pairList = [];
+    for (let i = 0; i < cpu.hand.length; i++) {
+        for (let j = i + 1; j < cpu.hand.length; j++) {
+            const c1 = cpu.hand[i], c2 = cpu.hand[j];
+            if (c1.val === c2.val && isSameColor(c1.suit, c2.suit)) {
+                const suits = c1.suit === c2.suit ? [c1.suit] : [c1.suit, c2.suit];
+                for (const s of suits) {
+                    const key = `${c1.val}-${s}`;
+                    if (seen.has(key)) continue;
+                    seen.add(key);
+                    pairList.push({ kind: 'beast', i, j, suit: s, val: c1.val, sc: cpuExpertPairScore(cpu, { val: c1.val, suit: s }) });
+                }
+            }
+        }
+    }
+    pairList.sort((a, b) => b.sc - a.sc);
+    for (const pr of pairList.slice(0, 4)) candidates.push(pr);
+
+    // 3. Pig (only when hand>=8 or empty field and low HP or no pairs)
+    if (cpu.hand.length >= 2 && (cpu.hand.length >= 8 || (cpu.field.length === 0 && pairList.length === 0))) {
+        const pigIdx = getCpuPigCostIndices(cpu);
+        if (pigIdx) candidates.push({ kind: 'pig', i: pigIdx[0], j: pigIdx[1] });
+    }
+
+    // 4. Special beasts if eligible
+    if (canSummonJoker(cpu)) {
+        candidates.push({ kind: 'joker', costIdx: getCpuExpertJokerMatchIndex(cpu) });
+    }
+    if (canSummonGluttony(cpu)) {
+        candidates.push({ kind: 'gluttony', costIdx: getCpuLowestCostIndex(cpu) });
+    }
+    if (canSummonAdvent(cpu)) {
+        const costIdx = getCpuLowestCostIndex(cpu);
+        candidates.push({ kind: 'advent', costIdx, gyChoice: 0 });
+        if (graveyard.length >= 2) candidates.push({ kind: 'advent', costIdx, gyChoice: 1 });
+    }
+
+    if (candidates.length === 0) return null;
+    if (candidates.length === 1) return candidates[0];
+
+    let bestCand = candidates[0];
+    let bestAvg = -1e9;
+    for (const cand of candidates) {
+        let sum = 0;
+        for (let r = 0; r < rolloutsPerCand; r++) {
+            const st = mcBuildDeterminization(cpu.id, root);
+            const me = st.players[cpu.id];
+            if (cand.kind === 'beast') mcSummonBeast(st, me, cand.i, cand.j, cand.suit, cand.val);
+            else if (cand.kind === 'pig') mcSummonPig(st, me, cand.i, cand.j);
+            else if (cand.kind === 'joker') mcApplySpecial(st, me, 'joker', cand.costIdx, 0);
+            else if (cand.kind === 'gluttony') mcApplySpecial(st, me, 'gluttony', cand.costIdx, 0);
+            else if (cand.kind === 'advent') mcApplySpecial(st, me, 'advent', cand.costIdx, cand.gyChoice);
+            if (!st.over) mcFastAttack(st, me);
+            sum += st.over ? mcEvaluateState(st, cpu.id) : mcRollout(st, cpu.id, maxPlies);
+        }
+        const avg = sum / rolloutsPerCand;
+        if (avg > bestAvg) {
+            bestAvg = avg;
+            bestCand = cand;
+        }
+    }
+    return bestCand;
+}
+
+// Public API: choose best Attack action via determinized MC rollouts
+function mcChooseBestAttack(cpu, rolloutsPerCand = 24, maxPlies = 8) {
+    const aliveOps = players.filter(pl => pl.id !== cpu.id && pl.alive);
+    const candidates = [];
+    for (let mi = 0; mi < cpu.field.length; mi++) {
+        const myUnit = cpu.field[mi];
+        if (myUnit.cannotAttack) continue;
+        for (const op of aliveOps) {
+            if (op.field.length === 0) {
+                candidates.push({ myIdx: mi, opId: op.id, targetIdx: -1 });
+            } else {
+                const hasBeast = op.field.some(u => u.type === 'beast');
+                for (let ti = 0; ti < op.field.length; ti++) {
+                    const tu = op.field[ti];
+                    if (tu.type === 'pig' && hasBeast) continue;
+                    let ap = getUnitAttackPower(myUnit), dp = getUnitDefensePower(tu);
+                    if (isAdvantageous(myUnit.suit, tu.suit)) ap += 4;
+                    else if (isAdvantageous(tu.suit, myUnit.suit)) dp += 4;
+                    if (ap < dp) continue;
+                    candidates.push({ myIdx: mi, opId: op.id, targetIdx: ti });
+                }
+            }
+        }
+    }
+    if (candidates.length === 0) return null;
+    if (candidates.length === 1) return candidates[0];
+
+    // Add skip attack option (sometimes holding back prevents hate in 4P? let MC decide)
+    const root = mcMakeRootState(cpu);
+    let bestCand = candidates[0], bestAvg = -1e9;
+    // Cap candidates to top 8 by quick heuristic so browser stays snappy
+    const scored = candidates.map(c => {
+        const myU = cpu.field[c.myIdx];
+        const op = players[c.opId];
+        const tu = c.targetIdx >= 0 ? op.field[c.targetIdx] : null;
+        let dCount = 0;
+        for (const u of cpu.field) if (u.type === 'beast' && u.suit === 'diamond') dCount++;
+        let quick = 0;
+        if (!tu) quick = (op.hp <= 2 + dCount ? 100 : 10) + dCount;
+        else quick = (!mcIsSpecial(tu) && op.hp <= 1 + dCount ? 100 : 5) + tu.atk * 1.5;
+        if (myU.type === 'beast' && myU.suit === 'heart') quick += 8;
+        return { c, quick };
+    });
+    scored.sort((a, b) => b.quick - a.quick);
+    const topCands = scored.slice(0, 6).map(x => x.c);
+    // If immediate lethal exists, take it directly
+    if (scored[0].quick >= 100) return scored[0].c;
+
+    for (const cand of topCands) {
+        let sum = 0;
+        for (let r = 0; r < rolloutsPerCand; r++) {
+            const st = mcBuildDeterminization(cpu.id, root);
+            const me = st.players[cpu.id];
+            const op = st.players[cand.opId];
+            const myU = me.field[cand.myIdx];
+            const tu = cand.targetIdx >= 0 ? op.field[cand.targetIdx] : null;
+            if (myU && op) mcExecuteAttack(st, me, myU, op, tu);
+            sum += st.over ? mcEvaluateState(st, cpu.id) : mcRollout(st, cpu.id, maxPlies);
+        }
+        const avg = sum / rolloutsPerCand;
+        if (avg > bestAvg) {
+            bestAvg = avg;
+            bestCand = cand;
+        }
+    }
+    return bestCand;
+}
+
+// Public API: choose best Draw source via determinized MC rollouts
+function mcChooseBestDraw(cpu, rolloutsPerCand = 18, maxPlies = 8) {
+    const isFirst = isFirstRound[turnIndex];
+    const opsWithCards = players.filter(pl => pl.id !== cpu.id && pl.alive && pl.hand.length >= 2);
+    const candidates = [{ kind: 'deck' }];
+    if (!isFirst && opsWithCards.length > 0 && cpu.hand.length < 7) {
+        opsWithCards.sort((a, b) => a.hand.length - b.hand.length);
+        candidates.push({ kind: 'steal', targetId: opsWithCards[0].id });
+    }
+    if (graveyard.length > 0) {
+        candidates.push({ kind: 'graveyard', gyChoice: 0 });
+        if (graveyard.length >= 2) candidates.push({ kind: 'graveyard', gyChoice: 1 });
+    }
+    if (candidates.length === 1) return candidates[0];
+
+    const root = mcMakeRootState(cpu);
+    let bestCand = candidates[0], bestAvg = -1e9;
+    for (const cand of candidates) {
+        let sum = 0;
+        for (let r = 0; r < rolloutsPerCand; r++) {
+            const st = mcBuildDeterminization(cpu.id, root);
+            const me = st.players[cpu.id];
+            mcDoDraw(st, me, cand.kind, cand.targetId ?? -1, cand.gyChoice ?? 0);
+            mcFastSummon(st, me);
+            if (!st.over) mcFastAttack(st, me);
+            sum += st.over ? mcEvaluateState(st, cpu.id) : mcRollout(st, cpu.id, maxPlies);
+        }
+        const avg = sum / rolloutsPerCand;
+        if (avg > bestAvg) {
+            bestAvg = avg;
+            bestCand = cand;
+        }
+    }
+    return bestCand;
+}
+
+
+// ---- Upgraded UCB1 Monte Carlo Rollout AI (Expert++) ----
+// Upgraded Determinized Monte Carlo + UCB1 Rollout Engine (Expert++) for Matching Beast
+// Uses ONLY public information (own hand, all fields, graveyard, deck count, and _publicOwnerId cards).
+
+const MC2_SUIT_ADV = { spade: 'heart', heart: 'club', club: 'diamond', diamond: 'spade' };
+const MC2_COLOR = { spade: 0, club: 0, heart: 1, diamond: 1 };
+const MC2_SUITS = ['spade', 'club', 'heart', 'diamond'];
+
+function mc2Shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+}
+
+function mc2IsAdv(s1, s2) { return !!(s1 && s2 && MC2_SUIT_ADV[s1] === s2); }
+function mc2UnitDef(u) { return u.type === 'pig' ? u.atk : u.val; }
+function mc2IsSpecial(u) { return !!(u.isJoker || u.isGluttony || u.isAdvent); }
+
+function mc2BuildDeterminization(cpuId, rootState) {
+    const counts = {};
+    for (const s of MC2_SUITS) {
+        for (let v = 1; v <= 8; v++) counts[s + v] = 2;
+    }
+    const sub = (c) => {
+        if (!c) return;
+        const k = c.suit + c.val;
+        if (counts[k] > 0) counts[k]--;
+    };
+    for (const c of rootState.graveyard) sub(c);
+    for (const p of rootState.players) {
+        for (const u of p.field) if (u.cards) for (const c of u.cards) sub(c);
+        if (p.id === cpuId) {
+            for (const c of p.hand) sub(c);
+        } else {
+            for (const c of p.hand) if (c._pub === p.id) sub(c);
+        }
+    }
+    const pool = [];
+    for (const s of MC2_SUITS) {
+        for (let v = 1; v <= 8; v++) {
+            const n = counts[s + v];
+            for (let i = 0; i < n; i++) pool.push({ suit: s, val: v });
+        }
+    }
+    mc2Shuffle(pool);
+
+    const playersCopy = rootState.players.map(p => {
+        const hand = [];
+        if (p.id === cpuId) {
+            for (const c of p.hand) hand.push({ suit: c.suit, val: c.val });
+        } else {
+            for (const c of p.hand) {
+                if (c._pub === p.id) hand.push({ suit: c.suit, val: c.val, _pub: p.id });
+                else if (pool.length > 0) hand.push(pool.pop());
+            }
+        }
+        return {
+            id: p.id,
+            hp: p.hp,
+            alive: p.alive,
+            isJokerUsed: p.isJokerUsed,
+            hand,
+            field: p.field.map(u => ({
+                type: u.type, suit: u.suit, val: u.val, atk: u.atk,
+                isJoker: u.isJoker, isGluttony: u.isGluttony, isAdvent: u.isAdvent,
+                cannotAttack: u.cannotAttack, spadeShieldUsed: !!u.spadeShieldUsed,
+                cards: u.cards ? u.cards.map(c => ({ suit: c.suit, val: c.val })) : []
+            }))
+        };
+    });
+
+    return {
+        players: playersCopy,
+        deck: pool,
+        graveyard: rootState.graveyard.map(c => ({ suit: c.suit, val: c.val })),
+        turnIndex: rootState.turnIndex,
+        isFirstRound: rootState.isFirstRound.slice(),
+        startHp: rootState.startHp,
+        jokerRule: rootState.jokerRule,
+        over: false
+    };
+}
+
+function mc2DrawFromDeck(st, p) {
+    if (st.deck.length === 0) {
+        const rec = st.graveyard.slice();
+        st.graveyard.length = 0;
+        for (const pl of st.players) {
+            for (const c of pl.hand) rec.push(c);
+            pl.hand.length = 0;
+        }
+        st.deck = rec;
+        mc2Shuffle(st.deck);
+        const alive = st.players.filter(pl => pl.alive);
+        const need = alive.length * 6 + 1;
+        if (st.deck.length < need) {
+            for (const pl of alive) {
+                for (const u of pl.field) if (u.cards) for (const c of u.cards) st.deck.push(c);
+                pl.field.length = 0;
+            }
+            mc2Shuffle(st.deck);
+        }
+        for (const pl of alive) {
+            for (let i = 0; i < 6; i++) if (st.deck.length > 0) pl.hand.push(st.deck.pop());
+        }
+    }
+    if (st.deck.length > 0) {
+        const c = st.deck.pop();
+        p.hand.push(c);
+        return c;
+    }
+    return null;
+}
+
+function mc2CheckDefeat(st, p) {
+    if (p.hp <= 0 && p.alive) {
+        p.alive = false;
+        const alive = st.players.filter(pl => pl.alive);
+        if (alive.length <= 1) { st.over = true; return; }
+        const rec = [...p.hand, ...st.deck, ...st.graveyard];
+        st.graveyard.length = 0;
+        for (const u of p.field) if (u.cards) for (const c of u.cards) rec.push(c);
+        p.hand.length = 0;
+        p.field.length = 0;
+        st.deck = rec;
+        mc2Shuffle(st.deck);
+    }
+}
+
+function mc2SendToGy(st, u) {
+    if (u.cards && u.cards.length >= 2) st.graveyard.push(u.cards[1], u.cards[0]);
+}
+
+function mc2TriggerClub(st, p, spawnedUnit) {
+    if (!spawnedUnit || spawnedUnit.type !== 'beast' || spawnedUnit.suit !== 'club') return;
+    let clubCount = 0;
+    for (const u of p.field) if (u.type === 'beast' && u.suit === 'club') clubCount++;
+    if (clubCount !== 2) return;
+
+    let best = null, bestSc = -1e9;
+    for (const op of st.players) {
+        if (op.id === p.id || !op.alive || op.field.length === 0) continue;
+        for (let i = 0; i < op.field.length; i++) {
+            const u = op.field[i];
+            const sp = mc2IsSpecial(u);
+            let sc = u.atk * 1.35 + (u.suit === 'diamond' ? 2.1 : u.suit === 'heart' ? 1.5 : 0) + (sp ? 2.0 : 2.9);
+            if (!sp && op.hp <= 1) sc += 110;
+            if (op.field.length === 1) sc += 2.6;
+            if (sc > bestSc) { bestSc = sc; best = { op, u, i }; }
+        }
+    }
+    if (!best) return;
+    mc2SendToGy(st, best.u);
+    best.op.field.splice(best.i, 1);
+    if (!mc2IsSpecial(best.u)) {
+        best.op.hp -= 1;
+        mc2CheckDefeat(st, best.op);
+    }
+}
+
+function mc2HasPair(hand, card) {
+    for (const h of hand) {
+        if (h.val === card.val && MC2_COLOR[h.suit] === MC2_COLOR[card.suit]) return true;
+    }
+    return false;
+}
+
+function mc2DoDraw(st, p, source, targetId = -1, gyChoice = 0) {
+    if (source === 'deck') {
+        mc2DrawFromDeck(st, p);
+    } else if (source === 'steal') {
+        const tp = st.players[targetId];
+        if (tp && tp.hand.length > 0) {
+            const c = tp.hand.splice(Math.floor(Math.random() * tp.hand.length), 1)[0];
+            p.hand.push(c);
+            mc2DrawFromDeck(st, tp);
+        }
+    } else if (source === 'graveyard' && st.graveyard.length > 0) {
+        const c = (st.graveyard.length >= 2 && gyChoice === 1)
+            ? st.graveyard.splice(st.graveyard.length - 2, 1)[0]
+            : st.graveyard.pop();
+        p.hand.push(c);
+        for (const g of st.graveyard) st.deck.push(g);
+        st.graveyard.length = 0;
+        mc2Shuffle(st.deck);
+    }
+}
+
+function mc2IsLowestHp(st, p) {
+    if (p.hp >= st.startHp) return false;
+    let minHp = Infinity;
+    for (const pl of st.players) if (pl.alive && pl.hp < minHp) minHp = pl.hp;
+    return p.hp === minHp;
+}
+
+// Improved rollout draw: matches expert heuristics closely
+function mc2SmartDraw(st, p) {
+    const specialThreshold = Math.max(1, Math.floor(st.startHp * 0.5));
+    const reserveForAdvent = st.jokerRule === 'all'
+        && !p.isJokerUsed
+        && mc2IsLowestHp(st, p)
+        && p.hp <= specialThreshold
+        && st.graveyard.length >= 2
+        && Math.max(st.graveyard[st.graveyard.length - 1].val, st.graveyard[st.graveyard.length - 2].val) >= 7;
+
+    if (st.graveyard.length > 0 && !reserveForAdvent) {
+        const top = st.graveyard[st.graveyard.length - 1];
+        const next = st.graveyard.length >= 2 ? st.graveyard[st.graveyard.length - 2] : null;
+        if (mc2HasPair(p.hand, top) && top.val >= 3) { mc2DoDraw(st, p, 'graveyard', -1, 0); return; }
+        if (next && mc2HasPair(p.hand, next) && next.val >= 3) { mc2DoDraw(st, p, 'graveyard', -1, 1); return; }
+        const topSc = top.val * 1.7 + (top.suit === 'spade' ? 1.8 : 0) + (top.suit === 'heart' ? 1.2 : 0);
+        const nxtSc = next ? (next.val * 1.7 + (next.suit === 'spade' ? 1.8 : 0) + (next.suit === 'heart' ? 1.2 : 0)) : -1;
+        if (Math.max(topSc, nxtSc) >= 13.6) {
+            mc2DoDraw(st, p, 'graveyard', -1, nxtSc > topSc ? 1 : 0);
+            return;
+        }
+    }
+
+    // Respect spade/diamond-heavy (>=75%) & isBoardAtkLeader
+    let hcCount = 0;
+    for (const c of p.hand) if (c.suit === 'spade' || c.suit === 'diamond') hcCount++;
+    const isHcHeavy = p.hand.length > 0 && (hcCount / p.hand.length) >= 0.75;
+    let myAtk = 0, maxOppAtk = 0;
+    for (const u of p.field) if (u.type === 'beast') myAtk += u.atk;
+    for (const op of st.players) {
+        if (op.id === p.id || !op.alive) continue;
+        let oa = 0;
+        for (const u of op.field) if (u.type === 'beast') oa += u.atk;
+        if (oa > maxOppAtk) maxOppAtk = oa;
+    }
+    const preferDeck = isHcHeavy || (myAtk > 0 && myAtk > maxOppAtk);
+
+    if (!st.isFirstRound[p.id] && p.hand.length < 7 && !preferDeck) {
+        const ops = st.players.filter(pl => pl.id !== p.id && pl.alive && pl.hand.length >= 2);
+        if (ops.length > 0) {
+            ops.sort((a, b) => a.hand.length - b.hand.length);
+            mc2DoDraw(st, p, 'steal', ops[0].id, 0);
+            return;
+        }
+    }
+    mc2DoDraw(st, p, 'deck');
+}
+
+function mc2FindPairs(p) {
+    const out = [];
+    for (let i = 0; i < p.hand.length; i++) {
+        for (let j = i + 1; j < p.hand.length; j++) {
+            const c1 = p.hand[i], c2 = p.hand[j];
+            if (c1.val === c2.val && MC2_COLOR[c1.suit] === MC2_COLOR[c2.suit]) {
+                out.push({ i, j, val: c1.val, suit: c1.suit });
+                if (c2.suit !== c1.suit) out.push({ i, j, val: c1.val, suit: c2.suit });
+            }
+        }
+    }
+    return out;
+}
+
+function mc2SummonBeast(st, p, i, j, suit, val) {
+    const hi = i > j ? i : j, lo = i > j ? j : i;
+    const cHi = p.hand.splice(hi, 1)[0];
+    const cLo = p.hand.splice(lo, 1)[0];
+    const atk = val + (suit === 'spade' ? 0 : 0);
+    const u = { type: 'beast', suit, val, atk, isJoker: false, isGluttony: false, isAdvent: false, cannotAttack: false, cards: [cLo, cHi] };
+    p.field.push(u);
+    mc2TriggerClub(st, p, u);
+}
+
+function mc2SummonPig(st, p, i, j) {
+    const hi = i > j ? i : j, lo = i > j ? j : i;
+    const cHi = p.hand.splice(hi, 1)[0];
+    const cLo = p.hand.splice(lo, 1)[0];
+    p.field.push({ type: 'pig', suit: null, val: 0.5, atk: 0.5, isJoker: false, isGluttony: false, isAdvent: false, cannotAttack: false, cards: [cLo, cHi] });
+}
+
+function mc2LowestCostIdx(p) {
+    let best = 0, min = 1e9;
+    for (let i = 0; i < p.hand.length; i++) {
+        const c = p.hand[i];
+        let hasP = false;
+        for (let j = 0; j < p.hand.length; j++) {
+            if (j !== i && p.hand[j].val === c.val && MC2_COLOR[p.hand[j].suit] === MC2_COLOR[c.suit]) { hasP = true; break; }
+        }
+        const sc = c.val + (hasP ? 50 : 0) + ((c.suit === 'heart' || c.suit === 'club') ? 2 : 0);
+        if (sc < min) { min = sc; best = i; }
+    }
+    return best;
+}
+
+function mc2ApplySpecial(st, p, type, costIdx, gyChoice = 0) {
+    if (type === 'joker' && st.deck.length >= 1 && p.hand.length >= 1) {
+        const cost = p.hand.splice(costIdx, 1)[0];
+        const drawn = st.deck.pop();
+        const atk = drawn.val + (drawn.suit === 'spade' ? 0 : 0);
+        const u = { type: 'beast', suit: drawn.suit, val: drawn.val, atk, isJoker: true, isGluttony: false, isAdvent: false, cannotAttack: false, cards: [drawn, cost] };
+        p.field.push(u);
+        p.isJokerUsed = true;
+        if (drawn.suit === cost.suit) p.hp = Math.min(st.startHp, p.hp + 1);
+        mc2TriggerClub(st, p, u);
+    } else if (type === 'gluttony' && p.hand.length >= 1) {
+        const ops = st.players.filter(pl => pl.id !== p.id && pl.alive && pl.hand.length > 0);
+        if (ops.length === 0) return;
+        const cost = p.hand.splice(costIdx, 1)[0];
+        ops.sort((a, b) => a.hand.length - b.hand.length);
+        const tp = ops[0];
+        const stolen = tp.hand.splice(Math.floor(Math.random() * tp.hand.length), 1)[0];
+        const atk = stolen.val + (stolen.suit === 'spade' ? 0 : 0);
+        const u = { type: 'beast', suit: stolen.suit, val: stolen.val, atk, isJoker: false, isGluttony: true, isAdvent: false, cannotAttack: false, cards: [stolen, cost] };
+        p.field.push(u);
+        p.isJokerUsed = true;
+        mc2TriggerClub(st, p, u);
+    } else if (type === 'advent' && st.graveyard.length >= 2 && p.hand.length >= 1) {
+        const cost = p.hand.splice(costIdx, 1)[0];
+        const top = st.graveyard.pop();
+        const next = st.graveyard.pop();
+        const sel = gyChoice === 1 ? next : top;
+        const part = gyChoice === 1 ? top : next;
+        st.deck.push(part);
+        for (const g of st.graveyard) st.deck.push(g);
+        st.graveyard.length = 0;
+        mc2Shuffle(st.deck);
+        const atk = sel.val + (sel.suit === 'spade' ? 0 : 0);
+        const u = { type: 'beast', suit: sel.suit, val: sel.val, atk, isJoker: false, isGluttony: false, isAdvent: true, cannotAttack: false, cards: [sel, cost] };
+        p.field.push(u);
+        p.isJokerUsed = true;
+        mc2TriggerClub(st, p, u);
+    }
+}
+
+// Improved rollout summon: supports club2, diamond stacking, suit advantage, Gluttony, Advent, Joker
+function mc2SmartSummon(st, p) {
+    const pairs = mc2FindPairs(p);
+    let myClubs = 0, myDiamonds = 0, aliveOpsCount = 0, enemyUnitsCount = 0;
+    for (const u of p.field) if (u.type === 'beast') {
+        if (u.suit === 'club') myClubs++;
+        else if (u.suit === 'diamond') myDiamonds++;
+    }
+    for (const op of st.players) if (op.id !== p.id && op.alive) {
+        aliveOpsCount++;
+        enemyUnitsCount += op.field.length;
+    }
+
+    // Score beast pairs using key synergies + advantage
+    let bestPair = null, bestPairSc = -1e9;
+    for (const pr of pairs) {
+        let sc = pr.val * 2;
+        if (pr.suit === 'spade') sc += 1.3;
+        else if (pr.suit === 'heart') sc += 2.5;
+        else if (pr.suit === 'diamond') sc += myDiamonds > 0 ? 1.8 : 2.5;
+        else if (pr.suit === 'club') {
+            if (myClubs === 1) sc += enemyUnitsCount > 0 ? 6.5 : -0.5;
+            else if (myClubs === 0) sc += 1.8;
+            else sc += 0.8;
+        }
+        const atk = pr.val + (pr.suit === 'spade' ? 0 : 0);
+        for (const op of st.players) {
+            if (op.id === p.id || !op.alive) continue;
+            const hasBeast = op.field.some(u => u.type === 'beast');
+            for (const eu of op.field) {
+                if (eu.type === 'pig' && hasBeast) continue;
+                let ap = atk, dp = mc2UnitDef(eu);
+                if (mc2IsAdv(pr.suit, eu.suit)) ap += 4;
+                else if (mc2IsAdv(eu.suit, pr.suit)) dp += 4;
+                if (ap >= dp) sc += 0.9 + Math.min(1.8, eu.atk * 0.12);
+            }
+        }
+        if (sc > bestPairSc) { bestPairSc = sc; bestPair = pr; }
+    }
+
+    // Special beast decision including Gluttony!
+    const specialThreshold = Math.max(1, Math.floor(st.startHp * 0.5));
+    if (st.jokerRule !== 'none' && !p.isJokerUsed && mc2IsLowestHp(st, p) && p.hand.length >= 1 && p.hp <= specialThreshold && (pairs.length === 0 || bestPairSc < 16 || p.hp <= 2)) {
+        const costIdx = mc2LowestCostIdx(p);
+        // Advent if graveyard has >= 7
+        if (st.jokerRule === 'all' && st.graveyard.length >= 2) {
+            const top = st.graveyard[st.graveyard.length - 1];
+            const next = st.graveyard[st.graveyard.length - 2];
+            if (Math.max(top.val, next.val) >= 7) {
+                mc2ApplySpecial(st, p, 'advent', costIdx, next.val > top.val ? 1 : 0);
+                return;
+            }
+        }
+        // Gluttony in 1v1 or when opponent hand is low
+        if (st.jokerRule === 'all') {
+            const opsWithCards = st.players.filter(pl => pl.id !== p.id && pl.alive && pl.hand.length > 0);
+            if (opsWithCards.length > 0 && (aliveOpsCount === 1 || opsWithCards.some(o => o.hand.length <= 2))) {
+                mc2ApplySpecial(st, p, 'gluttony', costIdx, 0);
+                return;
+            }
+        }
+        if (st.deck.length >= 1) {
+            mc2ApplySpecial(st, p, 'joker', costIdx, 0);
+            return;
+        }
+    }
+
+    if (bestPair) {
+        const isClub2 = bestPair.suit === 'club' && myClubs === 1 && enemyUnitsCount > 0;
+        if (p.field.length === 0 || p.hand.length >= 8 || bestPairSc >= 14 || (aliveOpsCount === 1 && bestPairSc >= 10) || p.hp <= 5 || isClub2) {
+            mc2SummonBeast(st, p, bestPair.i, bestPair.j, bestPair.suit, bestPair.val);
+            return;
+        }
+    }
+
+    if (p.hand.length >= 2 && (p.hand.length >= 8 || (p.field.length === 0 && p.hp <= 6))) {
+        const c1 = mc2LowestCostIdx(p);
+        let c2 = c1 === 0 ? 1 : 0, min = 1e9;
+        for (let i = 0; i < p.hand.length; i++) if (i !== c1 && p.hand[i].val < min) { min = p.hand[i].val; c2 = i; }
+        mc2SummonPig(st, p, c1, c2);
+    }
+}
+
+function mc2ExecuteAttack(st, p, myUnit, op, targetUnit) {
+    let diamondCount = 0;
+    for (const u of p.field) if (u.type === 'beast' && u.suit === 'diamond') diamondCount++;
+    if (!targetUnit) {
+        op.hp -= (2 + diamondCount);
+        mc2CheckDefeat(st, op);
+        if (!st.over && myUnit.type === 'beast' && myUnit.suit === 'heart' && p.alive) mc2SmartDraw(st, p);
+        return;
+    }
+    if (targetUnit.type === 'beast' && targetUnit.suit === 'spade' && !targetUnit.spadeShieldUsed) {
+        targetUnit.spadeShieldUsed = true;
+        return;
+    }
+    mc2SendToGy(st, targetUnit);
+    op.field = op.field.filter(u => u !== targetUnit);
+    if (!mc2IsSpecial(targetUnit)) op.hp -= 1;
+    if (diamondCount > 0) op.hp -= diamondCount;
+    mc2CheckDefeat(st, op);
+    if (!st.over && myUnit.type === 'beast' && myUnit.suit === 'heart' && p.alive) mc2SmartDraw(st, p);
+}
+
+function mc2SmartAttack(st, p) {
+    if (st.isFirstRound[p.id]) { st.isFirstRound[p.id] = false; return; }
+    if (p.field.length === 0) return;
+
+    let best = null, bestSc = -1e9;
+    let diamondCount = 0, aliveOpsCount = 0;
+    for (const u of p.field) if (u.type === 'beast' && u.suit === 'diamond') diamondCount++;
+
+    let topThreatId = -1, topScore = -1e9, secondScore = -1e9;
+    for (const pl of st.players) {
+        if (!pl.alive) continue;
+        if (pl.id !== p.id) aliveOpsCount++;
+        let atk = 0, dc = 0;
+        for (const u of pl.field) { atk += u.atk; if (u.type === 'beast' && u.suit === 'diamond') dc++; }
+        const sc = atk * 2 + pl.field.length * 1.25 + dc * 1.8 + pl.hand.length * 0.4;
+        if (sc > topScore) { secondScore = topScore; topScore = sc; topThreatId = pl.id; }
+        else if (sc > secondScore) secondScore = sc;
+    }
+    if (topThreatId === p.id) topThreatId = -1;
+
+    for (const myUnit of p.field) {
+        if (myUnit.cannotAttack) continue;
+        const isHeart = myUnit.type === 'beast' && myUnit.suit === 'heart';
+        for (const op of st.players) {
+            if (op.id === p.id || !op.alive) continue;
+            const tBonus = op.id === topThreatId ? 5.5 : 0;
+            if (op.field.length === 0) {
+                const dmg = 2 + diamondCount;
+                let sc = 8 + diamondCount * 1.5 + tBonus + (isHeart ? 10 : 0);
+                if (op.hp <= dmg) sc += 120;
+                else if (op.hp <= 4) sc += 13;
+                if (sc > bestSc) { bestSc = sc; best = { myUnit, op, targetUnit: null }; }
+            } else {
+                const hasBeast = op.field.some(u => u.type === 'beast');
+                for (const tu of op.field) {
+                    if (tu.type === 'pig' && hasBeast) continue;
+                    let ap = myUnit.atk, dp = mc2UnitDef(tu);
+                    if (mc2IsAdv(myUnit.suit, tu.suit)) ap += 4;
+                    else if (mc2IsAdv(tu.suit, myUnit.suit)) dp += 4;
+                    if (ap < dp) continue;
+                    const sp = mc2IsSpecial(tu);
+                    let sc = 6 + tu.atk * (aliveOpsCount === 1 ? 2.2 : 1.7) + (sp ? 1.5 : (1 + diamondCount) * 2.7) + tBonus + (isHeart ? 10 : 0);
+                    if (!sp && op.hp <= 1 + diamondCount) sc += 115;
+                    if (op.field.length === 1) sc += 2.8;
+                    if (sc > bestSc) { bestSc = sc; best = { myUnit, op, targetUnit: tu }; }
+                }
+            }
+        }
+    }
+    if (best) mc2ExecuteAttack(st, p, best.myUnit, best.op, best.targetUnit);
+}
+
+function mc2EvaluatePlayer(st, p, is1v1) {
+    if (!p.alive) return -100;
+    let atk = 0, def = 0, dCount = 0, cCount = 0, spCount = 0, hCount = 0;
+    for (const u of p.field) {
+        atk += u.atk;
+        def += mc2UnitDef(u);
+        if (u.type === 'beast') {
+            if (u.suit === 'diamond') dCount++;
+            else if (u.suit === 'club') cCount++;
+            else if (u.suit === 'heart') hCount++;
+        }
+        if (mc2IsSpecial(u)) spCount++;
+        if (u.type === 'beast' && u.suit === 'spade' && !u.spadeShieldUsed) def += 3.5;
+    }
+    const pairs = mc2FindPairs(p);
+    let bestPairVal = 0;
+    for (const pr of pairs) if (pr.val > bestPairVal) bestPairVal = pr.val;
+    const pairBonus = pairs.length > 0 ? (3.5 + bestPairVal * 0.45) : 0;
+    const handVal = Math.min(8, p.hand.length) * (is1v1 ? 1.6 : 1.3);
+    const specialUnusedBonus = (!p.isJokerUsed && st.jokerRule !== 'none') ? 2.4 : 0;
+    const hpVal = p.hp * (is1v1 ? 5.0 : 4.2);
+    return hpVal + atk * (is1v1 ? 2.0 : 1.6) + def * 0.55 + p.field.length * 2.2 + dCount * 2.5 + hCount * 1.6 + (cCount === 1 ? 1.6 : 0) + spCount * 1.8 + handVal + pairBonus + specialUnusedBonus;
+}
+
+function mc2EvaluateState(st, cpuId) {
+    const alive = st.players.filter(p => p.alive);
+    const me = st.players[cpuId];
+    if (!me.alive) return -1000;
+    if (alive.length === 1) return 1000;
+    const ops = alive.filter(p => p.id !== cpuId);
+    const is1v1 = ops.length === 1;
+    const mySc = mc2EvaluatePlayer(st, me, is1v1);
+    const opScores = ops.map(p => mc2EvaluatePlayer(st, p, is1v1));
+    const maxOp = Math.max(...opScores);
+    if (is1v1) return mySc - maxOp;
+    const avgOp = opScores.reduce((a, b) => a + b, 0) / opScores.length;
+    return mySc - avgOp * 0.45 - maxOp * 0.55;
+}
+
+function mc2Rollout(st, cpuId, maxPlies) {
+    let plies = 0;
+    while (!st.over && plies < maxPlies) {
+        st.turnIndex = (st.turnIndex + 1) % st.players.length;
+        const p = st.players[st.turnIndex];
+        if (!p.alive) continue;
+        mc2SmartDraw(st, p);
+        if (st.over) break;
+        mc2SmartSummon(st, p);
+        if (st.over) break;
+        mc2SmartAttack(st, p);
+        plies++;
+    }
+    return mc2EvaluateState(st, cpuId);
+}
+
+function mc2MakeRootState(cpu) {
+    return {
+        players: players.map(p => ({
+            id: p.id, hp: p.hp, alive: p.alive, isJokerUsed: p.isJokerUsed,
+            hand: p.hand.map(c => ({ suit: c.suit, val: c.val, _pub: c._publicOwnerId })),
+            field: p.field.map(u => ({
+                type: u.type, suit: u.suit, val: u.val, atk: u.atk,
+                isJoker: !!u.isJoker, isGluttony: !!u.isGluttony, isAdvent: !!u.isAdvent,
+                cannotAttack: !!u.cannotAttack, spadeShieldUsed: !!u.spadeShieldUsed,
+                cards: u.cards ? u.cards.map(c => ({ suit: c.suit, val: c.val })) : []
+            }))
+        })),
+        graveyard: graveyard.map(c => ({ suit: c.suit, val: c.val })),
+        turnIndex,
+        isFirstRound: isFirstRound.slice(),
+        startHp: gameStartHp,
+        jokerRule: jokerRuleSetting
+    };
+}
+
+// UCB1 bandit allocator: spends extra rollouts on promising close candidates!
+function mc2SelectWithUCB1(candidates, evalOneFn, warmupPerCand, totalExtraBudget) {
+    const n = candidates.length;
+    if (n === 1) return candidates[0];
+    const stats = candidates.map(() => ({ sum: 0, count: 0, mean: 0 }));
+
+    // Warm-up phase
+    for (let i = 0; i < n; i++) {
+        for (let r = 0; r < warmupPerCand; r++) {
+            const v = evalOneFn(candidates[i]);
+            stats[i].sum += v;
+            stats[i].count++;
+        }
+        stats[i].mean = stats[i].sum / stats[i].count;
+    }
+
+    let totalN = n * warmupPerCand;
+    const cExp = 22; // exploration constant tuned to eval scale (~[-100, +100])
+    for (let b = 0; b < totalExtraBudget; b++) {
+        const logN = Math.log(totalN);
+        let bestI = 0, bestUcb = -1e18;
+        for (let i = 0; i < n; i++) {
+            const ucb = stats[i].mean + cExp * Math.sqrt(logN / stats[i].count);
+            if (ucb > bestUcb) { bestUcb = ucb; bestI = i; }
+        }
+        const v = evalOneFn(candidates[bestI]);
+        stats[bestI].sum += v;
+        stats[bestI].count++;
+        stats[bestI].mean = stats[bestI].sum / stats[bestI].count;
+        totalN++;
+    }
+
+    let bestI = 0;
+    for (let i = 1; i < n; i++) {
+        if (stats[i].mean > stats[bestI].mean) bestI = i;
+    }
+    return candidates[bestI];
+}
+
+function mc2ChooseBestSummon(cpu, warmup = 10, extraBudget = 140, maxPlies = 18) {
+    const root = mc2MakeRootState(cpu);
+    const candidates = [];
+    if (cpu.hand.length < 8) candidates.push({ kind: 'skip' });
+
+    const seen = new Set();
+    const pairList = [];
+    for (let i = 0; i < cpu.hand.length; i++) {
+        for (let j = i + 1; j < cpu.hand.length; j++) {
+            const c1 = cpu.hand[i], c2 = cpu.hand[j];
+            if (c1.val === c2.val && isSameColor(c1.suit, c2.suit)) {
+                const suits = c1.suit === c2.suit ? [c1.suit] : [c1.suit, c2.suit];
+                for (const s of suits) {
+                    const key = `${c1.val}-${s}`;
+                    if (seen.has(key)) continue;
+                    seen.add(key);
+                    pairList.push({ kind: 'beast', i, j, suit: s, val: c1.val, sc: cpuExpertPairScore(cpu, { val: c1.val, suit: s }) });
+                }
+            }
+        }
+    }
+    pairList.sort((a, b) => b.sc - a.sc);
+    for (const pr of pairList.slice(0, 10)) candidates.push(pr);
+
+    if (cpu.hand.length >= 2 && (cpu.hand.length >= 8 || (cpu.field.length === 0 && pairList.length === 0) || cpu.hp <= 4)) {
+        const pigIdx = getCpuPigCostIndices(cpu);
+        if (pigIdx) candidates.push({ kind: 'pig', i: pigIdx[0], j: pigIdx[1] });
+    }
+    if (canSummonJoker(cpu)) candidates.push({ kind: 'joker', costIdx: getCpuExpertJokerMatchIndex(cpu) });
+    if (canSummonGluttony(cpu)) candidates.push({ kind: 'gluttony', costIdx: getCpuLowestCostIndex(cpu) });
+    if (canSummonAdvent(cpu)) {
+        const costIdx = getCpuLowestCostIndex(cpu);
+        candidates.push({ kind: 'advent', costIdx, gyChoice: 0 });
+        if (graveyard.length >= 2) candidates.push({ kind: 'advent', costIdx, gyChoice: 1 });
+    }
+    if (candidates.length === 0) return null;
+
+    return mc2SelectWithUCB1(candidates, (cand) => {
+        const st = mc2BuildDeterminization(cpu.id, root);
+        const me = st.players[cpu.id];
+        if (cand.kind === 'beast') mc2SummonBeast(st, me, cand.i, cand.j, cand.suit, cand.val);
+        else if (cand.kind === 'pig') mc2SummonPig(st, me, cand.i, cand.j);
+        else if (cand.kind === 'joker') mc2ApplySpecial(st, me, 'joker', cand.costIdx, 0);
+        else if (cand.kind === 'gluttony') mc2ApplySpecial(st, me, 'gluttony', cand.costIdx, 0);
+        else if (cand.kind === 'advent') mc2ApplySpecial(st, me, 'advent', cand.costIdx, cand.gyChoice);
+        if (!st.over) mc2SmartAttack(st, me);
+        return st.over ? mc2EvaluateState(st, cpu.id) : mc2Rollout(st, cpu.id, maxPlies);
+    }, warmup, extraBudget);
+}
+
+function mc2ChooseBestAttack(cpu, warmup = 10, extraBudget = 96, maxPlies = 18) {
+    const aliveOps = players.filter(pl => pl.id !== cpu.id && pl.alive);
+    const candidates = [];
+    for (let mi = 0; mi < cpu.field.length; mi++) {
+        const myUnit = cpu.field[mi];
+        if (myUnit.cannotAttack) continue;
+        for (const op of aliveOps) {
+            if (op.field.length === 0) {
+                candidates.push({ myIdx: mi, opId: op.id, targetIdx: -1 });
+            } else {
+                const hasBeast = op.field.some(u => u.type === 'beast');
+                for (let ti = 0; ti < op.field.length; ti++) {
+                    const tu = op.field[ti];
+                    if (tu.type === 'pig' && hasBeast) continue;
+                    let ap = getUnitAttackPower(myUnit), dp = getUnitDefensePower(tu);
+                    if (isAdvantageous(myUnit.suit, tu.suit)) ap += 4;
+                    else if (isAdvantageous(tu.suit, myUnit.suit)) dp += 4;
+                    if (ap < dp) continue;
+                    candidates.push({ myIdx: mi, opId: op.id, targetIdx: ti });
+                }
+            }
+        }
+    }
+    if (candidates.length === 0) return null;
+
+    let dCount = 0;
+    for (const u of cpu.field) if (u.type === 'beast' && u.suit === 'diamond') dCount++;
+    const scored = candidates.map(c => {
+        const myU = cpu.field[c.myIdx];
+        const op = players[c.opId];
+        const tu = c.targetIdx >= 0 ? op.field[c.targetIdx] : null;
+        const canKillTu = tu && !mc2IsSpecial(tu) && !(tu.type === 'beast' && tu.suit === 'spade' && !tu.spadeShieldUsed);
+        let quick = !tu ? ((op.hp <= 2 + dCount ? 100 : 10) + dCount) : ((canKillTu && op.hp <= 1 + dCount ? 100 : 5) + tu.atk * 1.5);
+        if (myU.type === 'beast' && myU.suit === 'heart') quick += 8;
+        return { c, quick };
+    });
+    scored.sort((a, b) => b.quick - a.quick);
+    // Immediate guaranteed lethal
+    if (scored[0].quick >= 100) return scored[0].c;
+
+    const topCands = scored.slice(0, 8).map(x => x.c);
+    // In 3-4p games, allow evaluating "skip attack" (avoiding early hate / unlocking enemy special)
+    /* skip-attack disabled: empirically +6.5pt win rate vs expert_mc */
+    if (topCands.length === 1) return topCands[0].skip ? null : topCands[0];
+
+    const root = mc2MakeRootState(cpu);
+    const chosen = mc2SelectWithUCB1(topCands, (cand) => {
+        const st = mc2BuildDeterminization(cpu.id, root);
+        const me = st.players[cpu.id];
+        if (!cand.skip) {
+            const op = st.players[cand.opId];
+            const myU = me.field[cand.myIdx];
+            const tu = cand.targetIdx >= 0 ? op.field[cand.targetIdx] : null;
+            if (myU && op) mc2ExecuteAttack(st, me, myU, op, tu);
+        }
+        return st.over ? mc2EvaluateState(st, cpu.id) : mc2Rollout(st, cpu.id, maxPlies);
+    }, warmup, extraBudget);
+
+    return chosen.skip ? null : chosen;
+}
+
+
+function mc2ChooseBestClubDestroy(cpu, destroyableUnits, warmup = 8, extraBudget = 56, maxPlies = 18) {
+    if (!destroyableUnits || destroyableUnits.length <= 1) return destroyableUnits ? destroyableUnits[0] : null;
+    // Immediate guaranteed lethal short-circuit
+    for (const item of destroyableUnits) {
+        const isSp = item.unit.isJoker || item.unit.isGluttony || item.unit.isAdvent;
+        if (!isSp && item.player.hp <= 1) return item;
+    }
+    const topCands = destroyableUnits.slice(0, 6);
+    if (topCands.length === 1) return topCands[0];
+    const root = mc2MakeRootState(cpu);
+    return mc2SelectWithUCB1(topCands, (cand) => {
+        const st = mc2BuildDeterminization(cpu.id, root);
+        const me = st.players[cpu.id];
+        const op = st.players[cand.player.id];
+        if (op && op.alive && op.field[cand.uIdx]) {
+            const targetU = op.field[cand.uIdx];
+            mc2SendToGy(st, targetU);
+            op.field.splice(cand.uIdx, 1);
+            if (!mc2IsSpecial(targetU)) {
+                op.hp -= 1;
+                mc2CheckDefeat(st, op);
+            }
+        }
+        if (!st.over) mc2SmartAttack(st, me);
+        return st.over ? mc2EvaluateState(st, cpu.id) : mc2Rollout(st, cpu.id, maxPlies);
+    }, warmup, extraBudget);
 }
 
 </script>

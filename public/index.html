@@ -138,7 +138,6 @@
     .unit.advent-unit { border-color: #009688; background: rgba(0, 150, 136, 0.35); color: #80cbc4; box-shadow: 0 0 6px rgba(0, 150, 136, 0.6); }
     
     .unit.tapped { opacity: 0.5; transform: rotate(10deg); }
-    .unit.advent-attacked { opacity: 0.82; filter: saturate(0.8); }
     .unit.targetable { animation: pulse 1s infinite alternate; border-color: #ffeb3b; box-shadow: 0 0 10px #ffeb3b; }
     .unit.tapped.targetable { animation: pulse-tapped 1s infinite alternate; }
 
@@ -1159,11 +1158,11 @@
 <option value="normal">🟢 ノーマル (弱い)</option>
 </select>
 </label>
-<label>🃏/🍖/🦅特殊枠: 
+<label>🌟 特殊ビースト: 
             <select id="joker-rule-select" style="padding: 4px 8px; font-size: 13px;">
 <option value="none">🚫 なし</option>
-<option value="joker_only">🃏 ジョーカーのみ</option>
-<option selected="" value="all">🃏🍖🦅 全てあり</option>
+<option value="joker_only">🃏 ジョーカー召喚のみ</option>
+<option selected="" value="all">🌟 全てあり（3つの召喚方法）</option>
 </select>
 </label>
 <label style="cursor: pointer; user-select: none;">
@@ -1222,11 +1221,11 @@
 <ul class="rulebook-list">
 <li>各プレイヤーは、設定された初期HP（初期設定は10）と手札7枚でゲームを始めます。</li>
 <li>自分のターンは、<strong>ドロー → 召喚 → 攻撃</strong>の順で進みます。</li>
-<li>ゲーム開始前に選ぶ「特殊枠」の設定は、全プレイヤーに適用されます。
+<li>ゲーム開始前に選ぶ「特殊ビースト」の設定は、全プレイヤーに適用されます。
         <ul class="rulebook-sublist">
 <li><strong>なし：</strong>特殊ビーストを使用しません。</li>
-<li><strong>ジョーカーのみ：</strong>ジョーカービーストだけ使用できます。</li>
-<li><strong>全てあり：</strong>ジョーカー、グラトニー、アドベントを使用できます。</li>
+<li><strong>ジョーカー召喚のみ：</strong>特殊ビーストの召喚方法のうち「ジョーカー」だけ使用できます。</li>
+<li><strong>全てあり：</strong>特殊ビーストの3つの召喚方法（ジョーカー・グラトニー・アドベント）すべてを使用できます。</li>
 </ul>
 </li>
 </ul>
@@ -1273,25 +1272,23 @@
     </div>
 </section>
 <section class="rulebook-section">
-<h3>4. 特殊ビースト 🃏🍖🦅</h3>
+<h3>4. 特殊ビースト 🌟（1種類・召喚方法3パターン）</h3>
 <div class="rulebook-note">
-<strong>共通の召喚条件</strong><br/>
-      自分のHPが初期HPより低く、かつ生存プレイヤーの中でHPが最も低いときに召喚できます。同率最下位でも条件を満たします。さらに、特殊ビーストは<strong>1人につきゲーム中1回だけ</strong>です。ジョーカー・グラトニー・アドベントは共通の使用枠なので、どれか1種類を召喚すると、ほかの種類は召喚できません。
+<strong>共通ルール</strong><br/>
+      特殊ビーストは<strong>1人につきゲーム中1回だけ</strong>召喚できる切り札です（ジョーカー・グラトニー・アドベントの3つの召喚方法から1つを選びます）。自分のHPが初期HPより低く、かつ生存プレイヤーの中でHPが最も低いとき（同率最下位を含む）に召喚できます。<strong>戦闘や効果で破壊されても、持ち主への撃破ダメージは発生しません（0ダメージ）。</strong>
     </div>
 <div class="rulebook-card">
-<h4>ジョーカービースト 🃏　手札1枚＋山札1枚</h4>
-      手札1枚をコストにし、山札からランダムに引いた1枚と組み合わせて召喚します。攻撃力・防御力と属性は、山札から引いたカードを基準に決まります。山札にカードが1枚以上必要です。
+<h4>召喚方法①：ジョーカー 🃏　手札1枚＋山札の上から1枚（同スートでHP+1）</h4>
+      自分の手札1枚をコストにし、山札の一番上から1枚引いて召喚します。コストに出した手札と山札から引いたカードが<strong>同じスートの場合、自分のHPを1回復</strong>します（初期HPを超えません）。攻撃力・防御力・属性は引いた山札カードを基準に決まります。山札にカードが1枚以上必要です。
     </div>
 <div class="rulebook-card">
-<h4>グラトニービースト 🍖　手札1枚＋相手の手札1枚</h4>
-      自分の手札1枚をコストにし、相手の手札から選んだ1枚と組み合わせて召喚します。カードを取られた相手は山札から1枚補充します。攻撃力と属性は、相手から取ったカードを基準に決まり、防御力は<strong>8</strong>です。山札にカードが1枚以上あり、手札を持つ相手がいる必要があります。<br/>
-<strong>攻撃コスト：</strong>グラトニービーストが<strong>攻撃する時</strong>に、グラトニービースト以外の<strong>自分の場のユニット1体</strong>をコストとして墓地へ送る必要があります（味方ユニットが他にいない時は攻撃できません）。
+<h4>召喚方法②：グラトニー 🍖　手札1枚＋相手の手札1枚（補充なし）</h4>
+      自分の手札1枚をコストにし、生存している相手の手札からランダムに1枚引いて召喚します（引かれた相手は山札から補充しません）。攻撃力・防御力・属性は相手から引いたカードを基準に決まります。手札を持つ相手がいる必要があります。
     </div>
 <div class="rulebook-card">
-<h4>アドベントビースト 🦅　手札1枚＋墓地のカード1枚</h4>
-      手札1枚をコストにし、墓地の上から2枚のうち1枚を選んで組み合わせます。残った墓地のカードは山札に加え、山札と一緒にシャッフルします。攻撃力・属性は選んだ墓地カードを基準に決まります。<strong>生存プレイヤーが3人以上</strong>で、墓地にカードがある場合に召喚できます。<br/>
-<strong>攻撃後に攻撃力が0</strong>になります（♠️スペード属性は<strong>1</strong>）。防御力は変化せず、そのまま維持されます。
-<p>特殊ビーストが戦闘で倒された場合、持ち主への撃破ダメージは発生しません。</p>
+<h4>召喚方法③：アドベント 🦅　手札1枚＋墓地のカード2枚（片割れを手札に）</h4>
+      自分の手札1枚をコストにし、墓地の上から2枚のうち1枚を選んで召喚します（1枚目か2枚目のどちらをメインにして属性・数値を決めるか選べます）。選ばなかった方の片割れは<strong>自分の手札に加えます</strong>。残った墓地のカードは山札に加え、山札と一緒にシャッフルします。<strong>生存人数に制限はなく（タイマンでも可）</strong>、手札が1枚以上かつ墓地にカードが2枚以上ある場合に召喚できます。
+    </div>
 </section>
 <section class="rulebook-section">
 <h3>5. 戦闘・HPダメージ</h3>
@@ -1309,9 +1306,9 @@
       相性で有利な側の攻撃力または防御力に<strong>+4</strong>します。相性はビースト同士の戦闘で適用され、属性を持たないブタには適用されません。</div>
 <ul class="rulebook-list">
 <li><strong>♠️ スペード：</strong>常に攻撃力が+1されます。</li>
-<li><strong>❤️ ハート：</strong>撃破可能な攻撃を1回耐えてタップ状態になります。タップ状態の時に撃破可能な攻撃を受けると撃破されます。また、自分の場に他にタップ状態の❤️属性ユニットがいる場合は耐えられず撃破されます。</li>
-<li><strong>♣️️ クラブ：</strong>♣️️属性のビーストを召喚して自分の場の♣️️属性のビーストが2体になったとき、相手プレイヤーの場にあるユニット1体を選んで効果破壊します（通常ビースト・ブタを破壊した場合はその持ち主に1ダメージ、特殊ビーストを破壊した場合は0ダメージ。相手の場にユニットがいない場合は破壊をスキップ）。その後、山札・相手の手札・墓地の上2枚からカードを1枚引きます。</li>
-<li><strong>♦️ ダイヤ：</strong>自分の場に♦️属性のビーストがいる間、自分のビースト・ブタが相手ユニットを撃破したとき、またはダイレクトアタックに成功したときの相手プレイヤーへのダメージが+1されます。</li>
+<li><strong>❤️ ハート：</strong>❤️属性のビーストが相手ユニットを撃破したとき、またはダイレクトアタックに成功したとき、山札・相手の手札・墓地の上2枚からカードを1枚引きます。</li>
+<li><strong>♣️️ クラブ：</strong>♣️️属性のビーストを召喚して自分の場の♣️️属性のビーストが2体になったとき、相手プレイヤーの場にあるユニット1体を選んで効果破壊します（通常ビースト・ブタを破壊した場合はその持ち主に1ダメージ、特殊ビーストを破壊した場合は0ダメージ。相手の場にユニットがいない場合は破壊をスキップ）。※破壊後のドローはありません。</li>
+<li><strong>♦️ ダイヤ：</strong>自分の場の♦️属性のビースト1体につき、自分のビースト・ブタが相手ユニットを撃破したとき、またはダイレクトアタックに成功したときの相手プレイヤーへのダメージが+1されます（重複あり）。</li>
 </ul>
 </section>
 <section class="rulebook-section">
@@ -1375,7 +1372,7 @@ function openOpponentHandPicker(targetPId, mode) {
     const targetP = players[targetPId];
     const expectedPhase = {
         steal: 'SELECT_TARGET_HAND',
-        club: 'CLUB_SELECT_TARGET_HAND',
+        heart: 'HEART_SELECT_TARGET_HAND',
         gluttony: 'SELECT_GLUTTONY_STEAL_TARGET'
     }[mode];
     if (!isGameStarted || !targetP || !targetP.alive || targetP.hand.length === 0 || currentPhase !== expectedPhase) return;
@@ -1389,7 +1386,7 @@ function chooseOpponentHandCard(targetPId, cardIdx, mode) {
     const picker = document.getElementById('opponent-hand-picker');
     if (picker) picker.remove();
     if (mode === 'steal') handleStealCard(targetPId, cardIdx);
-    else if (mode === 'club') handleClubStealCard(targetPId, cardIdx);
+    else if (mode === 'heart') handleHeartStealCard(targetPId, cardIdx);
     else if (mode === 'gluttony') handleGluttonyStealCard(targetPId, cardIdx);
 }
 
@@ -1483,7 +1480,6 @@ function canSummonGluttony(p) {
     if (p.isJokerUsed) return false;
     if (!isLowestHp(p)) return false;
     if (p.hand.length < 1) return false;
-    if (deck.length < 1) return false; // 山札が0枚の時は召喚不可
     const opponentsWithCards = players.filter(pl => pl.id !== p.id && pl.alive && pl.hand.length > 0);
     if (opponentsWithCards.length === 0) return false;
     return true;
@@ -1494,9 +1490,7 @@ function canSummonAdvent(p) {
     if (p.isJokerUsed) return false;
     if (!isLowestHp(p)) return false;
     if (p.hand.length < 1) return false;
-    const aliveCount = players.filter(pl => pl.alive).length;
-    if (aliveCount < 3) return false;
-    if (graveyard.length === 0) return false;
+    if (graveyard.length < 2) return false;
     return true;
 }
 
@@ -1575,6 +1569,7 @@ function performDraw(p, source, targetPId = null, cardIdx = null, gyChoice = 0) 
         if (targetP && targetP.hand.length > 0) {
             const idx = cardIdx !== null ? cardIdx : Math.floor(Math.random() * targetP.hand.length);
             card = targetP.hand.splice(idx, 1)[0];
+            if (card) delete card._publicOwnerId;
             p.hand.push(card);
             sortHand(p.hand);
             drawCardFromDeckOnly(targetP);
@@ -1594,6 +1589,7 @@ function performDraw(p, source, targetPId = null, cardIdx = null, gyChoice = 0) 
                 addLog(`🪦 ${p.name} は墓地の一番上からカード${cardInfo}を引いた！`, 'summon');
             }
 
+            if (card) card._publicOwnerId = p.id;
             p.hand.push(card);
             sortHand(p.hand);
 
@@ -1680,9 +1676,7 @@ function cpuExpertPlayerScore(player) {
         const defense = getUnitDefensePower(unit);
         return sum + defense;
     }, 0);
-    const hasTappedHeart = field.some(unit => unit.suit === 'heart' && unit.isTapped);
-    const hasUntappedHeart = field.some(unit => unit.suit === 'heart' && !unit.isTapped);
-    const effectiveHeartGuard = (!hasTappedHeart && hasUntappedHeart) ? 1 : 0;
+    const effectiveHeartGuard = 0;
     const hasDiamondAura = field.some(unit => unit.type === 'beast' && unit.suit === 'diamond');
     const diamondAuraThreat = hasDiamondAura
         ? 1.4 + Math.min(2.4, field.filter(unit => !unit.cannotAttack).length * 0.8)
@@ -1690,9 +1684,9 @@ function cpuExpertPlayerScore(player) {
     const clubBeasts = field.filter(unit => unit.type === 'beast' && unit.suit === 'club').length;
     const clubReachThreat = (clubBeasts === 1 && handCount >= 2) ? 1.4 : 0;
     const specialValue = field.reduce((sum, unit) => {
-        if (unit.isGluttony) return sum + 2.8;
+        if (unit.isGluttony) return sum + 2.0;
         if (unit.isJoker) return sum + 2.0;
-        if (unit.isAdvent) return sum + (unit.adventAttacked ? 0.8 : 1.8);
+        if (unit.isAdvent) return sum + 2.0;
         return sum;
     }, 0);
     const maxHp = Math.max(1, Number(gameStartHp) || 10);
@@ -1714,19 +1708,24 @@ function cpuExpertPlayerScore(player) {
 // CPU全員が同じ公開盤面を見て「今もっとも危険な相手」を共有するための評価。
 // 脅威度トップが明確な場合は、そのプレイヤーへの攻撃を優先する。
 function cpuExpertGetThreatContext(cpu, aliveOpponents) {
-    const ranked = aliveOpponents
+    const allAlive = Array.isArray(players) ? players.filter(p => p && p.alive) : [];
+    const rankedAll = allAlive
         .map(player => ({ player, score: cpuExpertPlayerScore(player) }))
         .sort((a, b) => b.score - a.score);
 
-    if (ranked.length === 0) {
+    if (rankedAll.length <= 1) {
         return { topThreatId: null, topScore: 0, gap: 0, clearLeader: false };
     }
 
-    const top = ranked[0];
-    const secondScore = ranked.length >= 2 ? ranked[1].score : 0;
-    const gap = top.score - secondScore;
-    const clearLeader = ranked.length >= 2
-        && gap >= Math.max(5, secondScore * 0.14);
+    const top = rankedAll[0];
+    const second = rankedAll[1];
+    const gap = top.score - second.score;
+    const clearLeader = gap >= Math.max(5, second.score * 0.14);
+
+    // 自分自身がトップのときは、他プレイヤーを誤って集中狙いしない
+    if (cpu && top.player.id === cpu.id) {
+        return { topThreatId: null, topScore: top.score, gap: 0, clearLeader: false };
+    }
 
     return {
         topThreatId: top.player.id,
@@ -1742,12 +1741,12 @@ function cpuExpertThreatTargetBonus(targetPlayer, threatContext) {
     if (!targetPlayer || !threatContext || threatContext.topThreatId === null) return 0;
 
     if (targetPlayer.id === threatContext.topThreatId) {
-        if (!threatContext.clearLeader) return 3.5;
-        return 8 + Math.min(18, threatContext.gap * 0.6);
+        if (!threatContext.clearLeader) return 1.5;
+        return 4 + Math.min(8, threatContext.gap * 0.3);
     }
 
     if (threatContext.clearLeader) {
-        return -Math.min(6, threatContext.gap * 0.18);
+        return -Math.min(3, threatContext.gap * 0.08);
     }
     return 0;
 }
@@ -1760,13 +1759,9 @@ function cpuExpertUnitValue(unit) {
         ? players.find(pl => pl && pl.alive && Array.isArray(pl.field) && pl.field.includes(unit))
         : null;
     let value = attack * 1.25 + defense * 0.35;
-    if (unit.suit === 'heart' && !unit.isTapped) {
-        const hasOtherTappedHeart = owner ? owner.field.some(u => u !== unit && u.suit === 'heart' && u.isTapped) : false;
-        if (!hasOtherTappedHeart) value += 1.4;
-    }
+    if (unit.type === 'beast' && unit.suit === 'heart') value += 1.2;
     if (unit.type === 'beast' && unit.suit === 'diamond') {
-        const dCount = owner ? owner.field.filter(u => u.type === 'beast' && u.suit === 'diamond').length : 1;
-        value += (dCount <= 1 ? 2.2 : 0.8);
+        value += 1.8;
     }
     if (unit.type === 'beast' && unit.suit === 'club') {
         const cCount = owner ? owner.field.filter(u => u.type === 'beast' && u.suit === 'club').length : 0;
@@ -1814,11 +1809,12 @@ function cpuExpertEvaluateAdventCandidate(cpu, card, gyChoice) {
             else if (isAdvantageous(enemyUnit.suit, suit)) effectiveDefense += 4;
 
             if (effectiveAttack < effectiveDefense) continue;
-            if (enemyUnit.suit === 'heart' && !enemyUnit.isTapped && !enemy.field.some(u => u !== enemyUnit && u.suit === 'heart' && u.isTapped)) continue;
+            // ハート耐え廃止のためスキップ不要
 
             const targetValue = cpuExpertUnitValue(enemyUnit);
             const isSpecialTarget = enemyUnit.isJoker || enemyUnit.isGluttony || enemyUnit.isAdvent;
-            const expectedDamage = isSpecialTarget ? 0 : (1 + ((suit === 'diamond' || cpu.field.some(u => u.type === 'beast' && u.suit === 'diamond')) ? 1 : 0));
+            const diamondCountForEval = cpu.field.filter(u => u.type === 'beast' && u.suit === 'diamond').length + (suit === 'diamond' ? 1 : 0);
+            const expectedDamage = isSpecialTarget ? 0 : (1 + diamondCountForEval);
             const canKnockOut = !isSpecialTarget && enemy.hp <= expectedDamage;
             const threatBonus = cpuExpertThreatTargetBonus(enemy, threatContext);
 
@@ -1853,7 +1849,7 @@ function cpuExpertEvaluateAdventCandidate(cpu, card, gyChoice) {
             // 低攻撃力のアドベントで中堅以下の敵を倒す無駄打ちを禁止（即脱落または相手エース級のみ許可）
             if (attackPower <= 4 && !canKnockOut && targetValue < 9.5) continue;
 
-            const score = killScore + wallScore;
+            const score = (killScore + wallScore) * 0.72;
             if (!best || score > best.score) {
                 best = { score, gyChoice, targetValue, attackPower, defensePower, targetPlayerId: enemy.id };
             }
@@ -1863,19 +1859,86 @@ function cpuExpertEvaluateAdventCandidate(cpu, card, gyChoice) {
     return best;
 }
 
+function canCurrentFieldLethalOp(cpu, op) {
+    const diamondCount = cpu.field.filter(u => u.type === 'beast' && u.suit === 'diamond').length;
+    const directDmg = 2 + diamondCount;
+    const defeatDmg = 1 + diamondCount;
+    const attackers = cpu.field.filter(u => !u.cannotAttack).map(u => ({
+        suit: u.type === 'beast' ? u.suit : null,
+        atk: getUnitAttackPower(u)
+    }));
+    if (attackers.length === 0) return false;
+    if (op.field.length === 0 && op.hp <= directDmg) return true;
+    if (op.hp <= defeatDmg && op.field.length > 0) {
+        for (const target of op.field) {
+            if (target.isJoker || target.isGluttony || target.isAdvent) continue;
+            // ハート耐え廃止のためスキップ不要
+            if (target.type === 'pig' && op.field.some(u => u.type === 'beast')) continue;
+            const def = getUnitDefensePower(target);
+            for (const a of attackers) {
+                const atkP = a.atk + (a.suit && target.type === 'beast' && isAdvantageous(a.suit, target.suit) ? 4 : 0);
+                const defP = def + (a.suit && target.type === 'beast' && isAdvantageous(target.suit, a.suit) ? 4 : 0);
+                if (atkP >= defP) return true;
+            }
+        }
+    }
+    return false;
+}
+
+function isCpu1v1SummonLethal(cpu, suit, val) {
+    if (isFirstRound[cpu.id]) return false;
+    const aliveOps = players.filter(pl => pl.id !== cpu.id && pl.alive);
+    if (aliveOps.length !== 1) return false;
+    const op = aliveOps[0];
+    if (suit === 'club'
+        && cpu.field.filter(u => u.type === 'beast' && u.suit === 'club').length === 1
+        && op.hp <= 1
+        && op.field.some(u => !u.isJoker && !u.isGluttony && !u.isAdvent)) {
+        return true;
+    }
+    if (canCurrentFieldLethalOp(cpu, op)) return false;
+
+    const diamondCount = cpu.field.filter(u => u.type === 'beast' && u.suit === 'diamond').length + (suit === 'diamond' ? 1 : 0);
+    const directDmg = 2 + diamondCount;
+    const defeatDmg = 1 + diamondCount;
+    const attackers = [
+        ...cpu.field.filter(u => !u.cannotAttack).map(u => ({
+            suit: u.type === 'beast' ? u.suit : null,
+            atk: getUnitAttackPower(u)
+        })),
+        { suit, atk: val + (suit === 'spade' ? 1 : 0) }
+    ];
+    if (op.field.length === 0 && op.hp <= directDmg) return true;
+    if (op.hp <= defeatDmg && op.field.length > 0) {
+        for (const target of op.field) {
+            if (target.isJoker || target.isGluttony || target.isAdvent) continue;
+            // ハート耐え廃止のためスキップ不要
+            if (target.type === 'pig' && op.field.some(u => u.type === 'beast')) continue;
+            const def = getUnitDefensePower(target);
+            for (const a of attackers) {
+                const atkP = a.atk + (a.suit && target.type === 'beast' && isAdvantageous(a.suit, target.suit) ? 4 : 0);
+                const defP = def + (a.suit && target.type === 'beast' && isAdvantageous(target.suit, a.suit) ? 4 : 0);
+                if (atkP >= defP) return true;
+            }
+        }
+    }
+    return false;
+}
+
 function cpuExpertPairScore(cpu, pair) {
     const suit = pair.suit;
     const rank = pair.val;
     const attack = rank + (suit === 'spade' ? 1 : 0);
     let score = rank * 2;
+    if (isCpu1v1SummonLethal(cpu, suit, rank)) score += 20;
 
     // スート固有の役割を評価する。相性は盤面の相手を見て追加評価する。
     if (suit === 'spade') score += 1.3;
-    else if (suit === 'heart') score += (cpu.field.some(u => u.suit === 'heart' && u.isTapped) ? 1.0 : 2.2);
+    else if (suit === 'heart') score += 2.5;
     else if (suit === 'diamond') {
         const hasD = cpu.field.some(u => u.type === 'beast' && u.suit === 'diamond');
-        const otherAttackers = cpu.field.filter(u => !u.isTapped && getUnitAttackPower(u) >= 2).length;
-        score += hasD ? 0.3 : (2.2 + Math.min(2.0, otherAttackers * 0.9));
+        const otherAttackers = cpu.field.filter(u => !u.cannotAttack && getUnitAttackPower(u) >= 2).length;
+        score += hasD ? (1.2 + Math.min(1.5, otherAttackers * 0.5)) : (2.2 + Math.min(2.0, otherAttackers * 0.9));
     } else if (suit === 'club') {
         const myClubBeasts = cpu.field.filter(u => u.type === 'beast' && u.suit === 'club').length;
         if (myClubBeasts === 1) {
@@ -1905,7 +1968,7 @@ function cpuExpertPairScore(cpu, pair) {
             else if (isAdvantageous(enemyUnit.suit, suit)) theirDefense += 4;
 
             if (ourAttack >= theirDefense) {
-                score += (enemyUnit.suit === 'heart' && !enemyUnit.isTapped && !enemy.field.some(u => u !== enemyUnit && u.suit === 'heart' && u.isTapped)) ? 0.45 : 0.9;
+                score += 0.9;
                 score += Math.min(2, getUnitAttackPower(enemyUnit) * 0.12);
                 if (enemyUnit.isJoker || enemyUnit.isGluttony || enemyUnit.isAdvent) score += 0.55;
             }
@@ -1926,7 +1989,11 @@ function cpuExpertPairScore(cpu, pair) {
 
 async function cpuDraw(cpu) {
     const livingOpponents = players.filter(pl => pl.id !== cpu.id && pl.alive && pl.hand.length > 0);
-    const canGraveyard = graveyard.length > 0;
+    const reserveGraveyardForAdvent = cpuDifficulty === 'expert'
+        && canSummonAdvent(cpu)
+        && graveyard.length >= 2
+        && Math.max(graveyard[graveyard.length - 1].val, graveyard[graveyard.length - 2].val) >= 7;
+    const canGraveyard = graveyard.length > 0 && !reserveGraveyardForAdvent;
     const isFirstTurn = isFirstRound[turnIndex];
 
     let gyPairChoice = -1;
@@ -1949,6 +2016,13 @@ async function cpuDraw(cpu) {
             ];
             for (const option of gyOptions) {
                 if (!checkPairWithHand(cpu.hand, option.card)) continue;
+                if (option.card.val <= 2) {
+                    const allowClub2 = option.card.suit === 'club'
+                        && cpu.field.filter(u => u.type === 'beast' && u.suit === 'club').length === 1
+                        && players.some(pl => pl.id !== cpu.id && pl.alive && pl.field.length > 0);
+                    const allow1v1Lethal = isCpu1v1SummonLethal(cpu, option.card.suit, option.card.val);
+                    if (!allowClub2 && !allow1v1Lethal) continue;
+                }
                 const pairScore = cpuExpertPairScore(cpu, { val: option.card.val, suit: option.card.suit });
                 if (pairScore > bestPairScore) {
                     bestPairScore = pairScore;
@@ -1984,15 +2058,15 @@ async function cpuDraw(cpu) {
             }
         }
 
-        // 手札の♣・♦割合が75%以上、または場のビースト総攻撃力が単独トップのときは山札ドローを優先する。
-        const cdCount = cpu.hand.filter(c => c.suit === 'club' || c.suit === 'diamond').length;
-        const isCdHeavy = cpu.hand.length > 0 && (cdCount / cpu.hand.length) >= 0.75;
+        // 手札の♥・♣割合が75%以上、または場のビースト総攻撃力が単独トップのときは山札ドローを優先する。
+        const hcCount = cpu.hand.filter(c => c.suit === 'heart' || c.suit === 'club').length;
+        const isHcHeavy = cpu.hand.length > 0 && (hcCount / cpu.hand.length) >= 0.75;
         const getFieldBeastAtk = (pl) => pl.field.reduce((sum, u) => sum + (u.type === 'beast' ? getUnitAttackPower(u) : 0), 0);
         const allOpponents = players.filter(pl => pl.id !== cpu.id && pl.alive);
         const myFieldAtk = getFieldBeastAtk(cpu);
         const maxOppFieldAtk = allOpponents.length > 0 ? Math.max(...allOpponents.map(getFieldBeastAtk)) : 0;
         const isBoardAtkLeader = myFieldAtk > 0 && myFieldAtk > maxOppFieldAtk;
-        const preferDeckDraw = isCdHeavy || isBoardAtkLeader;
+        const preferDeckDraw = isHcHeavy || isBoardAtkLeader;
 
         // 相手の手札の中身は覗かず、1枚のみの相手（山札リフレッシュ利敵）を避けつつ手札が少ない相手を優先して妨害する（同枚数は脅威度優先）。
         if (!isFirstTurn && livingOpponents.length > 0 && cpu.hand.length < 7 && !preferDeckDraw) {
@@ -2189,25 +2263,25 @@ function handleStealCard(targetPId, cardIdx) {
     renderBoard();
 }
 
-function handleClubDrawFromDeck() {
+function handleHeartDrawFromDeck() {
     const p = players[turnIndex];
     const card = performDraw(p, 'deck');
     const cardInfo = (networkRole === 'solo' && card) ? ` [${SUIT_ICONS[card.suit]}${card.val}]` : '';
-    addLog(`♣️️️効果発動！ ${p.name} は山札からカード${cardInfo}を1枚引いた。`, 'attack');
-    afterClubDraw();
+    addLog(`❤️効果発動！ ${p.name} は山札からカード${cardInfo}を1枚引いた。`, 'attack');
+    afterHeartDraw();
 }
 
-function handleClubSelectStealMode() {
+function handleHeartSelectStealMode() {
     const opponentsWithCards = players.filter(pl => pl.id !== turnIndex && pl.alive && pl.hand.length > 0);
     if (opponentsWithCards.length === 0) {
         alert("引ける手札を持っている相手がいません。山札または墓地から引いてください。");
         return;
     }
-    currentPhase = 'CLUB_SELECT_TARGET_HAND';
+    currentPhase = 'HEART_SELECT_TARGET_HAND';
     renderBoard();
 }
 
-function handleClubDrawFromGraveyard() {
+function handleHeartDrawFromGraveyard() {
     if (graveyard.length === 0) {
         alert("墓地にカードがありません。");
         return;
@@ -2215,39 +2289,39 @@ function handleClubDrawFromGraveyard() {
     const p = players[turnIndex];
     if (graveyard.length === 1) {
         performDraw(p, 'graveyard', null, null, 0);
-        afterClubDraw();
+        afterHeartDraw();
     } else {
-        currentPhase = 'CLUB_SELECT_GRAVEYARD_CARD';
+        currentPhase = 'HEART_SELECT_GRAVEYARD_CARD';
         renderBoard();
     }
 }
 
-function handleClubPickGraveyardCard(choice) {
+function handleHeartPickGraveyardCard(choice) {
     const p = players[turnIndex];
     performDraw(p, 'graveyard', null, null, choice);
-    afterClubDraw();
+    afterHeartDraw();
 }
 
-function handleCancelClubGraveyardChoice() {
-    currentPhase = 'CLUB_DRAW_CHOICE';
+function handleCancelHeartGraveyardChoice() {
+    currentPhase = 'HEART_DRAW_CHOICE';
     renderBoard();
 }
 
-function handleCancelClubStealMode() {
-    currentPhase = 'CLUB_DRAW_CHOICE';
+function handleCancelHeartStealMode() {
+    currentPhase = 'HEART_DRAW_CHOICE';
     renderBoard();
 }
 
-function handleClubStealCard(targetPId, cardIdx) {
+function handleHeartStealCard(targetPId, cardIdx) {
     const p = players[turnIndex];
     const targetP = players[targetPId];
     if (!targetP || !targetP.hand[cardIdx]) return;
 
     const card = performDraw(p, 'steal', targetPId, cardIdx);
     const cardInfo = (networkRole === 'solo' && card) ? ` [${SUIT_ICONS[card.suit]}${card.val}]` : '';
-    addLog(`♣️️効果発動！ ${p.name} は ${targetP.name} の手札からカード${cardInfo}を1枚引いた！`, 'attack');
+    addLog(`❤️効果発動！ ${p.name} は ${targetP.name} の手札からカード${cardInfo}を1枚引いた！`, 'attack');
     addLog(`🔄 ${targetP.name} は山札からカードを1枚補充した。`);
-    afterClubDraw();
+    afterHeartDraw();
 }
 
 function afterHumanSummon(p, spawnedUnit) {
@@ -2263,9 +2337,8 @@ function afterHumanSummon(p, spawnedUnit) {
                 renderBoard();
                 return;
             }
-            addLog(`♣️️ 効果発動！ 相手プレイヤー全員の場にユニットがいないため破壊はスキップ。続けてカードを1枚引いてください。`, 'important');
-            currentPhase = 'CLUB_DRAW_CHOICE';
-            renderBoard();
+            addLog(`♣️️ 効果発動！ 相手プレイヤー全員の場にユニットがいないため破壊をスキップし、攻撃フェイズへ進みます。`, 'important');
+            enterAttackPhase();
             return;
         }
     }
@@ -2332,15 +2405,13 @@ async function triggerCpuClubEffect(cpu, spawnedUnit) {
         addLog(`♣️️ 効果：相手プレイヤー全員の場にユニットがいないため、破壊効果をスキップした。`, 'important');
     }
 
-    await cpuDraw(cpu);
-    addLog(`♣️️ 効果：${cpu.name} はカードを1枚引いた。`, 'summon');
     renderBoard();
-    await cpuSleep(500);
+    await cpuSleep(300);
 }
 
-function afterClubDraw() {
-    addLog(`♣️️ 効果：ドロー完了。攻撃フェイズへ進みます。`, 'important');
-    enterAttackPhase();
+function afterHeartDraw() {
+    addLog(`❤️ 効果：ドロー完了。ターンを終了します。`, 'important');
+    finishTurn();
 }
 
 function handleSelectClubDestroyTarget(targetPId, uIdx) {
@@ -2373,9 +2444,7 @@ function handleSelectClubDestroyTarget(targetPId, uIdx) {
         return;
     }
 
-    addLog(`♣️️ 効果：続けてカードを1枚引いてください。`, 'important');
-    currentPhase = 'CLUB_DRAW_CHOICE';
-    renderBoard();
+    enterAttackPhase();
 }
 
 async function finishTurn() {
@@ -2396,12 +2465,14 @@ async function handleGluttonySacrifice(uIdx) {
     if (!pendingGluttonyAttack) return;
     if (uIdx === pendingGluttonyAttack.attackerUnitIndex || !p.field[uIdx]) return;
 
+    let attIdx = pendingGluttonyAttack.attackerUnitIndex;
+    const sacIcon = '🍖';
+    const sacLabel = 'グラトニービースト';
     const sacUnit = p.field.splice(uIdx, 1)[0];
     sendUnitToGraveyard(sacUnit);
     const uName = defenderUnitName(sacUnit);
-    addLog(`🍖 ${p.name} はグラトニービーストの攻撃コストとして ${uName} を墓地に送りました。`, 'important');
+    addLog(`${sacIcon} ${p.name} は${sacLabel}の攻撃コストとして ${uName} を墓地に送りました。`, 'important');
 
-    let attIdx = pendingGluttonyAttack.attackerUnitIndex;
     if (uIdx < attIdx) attIdx--;
     const attackerUnit = p.field[attIdx];
     const defenderP = players[pendingGluttonyAttack.defenderPId];
@@ -2543,31 +2614,63 @@ function handleSummonJoker() {
     const p = players[turnIndex];
 
     if (!canSummonJoker(p)) {
-        alert("ジョーカービーストは1ゲームに1回、ダメージを受けており最下位の時（かつ山札1枚以上）のみ召喚可能です。");
+        alert("特殊ビースト（ジョーカー召喚）は1ゲームに1回、ダメージを受けており最下位の時（かつ山札が1枚以上ある時）のみ使用可能です。");
         return;
     }
 
     if (selectedHandIndices.length !== 1) {
-        alert("ジョーカービースト召喚には手札を1枚選択してください。");
+        alert("特殊ビースト（ジョーカー召喚）には手札を1枚選択してください。");
         return;
     }
-    
+
     summonJoker(p, selectedHandIndices[0]);
     selectedHandIndices = [];
     afterHumanSummon(p, p.field[p.field.length - 1]);
 }
 
-function summonJoker(p, handIndex) {
-    const costCard = p.hand.splice(handIndex, 1)[0];
-    const gachaCard = deck.pop();
-    if (!gachaCard) return;
+function getCpuExpertJokerMatchIndex(p) {
+    // 公開情報（自分の手札・全員の場・墓地）から各スートの残り推定枚数を数える
+    const rem = { spade: 16, heart: 16, club: 16, diamond: 16 };
+    const sub = (c) => { if (c && rem[c.suit] !== undefined) rem[c.suit]--; };
+    for (const c of p.hand) sub(c);
+    for (const pl of players) {
+        for (const u of pl.field) {
+            if (u && Array.isArray(u.cards)) {
+                for (const c of u.cards) sub(c);
+            }
+        }
+    }
+    for (const c of graveyard) sub(c);
 
-    const mainSuit = gachaCard.suit;
-    const val = gachaCard.val;
+    let bestIdx = 0;
+    let bestScore = -99999;
+    for (let i = 0; i < p.hand.length; i++) {
+        const c = p.hand[i];
+        const isPair = checkPairWithHand(p.hand.filter((_, k) => k !== i), c);
+        const cntBonus = (p.hp < gameStartHp) ? rem[c.suit] : 0;
+        const sc = (isPair ? -1000 : 0) + cntBonus - c.val;
+        if (sc > bestScore) {
+            bestScore = sc;
+            bestIdx = i;
+        }
+    }
+    return bestIdx;
+}
+
+function summonJoker(p, handIndex) {
+    if (deck.length < 1) return;
+    if (p.isCPU && cpuDifficulty === 'expert') {
+        handIndex = getCpuExpertJokerMatchIndex(p);
+    }
+    const costCard = p.hand.splice(handIndex, 1)[0];
+    if (costCard) delete costCard._publicOwnerId;
+    const drawnCard = deck.pop();
+    if (drawnCard) delete drawnCard._publicOwnerId;
+
+    const mainSuit = drawnCard.suit;
+    const val = drawnCard.val;
     let atk = val;
     if (mainSuit === 'spade') atk += 1;
-
-    const costText = `${SUIT_ICONS[costCard.suit]}${costCard.val}`;
 
     p.field.push({
         type: 'beast',
@@ -2580,12 +2683,21 @@ function summonJoker(p, handIndex) {
         isTapped: false,
         adventAttacked: false,
         cannotAttack: false,
-        cards: [gachaCard, costCard]
+        cards: [drawnCard, costCard]
     });
 
     p.isJokerUsed = true;
 
-    addLog(`🃏 【ジョーカービースト】${p.name} はコスト[${costText}]を差し出し、山札ガチャから ${SUIT_ICONS[mainSuit]}${val} (攻:${atk}) を召喚！`, 'summon');
+    let healMsg = '';
+    if (drawnCard.suit === costCard.suit) {
+        const beforeHp = p.hp;
+        p.hp = Math.min(gameStartHp, p.hp + 1);
+        healMsg = p.hp > beforeHp ? ` 同スート！HPが1回復（${p.hp}）！` : ` 同スート！（HP上限）`;
+    }
+
+    const costText = `${SUIT_ICONS[costCard.suit]}${costCard.val}`;
+    const drawnText = `${SUIT_ICONS[drawnCard.suit]}${drawnCard.val}`;
+    addLog(`🃏 【特殊ビースト・ジョーカー】${p.name} はコスト[${costText}]を払い、山札から[${drawnText}]を引いて ${SUIT_ICONS[mainSuit]}${val} (攻:${atk}) を召喚！${healMsg}`, 'summon');
 }
 
 function handleSelectGluttonyTarget() {
@@ -2593,12 +2705,12 @@ function handleSelectGluttonyTarget() {
     const p = players[turnIndex];
 
     if (!canSummonGluttony(p)) {
-        alert("グラトニービーストの召喚条件を満たしていません。");
+        alert("特殊ビースト（グラトニー召喚）の条件を満たしていません。");
         return;
     }
 
     if (selectedHandIndices.length !== 1) {
-        alert("グラトニービースト召喚には手札を1枚選択してください。");
+        alert("特殊ビースト（グラトニー召喚）には手札を1枚選択してください。");
         return;
     }
 
@@ -2617,12 +2729,13 @@ function handleGluttonyStealCard(targetPId, cardIdx) {
     const p = players[turnIndex];
     if (selectedHandIndices.length !== 1) return;
 
-    const costCard = p.hand.splice(selectedHandIndices[0], 1)[0];
     const targetP = players[targetPId];
     if (!targetP || !targetP.hand[cardIdx]) return;
 
+    const costCard = p.hand.splice(selectedHandIndices[0], 1)[0];
+    if (costCard) delete costCard._publicOwnerId;
     const stolenCard = targetP.hand.splice(cardIdx, 1)[0];
-    drawCardFromDeckOnly(targetP);
+    if (stolenCard) delete stolenCard._publicOwnerId;
 
     const mainSuit = stolenCard.suit;
     const val = stolenCard.val;
@@ -2648,8 +2761,7 @@ function handleGluttonyStealCard(targetPId, cardIdx) {
     p.isJokerUsed = true;
     selectedHandIndices = [];
 
-    addLog(`🍖 【グラトニービースト】${p.name} はコスト[${SUIT_ICONS[costCard.suit]}${costCard.val}]を払い、${targetP.name} の手札からカードを抜き取ってペアにし ${SUIT_ICONS[mainSuit]}${val} (攻:${atk}/防:8) を召喚！`, 'summon');
-    addLog(`🔄 ${targetP.name} は山札からカードを1枚補充した。`);
+    addLog(`🍖 【特殊ビースト・グラトニー】${p.name} はコスト[${SUIT_ICONS[costCard.suit]}${costCard.val}]を払い、${targetP.name} の手札[${SUIT_ICONS[stolenCard.suit]}${stolenCard.val}]で ${SUIT_ICONS[mainSuit]}${val} (攻:${atk}) を召喚！（補充なし）`, 'summon');
 
     afterHumanSummon(p, p.field[p.field.length - 1]);
 }
@@ -2659,21 +2771,17 @@ function handleSelectAdventTarget() {
     const p = players[turnIndex];
 
     if (!canSummonAdvent(p)) {
-        alert("アドベントビーストの召喚条件を満たしていません。");
+        alert("特殊ビースト（アドベント召喚）の条件を満たしていません（手札1枚以上・墓地2枚以上が必要です）。");
         return;
     }
 
     if (selectedHandIndices.length !== 1) {
-        alert("アドベントビースト召喚には手札を1枚選択してください。");
+        alert("アドベント召喚のコストにする手札を1枚だけ選択してください。");
         return;
     }
 
-    if (graveyard.length === 1) {
-        handlePickAdventGraveyardCard(0);
-    } else {
-        currentPhase = 'SELECT_ADVENT_GRAVEYARD_CARD';
-        renderBoard();
-    }
+    currentPhase = 'SELECT_ADVENT_GRAVEYARD_CARD';
+    renderBoard();
 }
 
 function handleCancelAdventGraveyard() {
@@ -2685,15 +2793,24 @@ function handleCancelAdventGraveyard() {
 function handlePickAdventGraveyardCard(choice) {
     if (!isGameStarted) return;
     const p = players[turnIndex];
-    if (selectedHandIndices.length !== 1) return;
+    if (!canSummonAdvent(p)) return;
+
+    if (selectedHandIndices.length !== 1) {
+        alert("アドベント召喚のコストにする手札を1枚だけ選択してください。");
+        currentPhase = 'SUMMON';
+        renderBoard();
+        return;
+    }
 
     const costCard = p.hand.splice(selectedHandIndices[0], 1)[0];
-
-    let selectedCard = null;
-    if (graveyard.length >= 2 && choice === 1) {
-        selectedCard = graveyard.splice(graveyard.length - 2, 1)[0];
-    } else {
-        selectedCard = graveyard.pop();
+    if (costCard) delete costCard._publicOwnerId;
+    const topCard = graveyard.pop();
+    const nextCard = graveyard.pop();
+    const selectedCard = (choice === 1) ? nextCard : topCard;
+    const partnerCard = (choice === 1) ? topCard : nextCard;
+    if (partnerCard) {
+        delete partnerCard._publicOwnerId;
+        p.hand.push(partnerCard);
     }
 
     deck.push(...graveyard);
@@ -2722,7 +2839,7 @@ function handlePickAdventGraveyardCard(choice) {
     p.isJokerUsed = true;
     selectedHandIndices = [];
 
-    addLog(`🦅 【アドベントビースト】${p.name} はコスト[${SUIT_ICONS[costCard.suit]}${costCard.val}]を払い、墓地から [${SUIT_ICONS[selectedCard.suit]}${selectedCard.val}] を選んでペアにし ${SUIT_ICONS[mainSuit]}${val} (攻:${atk}) を召喚！残りの墓地は山札に戻されシャッフルされた。`, 'summon');
+    addLog(`🦅 【特殊ビースト・アドベント】${p.name} はコスト[${SUIT_ICONS[costCard.suit]}${costCard.val}]を払い、墓地の[${SUIT_ICONS[selectedCard.suit]}${selectedCard.val}]で ${SUIT_ICONS[mainSuit]}${val} (攻:${atk}) を召喚！もう片方の[${SUIT_ICONS[partnerCard.suit]}${partnerCard.val}]を手札に加えた。残りの墓地は山札に戻されシャッフルされた。`, 'summon');
 
     afterHumanSummon(p, p.field[p.field.length - 1]);
 }
@@ -2764,7 +2881,7 @@ async function enterAttackPhase() {
     }
 
     if (!p.isCPU) {
-        const firstCanAttackIdx = p.field.findIndex(u => !u.cannotAttack && (!u.isGluttony || p.field.some(o => o !== u)));
+        const firstCanAttackIdx = p.field.findIndex(u => !u.cannotAttack);
         selectedAttackerIndex = firstCanAttackIdx >= 0 ? firstCanAttackIdx : null;
     }
 
@@ -2785,10 +2902,6 @@ function selectAttacker(uIdx) {
             alert("⚠️ このユニットはデバフにより攻撃宣言できません！");
             return;
         }
-        if (u.isGluttony && !p.field.some(o => o !== u)) {
-            alert("⚠️ グラトニービーストが攻撃するには、自身以外の味方ユニットが1体以上必要です！");
-            return;
-        }
         selectedAttackerIndex = uIdx;
         renderBoard();
     }
@@ -2805,27 +2918,17 @@ function isAdvantageous(s1, s2) {
 
 function getUnitDefensePower(unit) {
     if (!unit) return 0;
-    if (unit.isGluttony) return 8;
     if (unit.type === 'pig') return unit.atk;
     return unit.val !== undefined ? unit.val : unit.atk;
 }
 
 function getUnitAttackPower(unit) {
     if (!unit) return 0;
-    if (unit.isAdvent && unit.adventAttacked) {
-        return unit.suit === 'spade' ? 1 : 0;
-    }
     return unit.atk;
 }
 
 function applyAdventPostAttackPenalty(attackerP, attackerUnit) {
-    if (!attackerUnit || !attackerUnit.isAdvent || attackerUnit.adventAttacked) return;
-
-    // 攻撃後も行動可能。攻撃力だけを低下させ、スペードは1、それ以外は0にする。
-    attackerUnit.adventAttacked = true;
-    const unitName = defenderUnitName(attackerUnit);
-    const remainingAtk = getUnitAttackPower(attackerUnit);
-    addLog(`🦅 ${attackerP.name} の ${unitName} は攻撃後、攻撃力が${remainingAtk}になった！防御力は維持され、以後も通常攻撃・ダイレクトアタックが可能。`, 'important');
+    // ペナルティなし：攻撃後も攻撃力・防御力ともにそのまま維持される。
 }
 
 function sendUnitToGraveyard(unit) {
@@ -2984,47 +3087,51 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit, s
         }
     }
 
-    if (attackerUnit.isGluttony && !skipGluttonyCost) {
+    const needsSacrificeCost = false;
+    const sacIcon = '🍖';
+    const sacLabel = 'グラトニービースト';
+
+    if (needsSacrificeCost && !skipGluttonyCost) {
         const otherAllies = attackerP.field.filter(u => u !== attackerUnit);
         if (otherAllies.length === 0) {
-            if (attackerP.id === 0) alert("⚠️ グラトニービーストが攻撃するには、自身以外の味方ユニットが1体以上必要です！");
+            if (attackerP.id === 0) alert(`⚠️ ${sacLabel}が攻撃するには、自身以外の味方ユニットが1体以上必要です！`);
             return;
         }
     }
 
     const payGluttonyAttackCostForCpu = () => {
-        if (attackerP.isCPU && attackerUnit.isGluttony && !skipGluttonyCost) {
+        if (attackerP.isCPU && needsSacrificeCost && !skipGluttonyCost) {
             const sacTarget = getGluttonyAttackCostUnit(attackerP, attackerUnit);
             if (sacTarget) {
                 const idx = attackerP.field.indexOf(sacTarget);
                 if (idx >= 0) {
                     const sac = attackerP.field.splice(idx, 1)[0];
                     sendUnitToGraveyard(sac);
-                    addLog(`🍖 ${attackerP.name} はグラトニービーストの攻撃コストとして ${defenderUnitName(sac)} を墓地に送った。`, 'important');
+                    addLog(`${sacIcon} ${attackerP.name} は${sacLabel}の攻撃コストとして ${defenderUnitName(sac)} を墓地に送った。`, 'important');
                 }
             }
         }
     };
 
     if (!defenderUnit) {
-        if (!attackerP.isCPU && attackerUnit.isGluttony && !skipGluttonyCost) {
+        if (!attackerP.isCPU && needsSacrificeCost && !skipGluttonyCost) {
             pendingGluttonyAttack = {
                 defenderPId: defenderP.id,
                 defenderUnitIndex: null,
                 attackerUnitIndex: attackerP.field.indexOf(attackerUnit)
             };
             currentPhase = 'GLUTTONY_SACRIFICE';
-            addLog(`🍖 グラトニービーストの攻撃コスト：墓地へ送る自分のユニット（黄枠）を1体選択してください。`, 'important');
+            addLog(`${sacIcon} ${sacLabel}の攻撃コスト：墓地へ送る自分のユニット（黄枠）を1体選択してください。`, 'important');
             renderBoard();
             return;
         }
         payGluttonyAttackCostForCpu();
-        if (attackerUnit.isGluttony) attackerUnit.gluttonyAttackedThisTurn = true;
+        if (needsSacrificeCost) attackerUnit.gluttonyAttackedThisTurn = true;
         const uName = defenderUnitName(attackerUnit);
-        const hasDiamondAura = attackerP.field.some(u => u.type === 'beast' && u.suit === 'diamond');
-        const dmg = hasDiamondAura ? 3 : 2;
+        const diamondAuraCount = attackerP.field.filter(u => u.type === 'beast' && u.suit === 'diamond').length;
+        const dmg = 2 + diamondAuraCount;
         
-        addLog(`⚔ ${attackerP.name} の ${uName} が ${defenderP.name} にダイレクトアタック！(${dmg}ダメージ${hasDiamondAura ? ' / ♦️オーラ+1' : ''})`, 'attack');
+        addLog(`⚔ ${attackerP.name} の ${uName} が ${defenderP.name} にダイレクトアタック！(${dmg}ダメージ${diamondAuraCount > 0 ? ` / ♦️オーラ+${diamondAuraCount}` : ''})`, 'attack');
         applyAdventPostAttackPenalty(attackerP, attackerUnit);
         registerDirectAttackEffect(attackerP.id, defenderP.id, dmg);
         defenderP.hp -= dmg;
@@ -3038,6 +3145,18 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit, s
             addLog(`🎉 ゲーム終了！ 勝者: ${winner}！`, 'important');
             renderBoard();
             return;
+        }
+
+        if (attackerUnit.type === 'beast' && attackerUnit.suit === 'heart' && attackerP.alive) {
+            if (attackerP.isCPU) {
+                addLog(`❤️ 効果発動！ ${attackerP.name} はダイレクトアタック成功によりカードを1枚引く。`, 'important');
+                await cpuDraw(attackerP);
+            } else {
+                addLog(`❤️ 効果発動！ ダイレクトアタック成功！ 山札・相手の手札・墓地からカードを1枚引いてください。`, 'important');
+                currentPhase = 'HEART_DRAW_CHOICE';
+                renderBoard();
+                return;
+            }
         }
 
         currentPhase = 'WAIT';
@@ -3065,20 +3184,20 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit, s
         return;
     }
 
-    if (!attackerP.isCPU && attackerUnit.isGluttony && !skipGluttonyCost) {
+    if (!attackerP.isCPU && needsSacrificeCost && !skipGluttonyCost) {
         pendingGluttonyAttack = {
             defenderPId: defenderP.id,
             defenderUnitIndex: defenderP.field.indexOf(defenderUnit),
             attackerUnitIndex: attackerP.field.indexOf(attackerUnit)
         };
         currentPhase = 'GLUTTONY_SACRIFICE';
-        addLog(`🍖 グラトニービーストの攻撃コスト：墓地へ送る自分のユニット（黄枠）を1体選択してください。`, 'important');
+        addLog(`${sacIcon} ${sacLabel}の攻撃コスト：墓地へ送る自分のユニット（黄枠）を1体選択してください。`, 'important');
         renderBoard();
         return;
     }
 
     payGluttonyAttackCostForCpu();
-    if (attackerUnit.isGluttony) attackerUnit.gluttonyAttackedThisTurn = true;
+    if (needsSacrificeCost) attackerUnit.gluttonyAttackedThisTurn = true;
 
     // 攻撃成立後、アドベントの攻撃力だけを低下させる。防御力と攻撃可能状態は維持する。
     applyAdventPostAttackPenalty(attackerP, attackerUnit);
@@ -3088,34 +3207,29 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit, s
 
     addLog(`⚔ ${attackerP.name}(${atkName} 攻:${atkPower}) VS ${defenderP.name}(${defName} 防:${defPower})`, 'attack');
 
-    const hasOtherTappedHeart = defenderP.field.some(u => u !== defenderUnit && u.suit === 'heart' && u.isTapped);
-    if (defenderUnit.suit === 'heart' && !defenderUnit.isTapped && !hasOtherTappedHeart) {
-        defenderUnit.isTapped = true;
-        addLog(`🛡️ ${defenderP.name} の ${defName} は攻撃を耐えた！(タップ状態)`);
-    } else {
-        const isPigDefeated = (defenderUnit.type === 'pig');
-        const unitLabel = defenderUnit.isAdvent ? 'アドベント' : (defenderUnit.isGluttony ? 'グラトニー' : (defenderUnit.isJoker ? 'ジョーカー' : (isPigDefeated ? 'ブタ' : 'ビースト')));
-        addLog(`${defenderP.name} の ${defName} (${unitLabel}) を撃破！カードは墓地に送られます。`, 'attack');
-        
-        registerUnitDefeatEffect(defenderP.id, defenderUnit);
-        sendUnitToGraveyard(defenderUnit);
-        defenderP.field = defenderP.field.filter(u => u !== defenderUnit);
+    const isPigDefeated = (defenderUnit.type === 'pig');
+    const unitLabel = defenderUnit.isAdvent ? 'アドベント' : (defenderUnit.isGluttony ? 'グラトニー' : (defenderUnit.isJoker ? 'ジョーカー' : (isPigDefeated ? 'ブタ' : 'ビースト')));
+    addLog(`${defenderP.name} の ${defName} (${unitLabel}) を撃破！カードは墓地に送られます。`, 'attack');
 
-        if (defenderP.alive) {
-            if (defenderUnit.isJoker || defenderUnit.isGluttony || defenderUnit.isAdvent) {
-                addLog(`🛡️ 特殊効果！ 倒されても ${defenderP.name} への撃破ダメージは0点！`, 'summon');
-            } else {
-                defenderP.hp -= 1;
-                addLog(`${defenderP.name} はHP1減少。`, 'attack');
-            }
+    registerUnitDefeatEffect(defenderP.id, defenderUnit);
+    sendUnitToGraveyard(defenderUnit);
+    defenderP.field = defenderP.field.filter(u => u !== defenderUnit);
 
-            if (attackerP.field.some(u => u.type === 'beast' && u.suit === 'diamond') && defenderP.alive) {
-                addLog(`♦️️️効果発動！ ${defenderP.name} に追加1ダメージ！`, 'attack');
-                defenderP.hp -= 1;
-            }
-
-            checkPlayerDefeat(defenderP);
+    if (defenderP.alive) {
+        if (defenderUnit.isJoker || defenderUnit.isGluttony || defenderUnit.isAdvent) {
+            addLog(`🛡️ 特殊効果！ 倒されても ${defenderP.name} への撃破ダメージは0点！`, 'summon');
+        } else {
+            defenderP.hp -= 1;
+            addLog(`${defenderP.name} はHP1減少。`, 'attack');
         }
+
+        const diamondAuraCount = attackerP.field.filter(u => u.type === 'beast' && u.suit === 'diamond').length;
+        if (diamondAuraCount > 0 && defenderP.alive) {
+            addLog(`♦️️️効果発動！ ${defenderP.name} に追加${diamondAuraCount}ダメージ！`, 'attack');
+            defenderP.hp -= diamondAuraCount;
+        }
+
+        checkPlayerDefeat(defenderP);
     }
 
     const alivePlayers = players.filter(pl => pl.alive);
@@ -3125,6 +3239,18 @@ async function executeAttack(attackerP, attackerUnit, defenderP, defenderUnit, s
         addLog(`🎉 ゲーム終了！ 勝者: ${winner}！`, 'important');
         renderBoard();
         return;
+    }
+
+    if (attackerUnit.type === 'beast' && attackerUnit.suit === 'heart' && attackerP.alive) {
+        if (attackerP.isCPU) {
+            addLog(`❤️ 効果発動！ ${attackerP.name} は撃破成功によりカードを1枚引く。`, 'important');
+            await cpuDraw(attackerP);
+        } else {
+            addLog(`❤️ 効果発動！ 撃破成功！ 山札・相手の手札・墓地からカードを1枚引いてください。`, 'important');
+            currentPhase = 'HEART_DRAW_CHOICE';
+            renderBoard();
+            return;
+        }
     }
 
     currentPhase = 'WAIT';
@@ -3214,33 +3340,39 @@ async function cpuPlaySummon(cpu) {
 
     if (!summoned && jokerRuleSetting !== 'none' && !cpu.isJokerUsed && isLowestHp(cpu) && cpu.hand.length >= 1) {
         const isPinch = (cpu.hp <= 6 || cpu.hp <= startHp * 0.6);
-        const shouldSummonSpecial = isPinch && (pairs.length === 0 || cpu.hp <= 4);
+        const bestPairScore = pairs.length > 0 ? Math.max(...pairs.map(pr => pr.score)) : 0;
+        const specialHpThreshold = Math.max(1, Math.floor((Number(gameStartHp) || 10) * 0.5));
+        const boardStrong = cpu.field.length >= 2 && cpu.hp >= specialHpThreshold;
+        const shouldSummonSpecial = cpuDifficulty === 'expert'
+            ? (!boardStrong && cpu.hp <= specialHpThreshold && (pairs.length === 0 || bestPairScore < 16.0 || cpu.hp <= 2))
+            : (isPinch && (pairs.length === 0 || cpu.hp <= 4));
 
         if (shouldSummonSpecial) {
             let specialCandidates = [];
 
             if (canSummonJoker(cpu)) {
-                specialCandidates.push({ type: 'joker', score: 40 });
+                let jScore = 40;
+                if (cpuDifficulty === 'expert') {
+                    jScore = 40.5;
+                }
+                specialCandidates.push({ type: 'joker', score: jScore });
             }
 
             if (canSummonGluttony(cpu)) {
                 if (cpuDifficulty === 'expert') {
-                    const opponents = players.filter(pl => pl.alive && pl.id !== cpu.id);
-                    const anyEmptyEnemy = opponents.some(op => op.field.length === 0);
-                    const preferJoker = (
-                        cpu.field.length === 0 &&
-                        (anyEmptyEnemy || opponents.some(op => op.hp <= 4) || cpu.hand.length <= 2)
-                    );
-                    specialCandidates.push({ type: 'gluttony', score: preferJoker ? 35 : 45 });
+                    let gSc = 39.5;
+                    const aliveCnt = players.filter(pl => pl.alive).length;
+                    const hasOneClub = cpu.field.filter(u => u.type === 'beast' && u.suit === 'club').length === 1;
+                    const anyEnemyUnit = players.some(pl => pl.id !== cpu.id && pl.alive && pl.field.length > 0);
+                    if (aliveCnt === 2) gSc = 41.0;
+                    specialCandidates.push({ type: 'gluttony', score: gSc });
                 } else {
-                    specialCandidates.push({ type: 'gluttony', score: 45 });
+                    specialCandidates.push({ type: 'gluttony', score: 40 });
                 }
             }
 
             if (canSummonAdvent(cpu)) {
                 if (cpuDifficulty === 'expert') {
-                    let bestAdvent = null;
-
                     const gyCandidates = [];
                     if (graveyard.length >= 1) {
                         gyCandidates.push({ card: graveyard[graveyard.length - 1], choice: 0 });
@@ -3249,15 +3381,21 @@ async function cpuPlaySummon(cpu) {
                         gyCandidates.push({ card: graveyard[graveyard.length - 2], choice: 1 });
                     }
 
-                    for (const candidate of gyCandidates) {
-                        const evaluation = cpuExpertEvaluateAdventCandidate(cpu, candidate.card, candidate.choice);
-                        if (evaluation && (!bestAdvent || evaluation.score > bestAdvent.score)) {
-                            bestAdvent = evaluation;
+                    let bestCand = null;
+                    for (const cand of gyCandidates) {
+                        if (
+                            cand.card.val >= 7
+                            && (
+                                !bestCand
+                                || cand.card.val > bestCand.card.val
+                                || (cand.card.val === bestCand.card.val && cand.card.suit === 'spade' && bestCand.card.suit !== 'spade')
+                            )
+                        ) {
+                            bestCand = cand;
                         }
                     }
-
-                    const adventScore = bestAdvent ? bestAdvent.score : -50;
-                    const bestGyChoice = bestAdvent ? bestAdvent.gyChoice : 0;
+                    const adventScore = bestCand ? 42.0 : -50;
+                    const bestGyChoice = bestCand ? bestCand.choice : 0;
                     specialCandidates.push({ type: 'advent', score: adventScore, gyChoice: bestGyChoice });
                 } else {
                     // 通常・ハード等は従来のアドベント評価を維持する。
@@ -3287,7 +3425,7 @@ async function cpuPlaySummon(cpu) {
                                 if (isAdvantageous(mainSuit, enemyUnit.suit)) atkP += 4;
                                 else if (isAdvantageous(enemyUnit.suit, mainSuit)) defP += 4;
 
-                                const heartWillSurvive = enemyUnit.suit === 'heart' && !enemyUnit.isTapped;
+                                const heartWillSurvive = false;
                                 if (atkP >= defP && !heartWillSurvive && enemyUnit.type === 'beast') {
                                     canDefeatAnyBeast = true;
                                     const targetValue = enemyUnit.atk;
@@ -3310,20 +3448,10 @@ async function cpuPlaySummon(cpu) {
 
             if (bestSpecial && bestSpecial.score > 0) {
                 const chosenSpecial = bestSpecial.type;
-                let costIdx = getCpuLowestCostIndex(cpu);
+                let costIdx = (chosenSpecial === "gluttony" && cpuDifficulty === "expert") ? getCpuExpertGlutCostIndex(cpu) : getCpuLowestCostIndex(cpu);
 
                 if (chosenSpecial === 'gluttony') {
-                    if (cpuDifficulty === 'expert') {
-                        opponentsWithCards.sort((a, b) =>
-                            (cpuExpertPlayerScore(b) + b.hand.length * 0.35) -
-                            (cpuExpertPlayerScore(a) + a.hand.length * 0.35)
-                        );
-                    } else {
-                        opponentsWithCards.sort((a, b) => b.hand.length - a.hand.length);
-                    }
-                    const targetP = opponentsWithCards[0];
-                    const stolenCardIdx = Math.floor(Math.random() * targetP.hand.length);
-                    cpuSummonGluttony(cpu, costIdx, targetP, stolenCardIdx);
+                    cpuSummonGluttony(cpu, costIdx);
                     await triggerCpuClubEffect(cpu, cpu.field[cpu.field.length - 1]);
                     summoned = true;
                 } else if (chosenSpecial === 'advent') {
@@ -3369,7 +3497,7 @@ async function cpuPlaySummon(cpu) {
                 }
             }
 
-            if (!summoned && cpu.hand.length >= 2 && (cpu.hand.length >= 8 || (cpu.field.length === 0 && cpu.hp <= 4))) {
+            if (!summoned && cpu.hand.length >= 2 && (cpu.hand.length >= 8 || (cpu.field.length === 0 && cpu.hp <= 6))) {
                 const pigIndices = getCpuPigCostIndices(cpu);
                 if (pigIndices) {
                     summonPig(cpu, pigIndices);
@@ -3448,10 +3576,25 @@ async function cpuPlaySummon(cpu) {
     await enterAttackPhase();
 }
 
-function cpuSummonGluttony(cpu, costIdx, targetP, stolenCardIdx) {
+function cpuSummonGluttony(cpu, costIdx) {
+    const opponentsWithCards = players.filter(pl => pl.alive && pl.id !== cpu.id && pl.hand.length > 0);
+    if (opponentsWithCards.length === 0) return;
     const costCard = cpu.hand.splice(costIdx, 1)[0];
-    const stolenCard = targetP.hand.splice(stolenCardIdx, 1)[0];
-    drawCardFromDeckOnly(targetP);
+    if (costCard) delete costCard._publicOwnerId;
+
+    if (cpuDifficulty === 'expert') {
+        opponentsWithCards.sort((a, b) => {
+            const aLow = a.hand.length <= 2 ? 2.5 : 0;
+            const bLow = b.hand.length <= 2 ? 2.5 : 0;
+            return (cpuExpertPlayerScore(b) + bLow) - (cpuExpertPlayerScore(a) + aLow);
+        });
+    } else {
+        opponentsWithCards.sort((a, b) => b.hand.length - a.hand.length);
+    }
+    const targetP = opponentsWithCards[0];
+    const stolenIdx = Math.floor(Math.random() * targetP.hand.length);
+    const stolenCard = targetP.hand.splice(stolenIdx, 1)[0];
+    if (stolenCard) delete stolenCard._publicOwnerId;
 
     const mainSuit = stolenCard.suit;
     const val = stolenCard.val;
@@ -3475,18 +3618,19 @@ function cpuSummonGluttony(cpu, costIdx, targetP, stolenCardIdx) {
     });
 
     cpu.isJokerUsed = true;
-    addLog(`🍖 【グラトニービースト】${cpu.name} はコスト[${SUIT_ICONS[costCard.suit]}${costCard.val}]を払い、${targetP.name} の手札からカードを抜き取ってペアにし ${SUIT_ICONS[mainSuit]}${val} (攻:${atk}/防:8) を召喚！`, 'summon');
-    addLog(`🔄 ${targetP.name} は山札からカードを1枚補充した。`);
+    addLog(`🍖 【特殊ビースト・グラトニー】${cpu.name} はコスト[${SUIT_ICONS[costCard.suit]}${costCard.val}]を払い、${targetP.name} の手札[${SUIT_ICONS[stolenCard.suit]}${stolenCard.val}]で ${SUIT_ICONS[mainSuit]}${val} (攻:${atk}) を召喚！（補充なし）`, 'summon');
 }
 
 function cpuSummonAdvent(cpu, costIdx, gyChoice) {
     const costCard = cpu.hand.splice(costIdx, 1)[0];
-    
-    let selectedCard = null;
-    if (graveyard.length >= 2 && gyChoice === 1) {
-        selectedCard = graveyard.splice(graveyard.length - 2, 1)[0];
-    } else {
-        selectedCard = graveyard.pop();
+    if (costCard) delete costCard._publicOwnerId;
+    const topCard = graveyard.pop();
+    const nextCard = graveyard.pop();
+    const selectedCard = (gyChoice === 1) ? nextCard : topCard;
+    const partnerCard = (gyChoice === 1) ? topCard : nextCard;
+    if (partnerCard) {
+        delete partnerCard._publicOwnerId;
+        cpu.hand.push(partnerCard);
     }
 
     deck.push(...graveyard);
@@ -3509,11 +3653,17 @@ function cpuSummonAdvent(cpu, costIdx, gyChoice) {
         isTapped: false,
         adventAttacked: false,
         cannotAttack: false,
-        cards: [selectedCard, costCard]
+        cards: costCard ? [selectedCard, costCard] : [selectedCard, partnerCard]
     });
 
     cpu.isJokerUsed = true;
-    addLog(`🦅 【アドベントビースト】${cpu.name} はコスト[${SUIT_ICONS[costCard.suit]}${costCard.val}]を払い、墓地からカードを選んでペアにし ${SUIT_ICONS[mainSuit]}${val} (攻:${atk}) を召喚！残りの墓地は山札にシャッフルされた。`, 'summon');
+    const costText = costCard ? `コスト[${SUIT_ICONS[costCard.suit]}${costCard.val}]を払い、` : '';
+    const addText = partnerCard ? `もう片方の[${SUIT_ICONS[partnerCard.suit]}${partnerCard.val}]を手札に加えた。` : '';
+    addLog(`🦅 【特殊ビースト・アドベント】${cpu.name} は${costText}墓地の[${SUIT_ICONS[selectedCard.suit]}${selectedCard.val}]で ${SUIT_ICONS[mainSuit]}${val} (攻:${atk}) を召喚！${addText}残りの墓地は山札にシャッフルされた。`, 'summon');
+}
+
+function getCpuExpertGlutCostIndex(p) {
+    return getCpuLowestCostIndex(p);
 }
 
 function getCpuLowestCostIndex(cpu) {
@@ -3522,7 +3672,7 @@ function getCpuLowestCostIndex(cpu) {
     cpu.hand.forEach((c, idx) => {
         const hasPair = cpu.hand.some((other, oIdx) => oIdx !== idx && other.val === c.val && isSameColor(other.suit, c.suit));
         let score = c.val + (hasPair ? 50 : 0);
-        if (c.suit === 'spade' || c.suit === 'heart') score += 2;
+        if (c.suit === 'heart' || c.suit === 'club') score += 2;
         if (score < minScore) {
             minScore = score;
             bestCostIdx = idx;
@@ -3560,12 +3710,13 @@ async function cpuPlayExpertAttack(cpu) {
     for (const myUnit of cpu.field) {
         if (myUnit.cannotAttack) continue;
 
+        const needsSacCost = false;
         let glutSacUnit = null;
-        if (myUnit.isGluttony) {
+        if (needsSacCost) {
             glutSacUnit = getGluttonyAttackCostUnit(cpu, myUnit);
             if (!glutSacUnit) continue;
         }
-        const glutSacPenalty = (myUnit.isGluttony && glutSacUnit)
+        const glutSacPenalty = (needsSacCost && glutSacUnit)
             ? (glutSacUnit.type === 'pig' ? 1.5 : cpuExpertUnitValue(glutSacUnit) * 1.2)
             : 0;
 
@@ -3573,14 +3724,15 @@ async function cpuPlayExpertAttack(cpu) {
             const playerThreat = cpuExpertPlayerScore(enemy);
 
             if (enemy.field.length === 0) {
-                const hasDA = cpu.field.some(u => u.type === 'beast' && u.suit === 'diamond');
+                const diamondCount = cpu.field.filter(u => u.type === 'beast' && u.suit === 'diamond').length;
                 let score = 8 + playerThreat * 0.06
-                    + cpuExpertThreatTargetBonus(enemy, threatContext) + (hasDA ? 1.5 : 0);
+                    + cpuExpertThreatTargetBonus(enemy, threatContext) + (diamondCount * 1.5);
+                if (myUnit.type === 'beast' && myUnit.suit === 'heart') score += 10.0;
                 // 直撃で脱落させられるなら、他の攻撃より大幅に優先する。
-                if (enemy.hp <= (hasDA ? 3 : 2)) score += 120;
+                if (enemy.hp <= 2 + diamondCount) score += 120;
                 else if (enemy.hp <= 4) score += 13;
                 else if (enemy.hp <= 6) score += 3;
-                if (myUnit.isGluttony) score -= glutSacPenalty;
+                if (needsSacCost) score -= glutSacPenalty;
                 possibleAttacks.push({ myUnit, enemy, unit: null, score });
                 continue;
             }
@@ -3592,8 +3744,7 @@ async function cpuPlayExpertAttack(cpu) {
                 const values = cpuExpertGetCombatValues(myUnit, targetUnit);
                 if (values.attack < values.defense) continue;
 
-                const enemyHasTappedHeart = enemy.field.some(u => u !== targetUnit && u.suit === 'heart' && u.isTapped);
-                const isHeartShield = targetUnit.suit === 'heart' && !targetUnit.isTapped && !enemyHasTappedHeart;
+                const isHeartShield = false;
                 const isSpecial = targetUnit.isJoker || targetUnit.isGluttony || targetUnit.isAdvent;
                 const targetUnitValue = cpuExpertUnitValue(targetUnit);
                 let score;
@@ -3604,7 +3755,8 @@ async function cpuPlayExpertAttack(cpu) {
                 } else {
                     score = 6 + targetUnitValue * 1.05;
                     if (!isSpecial) {
-                        const expectedDamage = 1 + (cpu.field.some(u => u.type === 'beast' && u.suit === 'diamond') ? 1 : 0);
+                        const diamondCount = cpu.field.filter(u => u.type === 'beast' && u.suit === 'diamond').length;
+                        const expectedDamage = 1 + diamondCount;
                         score += expectedDamage * 2.7;
                         if (enemy.hp <= expectedDamage) score += 115;
                         else if (enemy.hp <= expectedDamage + 2) score += 5;
@@ -3613,7 +3765,8 @@ async function cpuPlayExpertAttack(cpu) {
                         score += 1.5;
                     }
                     if (enemy.field.length === 1) score += 2.8;
-                    if (cpu.field.some(u => u.type === 'beast' && u.suit === 'diamond') && !isSpecial) score += 1.2;
+                    if (!isSpecial) score += cpu.field.filter(u => u.type === 'beast' && u.suit === 'diamond').length * 1.2;
+                    if (myUnit.type === 'beast' && myUnit.suit === 'heart') score += 10.0;
                 }
 
                 score += playerThreat * 0.04;
@@ -3624,13 +3777,9 @@ async function cpuPlayExpertAttack(cpu) {
                 const threatensMyField = cpu.field.some(myU => {
                     if (myU.type === 'pig') return false;
                     const rev = cpuExpertGetCombatValues(targetUnit, myU);
-                    return rev.attack >= rev.defense && !(myU.suit === 'heart' && !myU.isTapped);
+                    return rev.attack >= rev.defense;
                 });
                 if (threatensMyField) score += 3.2;
-                // 未攻撃アドベントが攻撃すると攻撃力が0(♠は1)に落ちるため、通常ユニットで代用できるなら温存する
-                if (myUnit.isAdvent && !myUnit.adventAttacked) {
-                    score -= isHeartShield ? 8.0 : 4.0;
-                }
                 // 残り2人（1v1終盤）では相手の攻撃が100%自分に向くため、高攻撃力ユニットと天敵の除去を強める。
                 if (aliveOpponents.length === 1) {
                     score += getUnitAttackPower(targetUnit) * 0.75;
@@ -3638,7 +3787,7 @@ async function cpuPlayExpertAttack(cpu) {
                 }
                 // 必要以上の過剰火力はわずかに減点し、強い攻撃役を温存する。
                 score -= Math.max(0, values.attack - values.defense) * 0.08;
-                if (myUnit.isGluttony) score -= glutSacPenalty;
+                if (needsSacCost) score -= glutSacPenalty;
                 possibleAttacks.push({ myUnit, enemy, unit: targetUnit, score });
             }
         }
@@ -3727,7 +3876,7 @@ async function cpuPlayAttack(cpu) {
 
                         if (isTopEnemy) priority += 3000;
 
-                        const willDamagePlayer = (u.suit !== 'heart' || u.isTapped);
+                        const willDamagePlayer = true;
                         let expectedDmg = 1;
                         if (cpu.field.some(u => u.type === 'beast' && u.suit === 'diamond')) expectedDmg += 1;
 
@@ -3739,7 +3888,7 @@ async function cpuPlayAttack(cpu) {
                             }
                         }
 
-                        if (u.suit === 'heart' && !u.isTapped) priority -= 3;
+                        // ハート耐え廃止のため減点なし
                         if (cpu.field.some(u => u.type === 'beast' && u.suit === 'diamond')) priority += 5;
                         if (u.isJoker || u.isGluttony || u.isAdvent) priority -= 4;
 
@@ -3839,19 +3988,15 @@ function createUnitHtml(unit, pId, uIdx) {
     }
 
     const tappedClass = unit.isTapped ? ' tapped' : '';
-    const attackZeroClass = unit.adventAttacked ? ' advent-attacked' : '';
     const cardsText = unit.cards ? unit.cards.map(c => `${SUIT_ICONS[c.suit]}${c.val}`).join(' ') : '';
     const specialClass = unit.isAdvent ? ' advent-unit' : (unit.isGluttony ? ' gluttony-unit' : (unit.isJoker ? ' joker-unit' : ''));
 
     const displayedAttackPower = getUnitAttackPower(unit);
-    const adventAttackedBadge = unit.isAdvent && unit.adventAttacked
-        ? ` <span style="color:#ffcc80; font-size:9px;">(攻${displayedAttackPower})</span>`
-        : '';
     const cannotAtkBadge = unit.cannotAttack ? ' <span style="color:#ff5252; font-size:9px;">🚫</span>' : '';
 
     const animationDataAttrs = `data-player-id="${pId}" data-unit-key="${getUnitAnimationKey(unit)}"`;
     if (unit.type === 'pig') {
-        return `<div class="unit pig${tappedClass}${attackZeroClass}${targetClass}${selectedAttackerClass}${statusBadgeClass}" ${animationDataAttrs} ${clickAttr}>
+        return `<div class="unit pig${tappedClass}${targetClass}${selectedAttackerClass}${statusBadgeClass}" ${animationDataAttrs} ${clickAttr}>
             <div>🐷 ブタ${cannotAtkBadge}</div>
             <div class="revealed-cards">${cardsText}</div>
             <div>攻: ${displayedAttackPower}</div>
@@ -3859,10 +4004,10 @@ function createUnitHtml(unit, pId, uIdx) {
     } else {
         let prefix = unit.isAdvent ? '🦅' : (unit.isGluttony ? '🍖' : (unit.isJoker ? '🃏' : ''));
         const displayedDefPower = getUnitDefensePower(unit);
-        let defText = (displayedDefPower !== displayedAttackPower || unit.isGluttony || (unit.isAdvent && unit.adventAttacked)) ? ` 防:${displayedDefPower}` : '';
+        let defText = (displayedDefPower !== displayedAttackPower) ? ` 防:${displayedDefPower}` : '';
         const labelText = `${prefix}${SUIT_ICONS[unit.suit]} ${unit.val}`;
-        return `<div class="unit ${unit.suit}${specialClass}${tappedClass}${attackZeroClass}${targetClass}${selectedAttackerClass}${statusBadgeClass}" ${animationDataAttrs} ${clickAttr}>
-            <div>${labelText}${adventAttackedBadge}</div>
+        return `<div class="unit ${unit.suit}${specialClass}${tappedClass}${targetClass}${selectedAttackerClass}${statusBadgeClass}" ${animationDataAttrs} ${clickAttr}>
+            <div>${labelText}</div>
             <div class="revealed-cards">${cardsText}</div>
             <div>攻: ${displayedAttackPower}${defText}</div>
         </div>`;
@@ -3896,15 +4041,18 @@ function renderBoard() {
     if (currentPhase === 'DRAW_CHOICE') phaseText = 'ドロー選択';
     else if (currentPhase === 'SELECT_TARGET_HAND') phaseText = '相手の手札を選択';
     else if (currentPhase === 'SELECT_GRAVEYARD_CARD') phaseText = '墓地から選択';
-    else if (currentPhase === 'CLUB_DRAW_CHOICE') phaseText = 'クラブ効果：ドロー選択';
-    else if (currentPhase === 'CLUB_SELECT_TARGET_HAND') phaseText = 'クラブ効果：相手の手札を選択';
-    else if (currentPhase === 'CLUB_SELECT_GRAVEYARD_CARD') phaseText = 'クラブ効果：墓地から選択';
+    else if (currentPhase === 'HEART_DRAW_CHOICE') phaseText = 'ハート効果：ドロー選択';
+    else if (currentPhase === 'HEART_SELECT_TARGET_HAND') phaseText = 'ハート効果：相手の手札を選択';
+    else if (currentPhase === 'HEART_SELECT_GRAVEYARD_CARD') phaseText = 'ハート効果：墓地から選択';
     else if (currentPhase === 'CLUB_SELECT_DESTROY_TARGET') phaseText = 'クラブ効果(2体目)：破壊対象を選択';
     else if (currentPhase === 'SUMMON') phaseText = '召喚';
-    else if (currentPhase === 'SELECT_GLUTTONY_STEAL_TARGET') phaseText = 'グラトニー効果：抜き取る相手の手札を選択';
-    else if (currentPhase === 'SELECT_ADVENT_GRAVEYARD_CARD') phaseText = 'アドベント効果：ペアにする墓地カードを選択';
+    else if (currentPhase === 'SELECT_GLUTTONY_STEAL_TARGET') phaseText = 'グラトニー効果：引く相手の手札を選択';
+    else if (currentPhase === 'SELECT_ADVENT_GRAVEYARD_CARD') phaseText = 'アドベント効果：召喚に使う墓地カードを選択（もう片方は手札へ）';
     else if (currentPhase === 'ATTACK') phaseText = '攻撃';
-    else if (currentPhase === 'GLUTTONY_SACRIFICE') phaseText = 'グラトニー効果：攻撃コスト選択';
+    else if (currentPhase === 'GLUTTONY_SACRIFICE') {
+        const sacAttacker = pendingGluttonyAttack && players[turnIndex] ? players[turnIndex].field[pendingGluttonyAttack.attackerUnitIndex] : null;
+        phaseText = 'グラトニー効果：攻撃コスト選択';
+    }
 
     document.getElementById('turn-info').innerText = `【${turnName} のターン】 フェイズ: ${phaseText}`;
 
@@ -3929,8 +4077,8 @@ function renderBoard() {
             if (isGameStarted && p.alive) {
                 if (currentPhase === 'SELECT_TARGET_HAND') {
                     customClick = `openOpponentHandPicker(${p.id}, 'steal')`;
-                } else if (currentPhase === 'CLUB_SELECT_TARGET_HAND') {
-                    customClick = `openOpponentHandPicker(${p.id}, 'club')`;
+                } else if (currentPhase === 'HEART_SELECT_TARGET_HAND') {
+                    customClick = `openOpponentHandPicker(${p.id}, 'heart')`;
                 } else if (currentPhase === 'SELECT_GLUTTONY_STEAL_TARGET') {
                     customClick = `openOpponentHandPicker(${p.id}, 'gluttony')`;
                 }
@@ -3994,8 +4142,8 @@ function renderBoard() {
                 } else if (currentPhase === 'SELECT_TARGET_HAND') {
                     actionHtml += `<span style="font-size:11px; color:#ffeb3b; align-self:center;">💡 相手の情報欄の裏向きカードを押して、ランダムに1枚引いてください</span>`;
                     actionHtml += `<button onclick="handleCancelStealMode()">もとに戻る</button>`;
-                } else if (currentPhase === 'SELECT_GRAVEYARD_CARD' || currentPhase === 'CLUB_SELECT_GRAVEYARD_CARD') {
-                    const isClub = currentPhase === 'CLUB_SELECT_GRAVEYARD_CARD';
+                } else if (currentPhase === 'SELECT_GRAVEYARD_CARD' || currentPhase === 'HEART_SELECT_GRAVEYARD_CARD') {
+                    const isHeart = currentPhase === 'HEART_SELECT_GRAVEYARD_CARD';
                     const topCard = graveyard[graveyard.length - 1];
                     const nextCard = graveyard.length >= 2 ? graveyard[graveyard.length - 2] : null;
 
@@ -4008,12 +4156,12 @@ function renderBoard() {
                     const topText = topCard ? `1番上 [${SUIT_ICONS[topCard.suit]}${topCard.val}]` : '1番上';
                     const nextText = nextCard ? `その次 [${SUIT_ICONS[nextCard.suit]}${nextCard.val}]` : 'その次';
 
-                    if (isClub) {
-                        actionHtml += `<button class="${topBtnClass}" onclick="handleClubPickGraveyardCard(0)">🪦 ${topText} を引く</button>`;
+                    if (isHeart) {
+                        actionHtml += `<button class="${topBtnClass}" onclick="handleHeartPickGraveyardCard(0)">🪦 ${topText} を引く</button>`;
                         if (nextCard) {
-                            actionHtml += `<button class="${nextBtnClass}" onclick="handleClubPickGraveyardCard(1)">🪦 ${nextText} を引く</button>`;
+                            actionHtml += `<button class="${nextBtnClass}" onclick="handleHeartPickGraveyardCard(1)">🪦 ${nextText} を引く</button>`;
                         }
-                        actionHtml += `<button onclick="handleCancelClubGraveyardChoice()">もとに戻る</button>`;
+                        actionHtml += `<button onclick="handleCancelHeartGraveyardChoice()">もとに戻る</button>`;
                     } else {
                         actionHtml += `<button class="${topBtnClass}" onclick="handlePickGraveyardCard(0)">🪦 ${topText} を引く</button>`;
                         if (nextCard) {
@@ -4021,15 +4169,16 @@ function renderBoard() {
                         }
                         actionHtml += `<button onclick="handleCancelGraveyardChoice()">もとに戻る</button>`;
                     }
-                } else if (currentPhase === 'CLUB_DRAW_CHOICE') {
-                    actionHtml += `<span style="font-size:11px; color:#ffeb3b; align-self:center;">💡 ドローするカードの入手先を選んでください</span>`;
-                    actionHtml += `<button class="btn-action" onclick="handleClubDrawFromDeck()">📥 山札から引く</button>`;
-                    actionHtml += `<button class="btn-pig" onclick="handleClubSelectStealMode()">🃏 相手の手札から引く</button>`;
+                } else if (currentPhase === 'HEART_DRAW_CHOICE') {
+                    actionHtml += `<span style="font-size:11px; color:#ffeb3b; align-self:center;">💡 ハート効果：ドローするカードの入手先を選んでください</span>`;
+                    actionHtml += `<button class="btn-action" onclick="handleHeartDrawFromDeck()">📥 山札から引く</button>`;
+                    const stealDisabled = players.some(pl => pl.id !== p.id && pl.alive && pl.hand.length > 0) ? '' : 'disabled';
+                    actionHtml += `<button class="btn-pig" ${stealDisabled} onclick="handleHeartSelectStealMode()">🃏 相手の手札から引く</button>`;
                     const gyDisabled = graveyard.length === 0 ? 'disabled' : '';
-                    actionHtml += `<button class="btn-attack" ${gyDisabled} onclick="handleClubDrawFromGraveyard()">🪦 墓地から引く</button>`;
-                } else if (currentPhase === 'CLUB_SELECT_TARGET_HAND') {
+                    actionHtml += `<button class="btn-attack" ${gyDisabled} onclick="handleHeartDrawFromGraveyard()">🪦 墓地から引く</button>`;
+                } else if (currentPhase === 'HEART_SELECT_TARGET_HAND') {
                     actionHtml += `<span style="font-size:11px; color:#ffeb3b; align-self:center;">💡 相手の情報欄の裏向きカードを押して、ランダムに1枚引いてください</span>`;
-                    actionHtml += `<button onclick="handleCancelClubStealMode()">もとに戻る</button>`;
+                    actionHtml += `<button onclick="handleCancelHeartStealMode()">もとに戻る</button>`;
                 } else if (currentPhase === 'CLUB_SELECT_DESTROY_TARGET') {
                     actionHtml += `<span style="font-size:11px; color:#ffeb3b; align-self:center;">💡 相手プレイヤーの場にあるユニットをクリックしてください</span>`;
                 } else if (currentPhase === 'SUMMON') {
@@ -4037,13 +4186,13 @@ function renderBoard() {
                     actionHtml += `<button class="btn-pig" onclick="handleSummonPig()">🐷 ブタ召喚</button>`;
                     
                     if (canSummonJoker(p)) {
-                        actionHtml += `<button class="btn-joker" onclick="handleSummonJoker()">🃏 ジョーカービースト</button>`;
+                        actionHtml += `<button class="btn-joker" onclick="handleSummonJoker()">🃏 特殊召喚（ジョーカー）</button>`;
                     }
                     if (canSummonGluttony(p)) {
-                        actionHtml += `<button class="btn-gluttony" onclick="handleSelectGluttonyTarget()">🍖 グラトニービースト</button>`;
+                        actionHtml += `<button class="btn-gluttony" onclick="handleSelectGluttonyTarget()">🍖 特殊召喚（グラトニー）</button>`;
                     }
                     if (canSummonAdvent(p)) {
-                        actionHtml += `<button class="btn-advent" onclick="handleSelectAdventTarget()">🦅 アドベントビースト</button>`;
+                        actionHtml += `<button class="btn-advent" onclick="handleSelectAdventTarget()">🦅 特殊召喚（アドベント）</button>`;
                     }
                     
                     actionHtml += `<button onclick="handleSkipSummon()">⏭ 召喚スキップ</button>`;
@@ -4056,9 +4205,9 @@ function renderBoard() {
                     const topText = topCard ? `1番上 [${SUIT_ICONS[topCard.suit]}${topCard.val}]` : '1番上';
                     const nextText = nextCard ? `その次 [${SUIT_ICONS[nextCard.suit]}${nextCard.val}]` : 'その次';
 
-                    actionHtml += `<button class="btn-advent" onclick="handlePickAdventGraveyardCard(0)">🦅 墓地 ${topText} とペア</button>`;
+                    actionHtml += `<button class="btn-advent" onclick="handlePickAdventGraveyardCard(0)">🦅 墓地 ${topText} を召喚</button>`;
                     if (nextCard) {
-                        actionHtml += `<button class="btn-advent" onclick="handlePickAdventGraveyardCard(1)">🦅 墓地 ${nextText} とペア</button>`;
+                        actionHtml += `<button class="btn-advent" onclick="handlePickAdventGraveyardCard(1)">🦅 墓地 ${nextText} を召喚</button>`;
                     }
                     actionHtml += `<button onclick="handleCancelAdventGraveyard()">もとに戻る</button>`;
                 } else if (currentPhase === 'ATTACK') {
@@ -4125,8 +4274,8 @@ function renderBoard() {
 const NETWORK_ACTIONS = [
   'toggleSelectHand','handleDrawFromDeck','handleSelectStealMode','handleDrawFromGraveyard',
   'handlePickGraveyardCard','handleCancelGraveyardChoice','handleCancelStealMode','handleStealCard',
-  'handleClubDrawFromDeck','handleClubSelectStealMode','handleClubDrawFromGraveyard',
-  'handleClubPickGraveyardCard','handleCancelClubGraveyardChoice','handleCancelClubStealMode','handleClubStealCard',
+  'handleHeartDrawFromDeck','handleHeartSelectStealMode','handleHeartDrawFromGraveyard',
+  'handleHeartPickGraveyardCard','handleCancelHeartGraveyardChoice','handleCancelHeartStealMode','handleHeartStealCard',
   'handleSelectClubDestroyTarget','handleGluttonySacrifice','handleSummonBeast','handleSummonPig',
   'handleSummonJoker','handleSelectGluttonyTarget','handleCancelGluttonySteal','handleGluttonyStealCard',
   'handleSelectAdventTarget','handleCancelAdventGraveyard','handlePickAdventGraveyardCard','handleSkipSummon',

@@ -2398,6 +2398,80 @@
     line-height: 1.5;
   }
 
+
+  /* --- Stolen Hand Card VFX --- */
+  .mb-flying-stolen-card {
+    position: fixed;
+    width: 34px;
+    height: 50px;
+    border-radius: 5px;
+    background: linear-gradient(155deg, #fff5f5 0%, #fee2e2 100%);
+    border: 2px solid #f43f5e;
+    color: #9f1239;
+    font-weight: 900;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 18px rgba(244, 63, 94, 0.85), 0 8px 20px rgba(0, 0, 0, 0.65);
+    transform: translate(-50%, -50%) scale(1.1) rotate(-8deg);
+    pointer-events: none;
+    z-index: 3950;
+    transition: left 520ms cubic-bezier(0.22, 0.85, 0.3, 1),
+                top 520ms cubic-bezier(0.22, 0.85, 0.3, 1),
+                transform 520ms cubic-bezier(0.22, 0.85, 0.3, 1),
+                opacity 220ms ease-out;
+  }
+  .mb-flying-stolen-card.is-back {
+    background: linear-gradient(155deg, #7f1d1d 0%, #450a0a 100%);
+    border-color: #fda4af;
+    color: #ffe4e6;
+    font-size: 15px;
+  }
+  #my-hand-panel.mb-hand-stolen {
+    animation: mb-hand-stolen-flash 680ms ease-out !important;
+  }
+  @keyframes mb-hand-stolen-flash {
+    0% {
+      border-color: #fb7185 !important;
+      box-shadow: 0 0 0 2px #fda4af, 0 0 28px rgba(244, 63, 94, 0.9), inset 0 0 22px rgba(244, 63, 94, 0.35) !important;
+    }
+    100% {
+      border-color: rgba(244, 200, 75, 0.32);
+    }
+  }
+
+
+  .mb-hand-title-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  #mb-summon-required-badge {
+    display: none;
+    font-size: 10px;
+    font-weight: 900;
+    line-height: 1.1;
+    color: #fff;
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    border: 1px solid #fecaca;
+    border-radius: 999px;
+    padding: 2px 7px;
+    white-space: nowrap;
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
+    animation: mb-limit-pulse 0.8s ease-in-out infinite alternate;
+  }
+  #mb-summon-required-badge.show {
+    display: inline-block;
+  }
+  @media (max-width: 650px) {
+    #mb-summon-required-badge {
+      font-size: 9px;
+      padding: 1px 5px;
+    }
+  }
+
 </style>
 
 </head>
@@ -2420,7 +2494,7 @@
 <div id="game-container">
 <div id="game-header">
   <section id="my-hand-panel" aria-label="自分の手札">
-    <div class="panel-heading"><strong>自分の手札</strong><span id="my-hand-count">0枚</span></div>
+    <div class="panel-heading"><span class="mb-hand-title-group"><strong>自分の手札</strong><span id="mb-summon-required-badge">召喚必須</span></span><span id="my-hand-count">0枚</span></div>
     <div id="my-hand-zone" class="hand-zone" aria-label="カードを選択する手札"></div>
     <div id="hand-prompt">ゲーム開始後、ここに手札が表示されます。</div>
   </section>
@@ -2922,7 +2996,7 @@ function performDraw(p, source, targetPId = null, cardIdx = null, gyChoice = 0) 
             deck.push(...graveyard);
             graveyard = [];
             shuffle(deck);
-            addLog(`𔔀 残りの墓地カードが山札に全て加えられ、シャッフルされた。`, 'important');
+            addLog(`🔄 残りの墓地カードが山札に全て加えられ、シャッフルされた。`, 'important');
         }
     }
     return card;
@@ -3105,7 +3179,7 @@ function cpuExpertPlayerScore(player) {
     const diamondCount = field.filter(unit => unit.type === 'beast' && unit.suit === 'diamond').length;
     const activeUnits = field.filter(unit => !unit.cannotAttack).length;
     const diamondAuraThreat = diamondCount > 0
-        ? diamondCount * (1.5 + Math.min(2.4, activeUnits * 0.8))
+        ? diamondCount * (0.7 + Math.min(1.2, activeUnits * 0.4))
         : 0;
     const clubBeasts = field.filter(unit => unit.type === 'beast' && unit.suit === 'club').length;
     const clubReachThreat = (clubBeasts === 1 && handCount >= 2) ? 1.4 : 0;
@@ -3486,15 +3560,14 @@ async function cpuDraw(cpu) {
             }
         }
 
-        // 手札の♠・♦割合が75%以上、または場のビースト総攻撃力が単独トップのときは山札ドローを優先する。
-        const hcCount = cpu.hand.filter(c => c.suit === 'spade' || c.suit === 'diamond').length;
-        const isHcHeavy = cpu.hand.length > 0 && (hcCount / cpu.hand.length) >= 0.75;
+        // 生存プレイヤーが2人（1v1）、または場のビースト総攻撃力が単独トップのときは山札ドローを優先する。
         const getFieldBeastAtk = (pl) => pl.field.reduce((sum, u) => sum + (u.type === 'beast' ? getUnitAttackPower(u) : 0), 0);
         const allOpponents = players.filter(pl => pl.id !== cpu.id && pl.alive);
+        const is1v1 = allOpponents.length === 1;
         const myFieldAtk = getFieldBeastAtk(cpu);
         const maxOppFieldAtk = allOpponents.length > 0 ? Math.max(...allOpponents.map(getFieldBeastAtk)) : 0;
         const isBoardAtkLeader = myFieldAtk > 0 && myFieldAtk > maxOppFieldAtk;
-        const preferDeckDraw = isHcHeavy || isBoardAtkLeader;
+        const preferDeckDraw = is1v1 || isBoardAtkLeader;
 
         // 相手の手札の中身は覗かず、1枚のみの相手（山札リフレッシュ利敵）を避けつつ手札が少ない相手を優先して妨害する（同枚数は脅威度優先）。
         if (!isFirstTurn && livingOpponents.length > 0 && cpu.hand.length < 7 && !preferDeckDraw) {
@@ -3851,6 +3924,7 @@ function handleSelectClubDestroyTarget(targetPId, uIdx) {
     const targetP = players[targetPId];
     const attackerP = players[turnIndex];
     if (!targetP || !attackerP || targetP.id === attackerP.id || !targetP.alive || !targetP.field[uIdx]) return;
+
     const targetUnit = targetP.field[uIdx];
     const uName = defenderUnitName(targetUnit);
 
@@ -5266,9 +5340,10 @@ async function cpuPlayExpertAttack(cpu) {
                     score = 5.4 + targetUnitValue * 0.2;
                 } else {
                     score = 6 + targetUnitValue * 1.05;
+                    const isAdvAtk = (myUnit.type === 'beast' && targetUnit.type === 'beast' && isAdvantageous(myUnit.suit, targetUnit.suit));
+                    const clubAuraCount = isAdvAtk ? cpu.field.filter(u => u.type === 'beast' && u.suit === 'diamond').length : 0;
                     if (!isSpecial) {
-                        const diamondCount = cpu.field.filter(u => u.type === 'beast' && u.suit === 'diamond').length;
-                        const expectedDamage = 1 + diamondCount;
+                        const expectedDamage = 1 + clubAuraCount;
                         score += expectedDamage * 2.7;
                         if (enemy.hp <= expectedDamage) score += 115;
                         else if (enemy.hp <= expectedDamage + 2) score += 5;
@@ -5277,7 +5352,7 @@ async function cpuPlayExpertAttack(cpu) {
                         score += 1.5;
                     }
                     if (enemy.field.length === 1) score += 2.8;
-                    if (!isSpecial) score += cpu.field.filter(u => u.type === 'beast' && u.suit === 'diamond').length * 1.2;
+                    if (!isSpecial && isAdvAtk) score += clubAuraCount * 1.2;
                     if (myUnit.type === 'beast' && myUnit.suit === 'heart') score += 10.0;
                 }
 
@@ -5832,14 +5907,14 @@ function renderBoard() {
         }).join('') || '<span style="font-size:11px;color:#aaa;">（手札なし）</span>';
         handContainer.scrollLeft = previousHandScrollLeft;
         handCountNode.classList.remove('mb-hand-warn', 'mb-hand-limit');
-        if (myPlayer.hand.length >= 8 && !isGameOver) {
-            handCountNode.textContent = `${myPlayer.hand.length}枚 (召喚必須)`;
+        const reqBadge = document.getElementById('mb-summon-required-badge');
+        const isMustSummon = myPlayer.hand.length >= 8 && !isGameOver;
+        if (reqBadge) reqBadge.classList.toggle('show', isMustSummon);
+        handCountNode.textContent = `${myPlayer.hand.length}枚`;
+        if (isMustSummon) {
             handCountNode.classList.add('mb-hand-limit');
         } else if (myPlayer.hand.length === 7 && !isGameOver) {
-            handCountNode.textContent = `${myPlayer.hand.length}枚`;
             handCountNode.classList.add('mb-hand-warn');
-        } else {
-            handCountNode.textContent = `${myPlayer.hand.length}枚`;
         }
         let prompt = 'カードをクリックして選択します。';
         if (!myPlayer.alive) prompt = 'あなたは脱落しています。';
@@ -5854,6 +5929,8 @@ function renderBoard() {
     } else if (handContainer && handCountNode && handPrompt) {
         handContainer.innerHTML = '';
         handCountNode.textContent = '0枚';
+        const reqBadgeEmpty = document.getElementById('mb-summon-required-badge');
+        if (reqBadgeEmpty) reqBadgeEmpty.classList.remove('show');
         handPrompt.textContent = '自分の手札はここに表示されます。';
     }
     if (!commandContainer.children.length) {
@@ -6552,7 +6629,7 @@ function mcFastAttack(st, p) {
             const tBonus = op.id === topThreatId ? 5 : 0;
             if (op.field.length === 0) {
                 const dmg = 2 + diamondCount;
-                let sc = 8 + diamondCount * 1.5 + tBonus + (isHeart ? 10 : 0);
+                let sc = 8 + tBonus + (isHeart ? 10 : 0);
                 if (op.hp <= dmg) sc += 120;
                 else if (op.hp <= 4) sc += 12;
                 if (sc > bestSc) { bestSc = sc; best = { myUnit, op, targetUnit: null }; }
@@ -6593,7 +6670,7 @@ function mcEvaluatePlayer(st, p) {
     const handVal = Math.min(8, p.hand.length) * 1.3;
     const specialUnusedBonus = (!p.isJokerUsed && st.jokerRule !== 'none') ? 2.2 : 0;
     const hpVal = p.hp * 4.2;
-    return hpVal + atk * 1.6 + def * 0.5 + p.field.length * 2.2 + dCount * 2.4 + hCount * 1.5 + (cCount === 1 ? 1.5 : 0) + spCount * 1.8 + handVal + pairBonus + specialUnusedBonus;
+    return hpVal + atk * 1.6 + def * 0.5 + p.field.length * 2.2 + dCount * 1.2 + hCount * 1.5 + (cCount === 1 ? 1.5 : 0) + spCount * 1.8 + handVal + pairBonus + specialUnusedBonus;
 }
 
 function mcEvaluateState(st, cpuId) {
@@ -7054,19 +7131,17 @@ function mc2SmartDraw(st, p) {
         }
     }
 
-    // Respect spade/diamond-heavy (>=75%) & isBoardAtkLeader
-    let hcCount = 0;
-    for (const c of p.hand) if (c.suit === 'spade' || c.suit === 'diamond') hcCount++;
-    const isHcHeavy = p.hand.length > 0 && (hcCount / p.hand.length) >= 0.75;
-    let myAtk = 0, maxOppAtk = 0;
+    // Prefer deck draw in 1v1 (2 alive players) or when sole board attack leader
+    let myAtk = 0, maxOppAtk = 0, aliveOppCount = 0;
     for (const u of p.field) if (u.type === 'beast') myAtk += u.atk;
     for (const op of st.players) {
         if (op.id === p.id || !op.alive) continue;
+        aliveOppCount++;
         let oa = 0;
         for (const u of op.field) if (u.type === 'beast') oa += u.atk;
         if (oa > maxOppAtk) maxOppAtk = oa;
     }
-    const preferDeck = isHcHeavy || (myAtk > 0 && myAtk > maxOppAtk);
+    const preferDeck = aliveOppCount === 1 || (myAtk > 0 && myAtk > maxOppAtk);
 
     if (!st.isFirstRound[p.id] && p.hand.length < 7 && !preferDeck) {
         const ops = st.players.filter(pl => pl.id !== p.id && pl.alive && pl.hand.length >= 2);
@@ -7769,6 +7844,11 @@ function mc2ChooseBestClubDestroy(cpu, destroyableUnits, warmup = 8, extraBudget
       for (let i = 0; i < 6; i++) {
         this.noise(0.045, 0.055, 2600 + i * 180, i * 0.052);
       }
+    },
+    steal() {
+      this.noise(0.09, 0.075, 2900, 0);
+      this.tone(440, 0.14, 'triangle', 0.08, 195, 0.02);
+      this.tone(240, 0.18, 'sawtooth', 0.045, 130, 0.08);
     }
   };
   window.MBSFX = MBSFX;
@@ -8131,6 +8211,51 @@ function mc2ChooseBestClubDestroy(cpu, destroyableUnits, warmup = 8, extraBudget
     if (mbCpuPillTimer) clearTimeout(mbCpuPillTimer);
     mbCpuPillTimer = setTimeout(() => pill.classList.remove('show'), 1850);
   };
+  MBFX.stealFromMe = function(actorId, actorName, cardText, isGluttony) {
+    const handPanel = document.getElementById('my-hand-panel');
+    const fromPt = this.getCenter(handPanel || this.getPlayerEl(localPlayerId));
+    const toEl = this.getPlayerEl(actorId);
+    const toPt = this.getCenter(toEl);
+
+    if (handPanel) {
+      handPanel.classList.remove('mb-hand-stolen');
+      void handPanel.offsetWidth;
+      handPanel.classList.add('mb-hand-stolen');
+      setTimeout(() => handPanel.classList.remove('mb-hand-stolen'), 720);
+    }
+
+    MBSFX.steal();
+    this.shake();
+    this.sparks(fromPt.x, fromPt.y, '#fb7185', 14, 72);
+    const label = cardText ? `−${cardText} 奪われた！` : '−1枚 奪われた！';
+    this.floatText(fromPt.x, fromPt.y - 10, label, '#fda4af');
+
+    const flying = document.createElement('div');
+    flying.className = 'mb-flying-stolen-card' + (cardText ? '' : ' is-back');
+    flying.textContent = cardText || '✦';
+    flying.style.left = `${fromPt.x}px`;
+    flying.style.top = `${fromPt.y}px`;
+    this.layer().appendChild(flying);
+
+    requestAnimationFrame(() => {
+      flying.style.left = `${toPt.x}px`;
+      flying.style.top = `${toPt.y}px`;
+      flying.style.transform = 'translate(-50%, -50%) scale(0.65) rotate(14deg)';
+    });
+    setTimeout(() => {
+      this.ring(toPt.x, toPt.y, isGluttony ? '#fbbf24' : '#fb7185', 68, 420);
+      flying.style.opacity = '0';
+      setTimeout(() => flying.remove(), 240);
+    }, 520);
+
+    if (typeof window.mbShowToast === 'function') {
+      const prefix = isGluttony ? '🍖 ' : '⚠️ ';
+      const who = actorName || '相手';
+      const detail = cardText ? `[${cardText}] ` : 'カード1枚';
+      const reason = isGluttony ? 'のグラトニー召喚で' : 'に手札の';
+      window.mbShowToast(`${prefix}${who}${reason}${detail}を奪われました！`);
+    }
+  };
   MBFX.flashPanel = function(pId) {
     const el = this.getPlayerEl(pId);
     if (!el) return;
@@ -8211,8 +8336,22 @@ function mc2ChooseBestClubDestroy(cpu, destroyableUnits, warmup = 8, extraBudget
         }
       }
     }
-    if (typeof players !== 'undefined' && typeof turnIndex !== 'undefined') {
+    if (typeof players !== 'undefined' && typeof turnIndex !== 'undefined' && typeof localPlayerId !== 'undefined') {
       const actor = players[turnIndex];
+      const me = players[localPlayerId];
+      // Trigger stolen-hand VFX for BOTH CPU and online human opponents!
+      if (actor && me && actor.id !== me.id) {
+        const normalStealHit = s.includes(`${me.name} の手札からカード`) && s.includes('を引いた');
+        const glutStealHit = s.includes('【特殊ビースト・グラトニー】') && s.includes(`${me.name} の手札[`);
+        if (normalStealHit) {
+          const m = s.match(/の手札からカード\s*\[([^\]]+)\]/);
+          MBFX.stealFromMe(actor.id, actor.name, m ? m[1] : '', false);
+          MBFX.cpuPill(`🃏 ${actor.name} → ${me.name} の手札${m ? ' [' + m[1] + ']' : ''}を奪取`);
+        } else if (glutStealHit) {
+          const m = s.match(new RegExp(me.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' の手札\\[([^\\]]+)\\]'));
+          MBFX.stealFromMe(actor.id, actor.name, m ? m[1] : '', true);
+        }
+      }
       if (actor && actor.isCPU) {
         if (s.includes('山札からカードを1枚引いた')) {
           MBFX.cpuPill(`📥 ${actor.name}: 山札ドロー`);

@@ -1375,27 +1375,6 @@
     text-shadow: 0 1px 2px rgba(0,0,0,0.8);
     display: inline-block;
   }
-  .mb-hp-bar-wrap {
-    width: 100%;
-    height: 5px;
-    background: rgba(0,0,0,0.55);
-    border-radius: 999px;
-    overflow: hidden;
-    margin: -2px 0 5px;
-    border: 1px solid rgba(255,255,255,0.08);
-  }
-  .mb-hp-bar-fill {
-    height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #ef4444 0%, #f59e0b 48%, #34d399 100%);
-    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    box-shadow: 0 0 8px rgba(52, 211, 153, 0.45);
-  }
-  .mb-hp-bar-fill.low {
-    background: linear-gradient(90deg, #dc2626 0%, #ff5c72 100%);
-    box-shadow: 0 0 10px rgba(239, 68, 68, 0.75);
-  }
-
   /* Field Zone */
   .zone {
     background: linear-gradient(180deg, rgba(0,0,0,0.34), rgba(0,0,0,0.18)) !important;
@@ -1999,6 +1978,75 @@
     }
   }
 
+
+  /* Full-width hand header during gameplay: SE / ルール / 退出 move beside ログ */
+  #game-header.mb-header-full {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  #game-header.mb-header-full #header-side-actions {
+    display: none !important;
+  }
+  #command-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  #command-tool-btns {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 4px;
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+  #command-tool-btns button {
+    font-size: 10px !important;
+    padding: 5px 7px !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    min-width: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+  #command-tool-btns #online-leave-btn {
+    background: #455a64;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 7px;
+  }
+  @media (max-width: 650px) {
+    #game-header.mb-header-full {
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 0 !important;
+    }
+    #my-hand-panel {
+      width: 100%;
+    }
+    #my-hand-zone {
+      gap: 2px !important;
+    }
+    #my-hand-zone .card {
+      width: clamp(26px, 8.2vw, 34px) !important;
+      height: clamp(39px, 12.2vw, 50px) !important;
+      font-size: 14px !important;
+    }
+    #command-tools {
+      gap: 4px !important;
+    }
+    #command-tool-btns {
+      gap: 3px !important;
+    }
+    #command-tool-btns button {
+      font-size: 9.5px !important;
+      padding: 4px 6px !important;
+      min-height: 28px !important;
+    }
+  }
+
 </style>
 
 </head>
@@ -2089,7 +2137,9 @@
         <span class="suit-chain">♠️ ＞ ❤️ ＞ ♣️️ ＞ ♦️️ ＞ ♠️</span>
         <span class="suit-bonus">（有利側 +4）</span>
       </div>
-      <button type="button" id="log-toggle" onclick="openLogModal()">📜 ログ</button>
+      <div id="command-tool-btns" aria-label="補助ボタン">
+        <button type="button" id="log-toggle" onclick="openLogModal()">📜 ログ</button>
+      </div>
     </div>
     <div id="center-area">
 <div id="game-info" style="display: none;">
@@ -5225,9 +5275,6 @@ function renderBoard() {
             </span>
         ` : '';
 
-        const mbMaxHp = Math.max(1, Number(gameStartHp) || 10);
-        const mbHpPct = Math.max(0, Math.min(100, (Number(p.hp) / mbMaxHp) * 100));
-        const mbHpLowClass = (p.hp <= Math.max(2, Math.floor(mbMaxHp * 0.3))) ? ' low' : '';
         if (!p.alive) area.classList.add('mb-player-dead');
         area.innerHTML = `
             <div class="area-header">
@@ -5237,7 +5284,6 @@ function renderBoard() {
                     <span class="hp-badge">HP ${p.hp}${!p.alive ? ' 脱落' : ''}</span>
                 </div>
             </div>
-            <div class="mb-hp-bar-wrap" aria-hidden="true"><div class="mb-hp-bar-fill${mbHpLowClass}" style="width:${mbHpPct}%;"></div></div>
             ${!isPlayer ? `
               <div class="opponent-hand-area">
                 <span class="zone-title">手札 ${p.hand.length}枚</span>
@@ -5410,6 +5456,7 @@ function renderBoard() {
     document.getElementById('game-play-layout').classList.toggle('game-active', !!isGameStarted);
     const mbCrest = document.getElementById('mb-title-crest');
     if (mbCrest) mbCrest.classList.toggle('hidden-in-game', !!isGameStarted);
+    if (typeof window.mbSyncToolButtons === 'function') window.mbSyncToolButtons(!!isGameStarted);
     const topHandPanel = document.getElementById('my-hand-panel');
     if (topHandPanel) topHandPanel.classList.toggle('hand-visible', !!isGameStarted);
     if (networkRole === 'host' && !remoteStateApplying) broadcastNetworkState();
@@ -7472,6 +7519,27 @@ function mc2ChooseBestClubDestroy(cpu, destroyableUnits, warmup = 8, extraBudget
     const ov = document.getElementById('mb-victory-overlay');
     if (ov) ov.classList.remove('show');
   };
+
+  window.mbSyncToolButtons = function(inGame) {
+    const header = document.getElementById('game-header');
+    const sideActions = document.getElementById('header-side-actions');
+    const cmdBtns = document.getElementById('command-tool-btns');
+    const sfxBtn = document.getElementById('sfx-toggle');
+    const ruleBtn = document.getElementById('rulebook-toggle');
+    const leaveBtn = document.getElementById('online-leave-btn');
+    if (header) header.classList.toggle('mb-header-full', !!inGame);
+    if (!sideActions || !cmdBtns) return;
+    if (inGame) {
+      if (sfxBtn && sfxBtn.parentNode !== cmdBtns) cmdBtns.insertBefore(sfxBtn, cmdBtns.firstChild);
+      if (ruleBtn && ruleBtn.parentNode !== cmdBtns) cmdBtns.insertBefore(ruleBtn, cmdBtns.firstChild);
+      if (leaveBtn && leaveBtn.parentNode !== cmdBtns) cmdBtns.appendChild(leaveBtn);
+    } else {
+      if (sfxBtn && sfxBtn.parentNode !== sideActions) sideActions.appendChild(sfxBtn);
+      if (ruleBtn && ruleBtn.parentNode !== sideActions) sideActions.appendChild(ruleBtn);
+      if (leaveBtn && leaveBtn.parentNode !== sideActions) sideActions.appendChild(leaveBtn);
+    }
+  };
+
   window.mbReopenVictoryOverlay = function() {
     const ov = document.getElementById('mb-victory-overlay');
     if (ov) ov.classList.add('show');
@@ -7493,6 +7561,7 @@ function mc2ChooseBestClubDestroy(cpu, destroyableUnits, warmup = 8, extraBudget
     if (startBtn) startBtn.style.display = '';
     const gameInfo = document.getElementById('game-info');
     if (gameInfo) gameInfo.style.display = 'none';
+    if (typeof window.mbSyncToolButtons === 'function') window.mbSyncToolButtons(false);
   };
   window.mbCloseVictoryAndReplay = function() {
     window.mbCloseVictoryOverlay();

@@ -2047,6 +2047,58 @@
     }
   }
 
+
+  /* Portrait phones: place suit matchup neatly on the left of ルール / SE / ログ in a single row */
+  @media (max-width: 650px) and (orientation: portrait) {
+    #command-tools {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 4px !important;
+      width: 100% !important;
+    }
+    #portrait-suit-guide {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      justify-content: center !important;
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      padding-top: 0 !important;
+      gap: 0 !important;
+      line-height: 1.15 !important;
+    }
+    #portrait-suit-guide .suit-chain {
+      font-size: clamp(9px, 2.7vw, 11px) !important;
+      letter-spacing: -0.04em !important;
+      white-space: nowrap !important;
+    }
+    #portrait-suit-guide .suit-bonus {
+      font-size: clamp(8.5px, 2.3vw, 10px) !important;
+      color: #ffeb3b !important;
+      white-space: nowrap !important;
+    }
+    #command-tool-btns {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      flex: 0 0 auto !important;
+      gap: 3px !important;
+      margin-left: 0 !important;
+    }
+    #command-tool-btns button {
+      font-size: 9px !important;
+      padding: 4px 5px !important;
+      min-height: 26px !important;
+      line-height: 1.1 !important;
+      letter-spacing: -0.02em !important;
+    }
+  }
+
 </style>
 
 </head>
@@ -5315,7 +5367,7 @@ function renderBoard() {
                     const gyDisabled = graveyard.length === 0 ? 'disabled' : '';
                     const hasGyPair = canMakePairFromGraveyard(p.hand, graveyard);
                     const gyClass = hasGyPair ? 'btn-attack btn-highlight' : 'btn-attack';
-                    const gyText = hasGyPair ? '✨ 🪦 墓地から引く (ペア作成可能！)' : '🪦 墓地から引く (上2枚から選択)';
+                    const gyText = hasGyPair ? '✨ 🪦 墓地から引く (ペア作成可能！)' : '🪦 墓地から引く';
                     actionHtml += `<button class="${gyClass}" ${gyDisabled} onclick="handleDrawFromGraveyard()">${gyText}</button>`;
                 } else if (currentPhase === 'SELECT_TARGET_HAND') {
                     actionHtml += `<span style="font-size:11px; color:#ffeb3b; align-self:center;">💡 相手の情報欄の裏向きカードを押して、ランダムに1枚引いてください</span>`;

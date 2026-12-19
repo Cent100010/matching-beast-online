@@ -1116,8 +1116,907 @@
   }
 </style>
 
+
+<style id="deluxe-luxury-theme">
+  :root {
+    --gold-1: #fff1b8;
+    --gold-2: #f4c84b;
+    --gold-3: #b8861e;
+    --gold-glow: rgba(244, 200, 75, 0.55);
+    --felt-dark: #071912;
+    --felt-mid: #0e2f22;
+    --felt-light: #164935;
+    --glass-bg: rgba(9, 20, 17, 0.72);
+    --glass-border: rgba(244, 200, 75, 0.28);
+    --card-ivory-1: #ffffff;
+    --card-ivory-2: #f4efe4;
+    --shadow-deep: 0 12px 32px rgba(0, 0, 0, 0.55);
+    --spade-accent: #4fc3f7;
+    --heart-accent: #ff5c72;
+    --club-accent: #4ade80;
+    --diamond-accent: #ffb74d;
+    --pig-accent: #f48fb1;
+  }
+
+  /* Luxury Felt & Arcane Vignette Backdrop */
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Inter", system-ui, sans-serif;
+    background-color: var(--felt-dark);
+    background-image:
+      radial-gradient(ellipse 110% 80% at 50% 18%, rgba(28, 96, 68, 0.55) 0%, rgba(10, 34, 25, 0.92) 56%, rgba(4, 10, 8, 1) 100%),
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.014) 0px, rgba(255,255,255,0.014) 2px, transparent 2px, transparent 8px),
+      repeating-linear-gradient(-45deg, rgba(0,0,0,0.05) 0px, rgba(0,0,0,0.05) 2px, transparent 2px, transparent 8px);
+    background-attachment: fixed;
+    color: #f6f4ec;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(circle at 50% 50%, transparent 48%, rgba(0,0,0,0.58) 100%),
+      linear-gradient(180deg, rgba(244,200,75,0.06) 0%, transparent 18%, transparent 82%, rgba(244,200,75,0.05) 100%);
+  }
+
+  #mb-ambient-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .mb-mote {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,241,184,0.9) 0%, rgba(244,200,75,0.28) 55%, transparent 100%);
+    opacity: 0;
+    animation: mb-mote-float var(--dur, 12s) linear infinite;
+    animation-delay: var(--delay, 0s);
+    will-change: transform, opacity;
+  }
+  @keyframes mb-mote-float {
+    0% { transform: translateY(105vh) translateX(0) scale(0.4); opacity: 0; }
+    15% { opacity: var(--op, 0.55); }
+    85% { opacity: var(--op, 0.55); }
+    100% { transform: translateY(-10vh) translateX(var(--drift, 24px)) scale(1.1); opacity: 0; }
+  }
+
+  #game-container {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Title Crest on Lobby */
+  #mb-title-crest {
+    text-align: center;
+    padding: 18px 14px 12px;
+    margin: 0 auto 12px;
+    max-width: 820px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(16, 44, 34, 0.85) 0%, rgba(7, 19, 15, 0.92) 100%);
+    border: 1.5px solid rgba(244, 200, 75, 0.5);
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 241, 184, 0.35),
+      0 0 32px rgba(244, 200, 75, 0.14);
+    position: relative;
+    overflow: hidden;
+  }
+  #mb-title-crest::after {
+    content: "";
+    position: absolute;
+    top: -40%;
+    left: -60%;
+    width: 45%;
+    height: 180%;
+    background: linear-gradient(90deg, transparent, rgba(255, 241, 184, 0.12), transparent);
+    transform: rotate(22deg);
+    animation: mb-crest-sheen 6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes mb-crest-sheen {
+    0%, 25% { left: -60%; }
+    65%, 100% { left: 140%; }
+  }
+  #mb-title-crest.hidden-in-game {
+    display: none;
+  }
+  .mb-crest-suits {
+    font-size: 16px;
+    letter-spacing: 12px;
+    color: var(--gold-1);
+    text-shadow: 0 0 10px rgba(244, 200, 75, 0.65);
+    margin-bottom: 4px;
+    padding-left: 12px;
+  }
+  .mb-crest-title {
+    margin: 0;
+    font-size: clamp(24px, 4.4vw, 38px);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    background: linear-gradient(180deg, #fff8d6 0%, #f4c84b 48%, #c98f18 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.7));
+  }
+  .mb-crest-sub {
+    margin: 4px 0 0;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    color: rgba(246, 240, 220, 0.78);
+    text-transform: uppercase;
+  }
+
+  /* Glass Lobby & Setup Panels */
+  #online-panel, #setup-panel {
+    background: var(--glass-bg) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 14px !important;
+    box-shadow: var(--shadow-deep), inset 0 1px 0 rgba(255,255,255,0.12);
+    max-width: 820px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 14px 18px !important;
+  }
+  #online-panel h2 {
+    background: linear-gradient(90deg, var(--gold-1), var(--gold-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: 0.04em;
+  }
+  #online-panel input, #setup-panel input, #setup-panel select {
+    background: rgba(6, 14, 12, 0.85);
+    color: #fff8e6;
+    border: 1px solid rgba(244, 200, 75, 0.35);
+    border-radius: 8px;
+    padding: 7px 10px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  #online-panel input:focus, #setup-panel input:focus, #setup-panel select:focus {
+    border-color: var(--gold-2);
+    box-shadow: 0 0 0 3px rgba(244, 200, 75, 0.2);
+  }
+  #btn-start {
+    background: linear-gradient(135deg, #f4c84b 0%, #d49617 100%) !important;
+    color: #161105 !important;
+    border: 1px solid #fff1b8 !important;
+    box-shadow: 0 4px 16px rgba(244, 200, 75, 0.4), inset 0 1px 0 rgba(255,255,255,0.65);
+    font-weight: 900 !important;
+    letter-spacing: 0.04em;
+  }
+  #btn-start:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 22px rgba(244, 200, 75, 0.6);
+  }
+
+  /* Sound Toggle Button */
+  #sfx-toggle {
+    background: linear-gradient(180deg, rgba(30, 56, 48, 0.95), rgba(14, 28, 24, 0.95));
+    color: var(--gold-1);
+    border: 1px solid rgba(244, 200, 75, 0.42);
+    border-radius: 8px;
+    font-size: 12px;
+    padding: 6px 9px;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.2s, filter 0.2s;
+  }
+  #sfx-toggle:hover {
+    border-color: var(--gold-2);
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+  }
+  #sfx-toggle.muted {
+    color: #9ba8a3;
+    border-color: rgba(255,255,255,0.2);
+  }
+
+  /* Player & NPC Arena Cards */
+  .npc-area, .player-area {
+    background: linear-gradient(165deg, rgba(16, 36, 30, 0.82) 0%, rgba(7, 16, 14, 0.9) 100%) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 12px !important;
+    border: 1.5px solid rgba(255,255,255,0.18);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.08);
+    transition: border-color 0.28s, box-shadow 0.28s, transform 0.25s, filter 0.25s;
+    position: relative;
+  }
+  .seat-0 { border-color: rgba(56, 189, 248, 0.55) !important; }
+  .seat-1 { border-color: rgba(129, 140, 248, 0.55) !important; }
+  .seat-2 { border-color: rgba(251, 113, 133, 0.55) !important; }
+  .seat-3 { border-color: rgba(251, 146, 60, 0.55) !important; }
+
+  .npc-area.my-turn, .player-area.my-turn {
+    border-color: var(--gold-2) !important;
+    background: linear-gradient(165deg, rgba(38, 48, 22, 0.86) 0%, rgba(12, 22, 16, 0.94) 100%) !important;
+    box-shadow:
+      0 0 0 1px rgba(255, 241, 184, 0.55),
+      0 0 24px rgba(244, 200, 75, 0.35),
+      inset 0 0 18px rgba(244, 200, 75, 0.1) !important;
+    animation: mb-turn-glow 2.4s ease-in-out infinite;
+  }
+  @keyframes mb-turn-glow {
+    0%, 100% { box-shadow: 0 0 0 1px rgba(255,241,184,0.45), 0 0 18px rgba(244,200,75,0.28), inset 0 0 14px rgba(244,200,75,0.08); }
+    50% { box-shadow: 0 0 0 1px rgba(255,241,184,0.85), 0 0 30px rgba(244,200,75,0.52), inset 0 0 22px rgba(244,200,75,0.16); }
+  }
+  .mb-player-dead {
+    filter: grayscale(0.92) brightness(0.62);
+    opacity: 0.78;
+  }
+
+  .area-header {
+    border-bottom: 1px solid rgba(244, 200, 75, 0.2) !important;
+  }
+  .area-title {
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+  }
+  .hp-badge {
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(180deg, rgba(60, 20, 24, 0.8), rgba(32, 10, 12, 0.9));
+    border: 1px solid rgba(255, 196, 86, 0.45);
+    color: var(--gold-1) !important;
+    padding: 2px 7px;
+    border-radius: 999px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+    display: inline-block;
+  }
+  .mb-hp-bar-wrap {
+    width: 100%;
+    height: 5px;
+    background: rgba(0,0,0,0.55);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: -2px 0 5px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .mb-hp-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ef4444 0%, #f59e0b 48%, #34d399 100%);
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.45);
+  }
+  .mb-hp-bar-fill.low {
+    background: linear-gradient(90deg, #dc2626 0%, #ff5c72 100%);
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.75);
+  }
+
+  /* Field Zone */
+  .zone {
+    background: linear-gradient(180deg, rgba(0,0,0,0.34), rgba(0,0,0,0.18)) !important;
+    border: 1px solid rgba(244, 200, 75, 0.16) !important;
+    border-radius: 9px !important;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.45);
+  }
+
+  /* Hand & Command Glass Panels */
+  #my-hand-panel, #command-panel {
+    background: linear-gradient(165deg, rgba(14, 32, 27, 0.84), rgba(6, 15, 13, 0.92)) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(244, 200, 75, 0.32) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,241,184,0.18);
+  }
+  #my-hand-panel .panel-heading, #command-panel .panel-heading {
+    color: var(--gold-1);
+    border-bottom-color: rgba(244, 200, 75, 0.22) !important;
+  }
+
+  /* Ornate Physical-Style Playing Cards */
+  .card {
+    background: linear-gradient(155deg, var(--card-ivory-1) 0%, var(--card-ivory-2) 100%) !important;
+    border-radius: 7px !important;
+    border: 1.5px solid #d5c7a3 !important;
+    box-shadow:
+      0 3px 8px rgba(0, 0, 0, 0.45),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+      inset 0 -3px 6px rgba(0, 0, 0, 0.06) !important;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s, border-color 0.18s !important;
+    font-variant-numeric: tabular-nums;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: 4px;
+    border: 1px solid rgba(184, 134, 30, 0.18);
+    pointer-events: none;
+  }
+  .card:hover:not(.back) {
+    transform: translateY(-4px) scale(1.04);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55), 0 0 12px rgba(244, 200, 75, 0.35) !important;
+    z-index: 5;
+  }
+  .card.red {
+    color: #c81d38 !important;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.8);
+  }
+  .card.black {
+    color: #161d24 !important;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.8);
+  }
+  .card .mb-card-suit {
+    font-size: 0.98em;
+    line-height: 1;
+  }
+  .card .mb-card-val {
+    font-size: 1.04em;
+    font-weight: 900;
+    line-height: 1;
+    margin-top: 1px;
+  }
+  .card.selected {
+    border-color: var(--gold-2) !important;
+    transform: translateY(-9px) scale(1.06) !important;
+    box-shadow:
+      0 10px 22px rgba(0, 0, 0, 0.6),
+      0 0 0 2px #fff1b8,
+      0 0 18px rgba(244, 200, 75, 0.85) !important;
+    z-index: 8;
+  }
+  .card.back {
+    background:
+      radial-gradient(circle at 50% 50%, rgba(244, 200, 75, 0.25) 0%, transparent 55%),
+      repeating-linear-gradient(45deg, rgba(244, 200, 75, 0.22) 0px, rgba(244, 200, 75, 0.22) 2px, transparent 2px, transparent 8px),
+      repeating-linear-gradient(-45deg, rgba(244, 200, 75, 0.18) 0px, rgba(244, 200, 75, 0.18) 2px, transparent 2px, transparent 8px),
+      linear-gradient(155deg, #1b2d52 0%, #0d172e 100%) !important;
+    border: 1.5px solid #e6c665 !important;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.5), inset 0 0 0 2px rgba(255,241,184,0.22) !important;
+  }
+  .card.back::before {
+    content: "✦";
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inset: 3px;
+    border: 1px solid rgba(244, 200, 75, 0.45);
+    color: rgba(255, 241, 184, 0.72);
+    font-size: 11px;
+  }
+  .hand-zone .card {
+    width: 44px;
+    height: 66px;
+    font-size: 18px;
+  }
+  @media (max-width: 650px) {
+    #my-hand-zone .card {
+      width: clamp(28px, 7.6vw, 35px) !important;
+      height: clamp(42px, 11.4vw, 52px) !important;
+      font-size: 15px !important;
+    }
+  }
+
+  /* Jewel-Toned Beast & Mythical Special Unit Cards */
+  .unit {
+    border-radius: 9px !important;
+    min-width: 78px;
+    height: 74px;
+    padding: 4px 6px !important;
+    border-width: 1.5px !important;
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255,255,255,0.28);
+    overflow: hidden;
+    position: relative;
+    transition: transform 0.2s cubic-bezier(0.22,1,0.36,1), box-shadow 0.2s, filter 0.2s !important;
+  }
+  .unit:hover {
+    transform: translateY(-2px) scale(1.04);
+    z-index: 6;
+  }
+  .unit.spade {
+    background: linear-gradient(155deg, rgba(16, 62, 110, 0.92), rgba(7, 24, 48, 0.96)) !important;
+    border-color: #4fc3f7 !important;
+    color: #c5eeff !important;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.5), 0 0 10px rgba(79,195,247,0.28), inset 0 1px 0 rgba(255,255,255,0.3);
+  }
+  .unit.mb-has-shield {
+    box-shadow: 0 5px 14px rgba(0,0,0,0.5), 0 0 0 1px rgba(165, 243, 252, 0.65), 0 0 16px rgba(56, 189, 248, 0.55), inset 0 0 12px rgba(56, 189, 248, 0.22) !important;
+  }
+  .unit.heart {
+    background: linear-gradient(155deg, rgba(122, 22, 44, 0.92), rgba(48, 8, 19, 0.96)) !important;
+    border-color: #ff5c72 !important;
+    color: #ffd0d7 !important;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.5), 0 0 10px rgba(255,92,114,0.28), inset 0 1px 0 rgba(255,255,255,0.28);
+  }
+  .unit.club {
+    background: linear-gradient(155deg, rgba(16, 86, 50, 0.92), rgba(7, 36, 20, 0.96)) !important;
+    border-color: #4ade80 !important;
+    color: #cbf7d8 !important;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.5), 0 0 10px rgba(74,222,128,0.28), inset 0 1px 0 rgba(255,255,255,0.28);
+  }
+  .unit.diamond {
+    background: linear-gradient(155deg, rgba(120, 68, 14, 0.92), rgba(50, 25, 6, 0.96)) !important;
+    border-color: #ffb74d !important;
+    color: #ffe7bf !important;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.5), 0 0 10px rgba(255,183,77,0.32), inset 0 1px 0 rgba(255,255,255,0.3);
+  }
+  .unit.pig {
+    background: linear-gradient(155deg, rgba(110, 30, 70, 0.9), rgba(46, 12, 30, 0.95)) !important;
+    border-color: #f48fb1 !important;
+    color: #ffd6e5 !important;
+  }
+
+  /* Holographic Mythical Sheen for Special Beasts */
+  .unit.joker-unit, .unit.gluttony-unit, .unit.advent-unit {
+    border-width: 2px !important;
+  }
+  .unit.joker-unit {
+    background: linear-gradient(145deg, #4c1d95 0%, #241046 60%, #581c87 100%) !important;
+    border-color: #e879f9 !important;
+    color: #f5d0fe !important;
+    box-shadow: 0 0 16px rgba(217, 70, 239, 0.55), inset 0 1px 0 rgba(255,255,255,0.45) !important;
+  }
+  .unit.gluttony-unit {
+    background: linear-gradient(145deg, #9a3412 0%, #431407 60%, #b45309 100%) !important;
+    border-color: #fbbf24 !important;
+    color: #fef3c7 !important;
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.55), inset 0 1px 0 rgba(255,255,255,0.45) !important;
+  }
+  .unit.advent-unit {
+    background: linear-gradient(145deg, #115e59 0%, #042f2e 60%, #0d9488 100%) !important;
+    border-color: #5eead4 !important;
+    color: #ccfbf1 !important;
+    box-shadow: 0 0 16px rgba(45, 212, 191, 0.55), inset 0 1px 0 rgba(255,255,255,0.45) !important;
+  }
+  .unit.joker-unit::before, .unit.gluttony-unit::before, .unit.advent-unit::before {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    background: linear-gradient(120deg, transparent 32%, rgba(255,255,255,0.28) 50%, transparent 68%);
+    transform: translateX(-80%);
+    animation: mb-holo-sweep 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes mb-holo-sweep {
+    0%, 20% { transform: translateX(-80%); }
+    65%, 100% { transform: translateX(80%); }
+  }
+
+  .mb-unit-title {
+    font-weight: 900;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    position: relative;
+    z-index: 2;
+    white-space: nowrap;
+  }
+  .unit .revealed-cards {
+    background: rgba(0,0,0,0.58) !important;
+    border: 1px solid rgba(255,255,255,0.22) !important;
+    border-radius: 4px;
+    padding: 1px 4px;
+    position: relative;
+    z-index: 2;
+  }
+  .mb-unit-stat {
+    font-size: 10px;
+    font-weight: 900;
+    background: rgba(0,0,0,0.52);
+    border: 1px solid rgba(255, 241, 184, 0.28);
+    border-radius: 999px;
+    padding: 1px 6px;
+    color: #fff6d1;
+    position: relative;
+    z-index: 2;
+    font-variant-numeric: tabular-nums;
+  }
+  .unit.attacking-selected {
+    border-color: #ff2e55 !important;
+    box-shadow: 0 0 0 2px #ff8fa3, 0 0 22px rgba(255, 23, 68, 0.85) !important;
+    transform: translateY(-4px) scale(1.06) !important;
+  }
+  .unit.targetable, .card.targetable {
+    border-color: var(--gold-2) !important;
+    box-shadow: 0 0 0 2px rgba(255,241,184,0.8), 0 0 18px rgba(244,200,75,0.9) !important;
+  }
+  @media (max-width: 650px) {
+    .unit { min-width: 44px; height: 50px; padding: 2px 3px !important; }
+    .mb-unit-title { font-size: 8px; }
+    .mb-unit-stat { font-size: 7.5px; padding: 0 3px; }
+  }
+
+  /* Glossy Jewel-Gradient Action Buttons */
+  button {
+    border-radius: 8px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.02em;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.28);
+    transition: transform 0.14s, filter 0.18s, box-shadow 0.18s !important;
+  }
+  button:active:not(:disabled) {
+    transform: translateY(1px) scale(0.98) !important;
+  }
+  .btn-action { background: linear-gradient(180deg, #38bdf8, #0284c7) !important; color: #fff !important; border: 1px solid rgba(186,230,253,0.45) !important; }
+  .btn-pig { background: linear-gradient(180deg, #f472b6, #db2777) !important; color: #fff !important; border: 1px solid rgba(251,207,232,0.45) !important; }
+  .btn-joker { background: linear-gradient(180deg, #c084fc, #7e22ce) !important; color: #fff !important; border: 1px solid rgba(233,213,255,0.5) !important; }
+  .btn-gluttony { background: linear-gradient(180deg, #fbbf24, #c2410c) !important; color: #fff !important; border: 1px solid rgba(254,243,199,0.5) !important; }
+  .btn-advent { background: linear-gradient(180deg, #2dd4bf, #0f766e) !important; color: #fff !important; border: 1px solid rgba(204,251,241,0.5) !important; }
+  .btn-attack { background: linear-gradient(180deg, #fb7185, #be123c) !important; color: #fff !important; border: 1px solid rgba(255,228,230,0.45) !important; }
+  .btn-rulebook { background: linear-gradient(180deg, #f59e0b, #b45309) !important; color: #fff !important; border: 1px solid rgba(254,243,199,0.5) !important; }
+  #log-toggle { background: linear-gradient(180deg, #6366f1, #4338ca) !important; color: #fff !important; border: 1px solid rgba(199,210,254,0.4) !important; }
+  .btn-highlight {
+    background: linear-gradient(135deg, #fff5c2 0%, #f4c84b 55%, #e6a117 100%) !important;
+    color: #1c1303 !important;
+    border: 1.5px solid #fff !important;
+    box-shadow: 0 0 18px rgba(244, 200, 75, 0.85), inset 0 1px 0 #fff !important;
+  }
+
+  /* Modals */
+  .modal-overlay {
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    background: rgba(2, 8, 6, 0.78) !important;
+  }
+  .modal-content {
+    background: linear-gradient(165deg, #13251f 0%, #09120f 100%) !important;
+    border: 1.5px solid rgba(244, 200, 75, 0.55) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 36px rgba(244, 200, 75, 0.16) !important;
+  }
+
+  /* Arena Screen Micro-Shake */
+  .mb-arena-shake {
+    animation: mb-arena-shake 360ms cubic-bezier(.36,.07,.19,.97) both;
+  }
+  @keyframes mb-arena-shake {
+    10%, 90% { transform: translate3d(-3px, 1px, 0); }
+    20%, 80% { transform: translate3d(4px, -2px, 0); }
+    30%, 50%, 70% { transform: translate3d(-5px, 2px, 0); }
+    40%, 60% { transform: translate3d(5px, -1px, 0); }
+  }
+
+  /* Toast Notification (Non-blocking alert replacement) */
+  #mb-toast-container {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+    width: min(92vw, 480px);
+  }
+  .mb-toast {
+    background: linear-gradient(135deg, rgba(24, 34, 30, 0.96), rgba(10, 18, 16, 0.96));
+    color: #fff6da;
+    border: 1.5px solid var(--gold-2);
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.45;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.65), 0 0 20px rgba(244, 200, 75, 0.25);
+    animation: mb-toast-in 260ms cubic-bezier(0.22,1,0.36,1), mb-toast-out 300ms ease-in 2600ms forwards;
+    white-space: pre-line;
+  }
+  @keyframes mb-toast-in {
+    from { opacity: 0; transform: translateY(-16px) scale(0.94); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes mb-toast-out {
+    to { opacity: 0; transform: translateY(-10px) scale(0.96); }
+  }
+
+  /* VFX Layer */
+  #mb-vfx-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3500;
+    overflow: hidden;
+  }
+
+  /* Dramatic Special Summon Cut-In Banner */
+  .mb-cutin-banner {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 38%;
+    transform: translateY(-50%);
+    z-index: 3800;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    border-top: 2px solid var(--banner-accent, #f4c84b);
+    border-bottom: 2px solid var(--banner-accent, #f4c84b);
+    background: linear-gradient(90deg, transparent 0%, rgba(8, 12, 16, 0.92) 20%, rgba(8, 12, 16, 0.92) 80%, transparent 100%);
+    box-shadow: 0 0 40px var(--banner-glow, rgba(244,200,75,0.5));
+    animation: mb-cutin-anim 1280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .mb-cutin-kicker {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.32em;
+    color: var(--banner-accent, #f4c84b);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .mb-cutin-title {
+    font-size: clamp(22px, 4.8vw, 38px);
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 0 18px var(--banner-accent, #f4c84b), 0 3px 8px rgba(0,0,0,0.9);
+    letter-spacing: 0.06em;
+  }
+  .mb-cutin-sub {
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.9);
+    margin-top: 3px;
+  }
+  @keyframes mb-cutin-anim {
+    0% { opacity: 0; transform: translateY(-50%) scaleX(0.2); filter: brightness(2); }
+    16% { opacity: 1; transform: translateY(-50%) scaleX(1); filter: brightness(1.15); }
+    78% { opacity: 1; transform: translateY(-50%) scaleX(1); filter: brightness(1); }
+    100% { opacity: 0; transform: translateY(-54%) scaleX(1.06); }
+  }
+
+  /* Expanding Magic Circle / Shockwave Ring */
+  .mb-ring {
+    position: fixed;
+    border-radius: 50%;
+    border: 3px solid var(--ring-color, #f4c84b);
+    box-shadow: 0 0 22px var(--ring-color, #f4c84b), inset 0 0 14px var(--ring-color, #f4c84b);
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0.95;
+    pointer-events: none;
+    animation: mb-ring-expand var(--ring-dur, 560ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes mb-ring-expand {
+    0% { transform: translate(-50%, -50%) scale(0.15); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; border-width: 1px; }
+  }
+
+  /* Flying Attack Projectile Bolt */
+  .mb-bolt {
+    position: fixed;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, #fff 0%, var(--bolt-color, #ff5c72) 55%, transparent 100%);
+    box-shadow: 0 0 18px var(--bolt-color, #ff5c72), 0 0 36px var(--bolt-color, #ff5c72);
+    pointer-events: none;
+    transition: left 260ms cubic-bezier(0.2, 0.85, 0.3, 1), top 260ms cubic-bezier(0.2, 0.85, 0.3, 1), opacity 140ms ease-out;
+  }
+
+  /* Metallic Slash Arc */
+  .mb-slash {
+    position: fixed;
+    width: 120px;
+    height: 12px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, #fff, var(--slash-color, #ffeb3b), #fff, transparent);
+    box-shadow: 0 0 20px var(--slash-color, #ffeb3b);
+    transform: translate(-50%, -50%) rotate(-32deg) scaleX(0);
+    pointer-events: none;
+    animation: mb-slash-anim 340ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes mb-slash-anim {
+    0% { transform: translate(-50%, -50%) rotate(-32deg) scaleX(0.1); opacity: 1; }
+    45% { transform: translate(-50%, -50%) rotate(-32deg) scaleX(1.35); opacity: 1; }
+    100% { transform: translate(-50%, -50%) rotate(-32deg) scaleX(1.6) scaleY(0.1); opacity: 0; }
+  }
+
+  /* Floating Damage / Shield Callout */
+  .mb-float-text {
+    position: fixed;
+    transform: translate(-50%, -50%);
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--float-color, #ffeb3b);
+    text-shadow: 0 2px 6px rgba(0,0,0,0.95), 0 0 14px var(--float-color, #ffeb3b);
+    pointer-events: none;
+    white-space: nowrap;
+    animation: mb-float-anim 920ms cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+  }
+  @keyframes mb-float-anim {
+    0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
+    18% { opacity: 1; transform: translate(-50%, -65%) scale(1.22); }
+    100% { opacity: 0; transform: translate(-50%, -155%) scale(0.95); }
+  }
+
+  /* Sparkle / Confetti Particle */
+  .mb-spark {
+    position: fixed;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--sp-color, #f4c84b);
+    box-shadow: 0 0 10px var(--sp-color, #f4c84b);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: mb-spark-burst var(--sp-dur, 620ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes mb-spark-burst {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.15); }
+  }
+
+  /* Spade Shield Deflect Hex */
+  .mb-shield-hex {
+    position: fixed;
+    width: 96px;
+    height: 96px;
+    transform: translate(-50%, -50%) scale(0.4);
+    border-radius: 50%;
+    border: 4px solid #7dd3fc;
+    background: radial-gradient(circle, rgba(186,230,253,0.45) 0%, rgba(14,165,233,0.22) 55%, transparent 72%);
+    box-shadow: 0 0 28px rgba(56,189,248,0.9), inset 0 0 20px rgba(255,255,255,0.65);
+    pointer-events: none;
+    animation: mb-shield-anim 680ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes mb-shield-anim {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+    24% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.55); }
+  }
+
+  /* Victory Celebration Overlay */
+  #mb-victory-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 4200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(3, 10, 8, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  #mb-victory-overlay.show {
+    display: flex;
+    animation: mb-fade-in 360ms ease-out;
+  }
+  @keyframes mb-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .mb-victory-card {
+    background: linear-gradient(160deg, #1b362b 0%, #091511 100%);
+    border: 2px solid var(--gold-2);
+    border-radius: 20px;
+    padding: 32px 28px 26px;
+    text-align: center;
+    max-width: 440px;
+    width: 90%;
+    box-shadow: 0 28px 70px rgba(0,0,0,0.8), 0 0 50px rgba(244, 200, 75, 0.35), inset 0 1px 0 rgba(255,241,184,0.45);
+    animation: mb-pop-in 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes mb-pop-in {
+    from { opacity: 0; transform: scale(0.76) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .mb-victory-crown {
+    font-size: 54px;
+    line-height: 1;
+    filter: drop-shadow(0 0 16px rgba(244,200,75,0.85));
+    margin-bottom: 8px;
+  }
+  .mb-victory-kicker {
+    font-size: 12px;
+    letter-spacing: 0.28em;
+    color: var(--gold-2);
+    font-weight: 800;
+  }
+  .mb-victory-winner {
+    margin: 8px 0 18px;
+    font-size: clamp(24px, 5vw, 34px);
+    font-weight: 900;
+    background: linear-gradient(180deg, #fff9dc, #f4c84b 58%, #c98f18);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .mb-victory-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .mb-victory-actions button {
+    padding: 10px 18px;
+    font-size: 14px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mb-mote, #mb-title-crest::after, .unit::before, .npc-area.my-turn, .player-area.my-turn {
+      animation: none !important;
+    }
+  }
+
+  /* Ensure lobby panels stay cleanly centered inside #game-container */
+  #mb-title-crest, #online-panel, #setup-panel {
+    width: 100%;
+    max-width: 840px;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  #game-container {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+
+  /* Expand own field zone to fill the space freed by moving hand to header */
+  #players-grid {
+    align-items: stretch !important;
+  }
+  .npc-area, .player-area {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .player-area .board-section {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: stretch;
+    margin-top: 4px;
+  }
+  .player-area .zone {
+    flex: 1 1 auto !important;
+    height: auto !important;
+    min-height: 140px !important;
+    max-height: none !important;
+    border-color: rgba(244, 200, 75, 0.28) !important;
+    align-content: flex-start;
+  }
+  @media (max-width: 650px) {
+    .player-area .board-section {
+      margin-top: 2px;
+    }
+    .player-area .zone {
+      min-height: 98px !important;
+      height: auto !important;
+      max-height: none !important;
+      padding: 4px !important;
+    }
+  }
+
+</style>
+
 </head>
 <body>
+<div id="mb-ambient-layer" aria-hidden="true"></div>
+<div id="mb-vfx-layer" aria-hidden="true"></div>
+<div id="mb-toast-container" aria-live="polite"></div>
+<div id="mb-victory-overlay" role="dialog" aria-modal="true" aria-label="試合結果">
+  <div class="mb-victory-card">
+    <div class="mb-victory-crown">👑</div>
+    <div class="mb-victory-kicker">MATCH COMPLETE</div>
+    <div class="mb-victory-winner" id="mb-victory-winner-text">勝者</div>
+    <div class="mb-victory-actions">
+      <button type="button" class="btn-highlight" onclick="mbCloseVictoryAndReplay()">もう一度遊ぶ</button>
+      <button type="button" onclick="mbCloseVictoryOverlay()" style="background:#334155;color:#fff;">盤面を見る</button>
+    </div>
+  </div>
+</div>
 <div id="game-container">
 <div id="game-header">
   <section id="my-hand-panel" aria-label="自分の手札">
@@ -1126,10 +2025,16 @@
     <div id="hand-prompt">ゲーム開始後、ここに手札が表示されます。</div>
   </section>
   <div id="header-side-actions" aria-label="補助操作">
+  <button aria-label="効果音のオンオフ" id="sfx-toggle" onclick="MBSFX.toggle()" type="button">🔊 SE</button>
   <button aria-label="ルールを開く" class="btn-rulebook" id="rulebook-toggle" onclick="openRulebookModal()" type="button">📖 ルール</button>
   <button aria-label="部屋を退出" id="online-leave-btn" onclick="leaveOnlineRoom()" style="display:none;">退出</button>
 </div>
 </div>
+<header id="mb-title-crest">
+  <div class="mb-crest-suits">♠ ♥ ♣ ♦</div>
+  <h1 class="mb-crest-title">MATCHING BEAST</h1>
+  <p class="mb-crest-sub">マッチングビースト オンライン</p>
+</header>
 <section aria-label="オンライン対戦" id="online-panel">
 <h2>🌐 オンライン対戦</h2>
 <div class="online-row online-entry-row">
@@ -4140,7 +5045,7 @@ function createCardHtml(card, isFaceDown = false, index = -1, isSelected = false
     const colorClass = (card.suit === 'heart' || card.suit === 'diamond') ? 'red' : 'black';
     const clickAttr = index >= 0 ? `onclick="toggleSelectHand(${index})"` : "";
     const selectedClass = isSelected ? ' selected' : '';
-    return `<div class="card ${colorClass}${selectedClass}" ${clickAttr}><div>${SUIT_ICONS[card.suit]}</div><div>${card.val}</div></div>`;
+    return `<div class="card ${colorClass}${selectedClass}" ${clickAttr}><div class="mb-card-suit">${SUIT_ICONS[card.suit]}</div><div class="mb-card-val">${card.val}</div></div>`;
 }
 
 function createUnitHtml(unit, pId, uIdx) {
@@ -4215,20 +5120,23 @@ function createUnitHtml(unit, pId, uIdx) {
     const animationDataAttrs = `data-player-id="${pId}" data-unit-key="${getUnitAnimationKey(unit)}"`;
     if (unit.type === 'pig') {
         return `<div class="unit pig${tappedClass}${targetClass}${selectedAttackerClass}${statusBadgeClass}" ${animationDataAttrs} ${clickAttr}>
-            <div>🐷 ブタ${cannotAtkBadge}</div>
+            <div class="mb-unit-title">🐷 ブタ${cannotAtkBadge}</div>
             <div class="revealed-cards">${cardsText}</div>
-            <div>攻: ${displayedAttackPower}</div>
+            <div class="mb-unit-stat">⚔ ${displayedAttackPower}</div>
         </div>`;
     } else {
         let prefix = unit.isAdvent ? '🦅' : (unit.isGluttony ? '🍖' : (unit.isJoker ? '🃏' : ''));
         const displayedDefPower = getUnitDefensePower(unit);
         let defText = (displayedDefPower !== displayedAttackPower) ? ` 防:${displayedDefPower}` : '';
-        const shieldBadge = (unit.type === 'beast' && unit.suit === 'spade' && !unit.spadeShieldUsed) ? ' <span title="攻撃1回耐え">🛡️</span>' : '';
+        const hasSpadeShield = (unit.type === 'beast' && unit.suit === 'spade' && !unit.spadeShieldUsed);
+        const shieldClass = hasSpadeShield ? ' mb-has-shield' : '';
+        const shieldBadge = hasSpadeShield ? ' <span title="攻撃1回耐え">🛡️</span>' : '';
         const labelText = `${prefix}${SUIT_ICONS[unit.suit]} ${unit.val}${shieldBadge}`;
-        return `<div class="unit ${unit.suit}${specialClass}${tappedClass}${targetClass}${selectedAttackerClass}${statusBadgeClass}" ${animationDataAttrs} ${clickAttr}>
-            <div>${labelText}</div>
+        const statText = (displayedDefPower !== displayedAttackPower) ? `⚔${displayedAttackPower} 🛡${displayedDefPower}` : `⚔ ${displayedAttackPower}`;
+        return `<div class="unit ${unit.suit}${specialClass}${shieldClass}${tappedClass}${targetClass}${selectedAttackerClass}${statusBadgeClass}" ${animationDataAttrs} ${clickAttr}>
+            <div class="mb-unit-title">${labelText}</div>
             <div class="revealed-cards">${cardsText}</div>
-            <div>攻: ${displayedAttackPower}${defText}</div>
+            <div class="mb-unit-stat">${statText}</div>
         </div>`;
     }
 }
@@ -4317,14 +5225,19 @@ function renderBoard() {
             </span>
         ` : '';
 
+        const mbMaxHp = Math.max(1, Number(gameStartHp) || 10);
+        const mbHpPct = Math.max(0, Math.min(100, (Number(p.hp) / mbMaxHp) * 100));
+        const mbHpLowClass = (p.hp <= Math.max(2, Math.floor(mbMaxHp * 0.3))) ? ' low' : '';
+        if (!p.alive) area.classList.add('mb-player-dead');
         area.innerHTML = `
             <div class="area-header">
-                <h3 class="area-title">${p.name} ${isCurrentTurn ? '★' : ''}</h3>
+                <h3 class="area-title">${p.name} ${isCurrentTurn ? '👑' : ''}</h3>
                 <div>
                     ${jokerBadgeHtml}
-                    <span class="hp-badge">HP: ${p.hp} ${!p.alive ? '(脱落)' : ''}</span>
+                    <span class="hp-badge">HP ${p.hp}${!p.alive ? ' 脱落' : ''}</span>
                 </div>
             </div>
+            <div class="mb-hp-bar-wrap" aria-hidden="true"><div class="mb-hp-bar-fill${mbHpLowClass}" style="width:${mbHpPct}%;"></div></div>
             ${!isPlayer ? `
               <div class="opponent-hand-area">
                 <span class="zone-title">手札 ${p.hand.length}枚</span>
@@ -4481,8 +5394,22 @@ function renderBoard() {
         empty.className = 'command-empty';
         empty.textContent = isGameOver ? 'ゲームは終了しました。' : (myPlayer && !myPlayer.alive ? 'あなたは脱落しています。' : 'あなたのターンになると操作ボタンが表示されます。');
         commandContainer.appendChild(empty);
+        if (isGameOver) {
+            const overBtns = document.createElement('div');
+            overBtns.className = 'controls';
+            let overHtml = '';
+            if (networkRole !== 'client') {
+                overHtml += `<button type="button" class="btn-highlight" onclick="mbCloseVictoryAndReplay()">🔄 もう一度遊ぶ</button>`;
+                overHtml += `<button type="button" onclick="mbReturnToLobby()" style="background:#334155;color:#fff;">⚙️ 設定・ロビーへ戻る</button>`;
+            }
+            overHtml += `<button type="button" class="btn-rulebook" onclick="mbReopenVictoryOverlay()">🏆 結果画面を表示</button>`;
+            overBtns.innerHTML = overHtml;
+            commandContainer.appendChild(overBtns);
+        }
     }
     document.getElementById('game-play-layout').classList.toggle('game-active', !!isGameStarted);
+    const mbCrest = document.getElementById('mb-title-crest');
+    if (mbCrest) mbCrest.classList.toggle('hidden-in-game', !!isGameStarted);
     const topHandPanel = document.getElementById('my-hand-panel');
     if (topHandPanel) topHandPanel.classList.toggle('hand-visible', !!isGameStarted);
     if (networkRole === 'host' && !remoteStateApplying) broadcastNetworkState();
@@ -5905,8 +6832,10 @@ function mc2SmartAttack(st, p) {
                     else if (mc2IsAdv(tu.suit, myUnit.suit)) dp += 4;
                     if (ap < dp) continue;
                     const sp = mc2IsSpecial(tu);
+                    const hasShield = tu.type === 'beast' && tu.suit === 'spade' && !tu.spadeShieldUsed;
+                    const dmg = hasShield ? 0 : ((sp ? 0 : 1) + diamondCount);
                     let sc = 6 + tu.atk * (aliveOpsCount === 1 ? 2.2 : 1.7) + (sp ? 1.5 : (1 + diamondCount) * 2.7) + tBonus + (isHeart ? 10 : 0);
-                    if (!sp && op.hp <= 1 + diamondCount) sc += 115;
+                    if (dmg > 0 && op.hp <= dmg) sc += 115;
                     if (op.field.length === 1) sc += 2.8;
                     if (sc > bestSc) { bestSc = sc; best = { myUnit, op, targetUnit: tu }; }
                 }
@@ -5992,20 +6921,42 @@ function mc2MakeRootState(cpu) {
 }
 
 // UCB1 bandit allocator: spends extra rollouts on promising close candidates!
+function mc2CloneDet(st) {
+    return {
+        players: st.players.map(p => ({
+            id: p.id, hp: p.hp, alive: p.alive, isJokerUsed: p.isJokerUsed,
+            hand: p.hand.map(c => ({ suit: c.suit, val: c.val, _pub: c._pub })),
+            field: p.field.map(u => ({
+                type: u.type, suit: u.suit, val: u.val, atk: u.atk,
+                isJoker: u.isJoker, isGluttony: u.isGluttony, isAdvent: u.isAdvent,
+                cannotAttack: u.cannotAttack, spadeShieldUsed: !!u.spadeShieldUsed,
+                cards: u.cards ? u.cards.map(c => ({ suit: c.suit, val: c.val })) : []
+            }))
+        })),
+        deck: st.deck.map(c => ({ suit: c.suit, val: c.val })),
+        graveyard: st.graveyard.map(c => ({ suit: c.suit, val: c.val })),
+        turnIndex: st.turnIndex,
+        isFirstRound: st.isFirstRound.slice(),
+        startHp: st.startHp,
+        jokerRule: st.jokerRule,
+        over: false
+    };
+}
+
+// UCB1 bandit allocator with Common Random Numbers (CRN): shares determinizations across candidates
 function mc2SelectWithUCB1(candidates, evalOneFn, warmupPerCand, totalExtraBudget) {
     const n = candidates.length;
     if (n === 1) return candidates[0];
     const stats = candidates.map(() => ({ sum: 0, count: 0, mean: 0 }));
 
-    // Warm-up phase
-    for (let i = 0; i < n; i++) {
-        for (let r = 0; r < warmupPerCand; r++) {
-            const v = evalOneFn(candidates[i]);
+    for (let r = 0; r < warmupPerCand; r++) {
+        for (let i = 0; i < n; i++) {
+            const v = evalOneFn(candidates[i], r);
             stats[i].sum += v;
             stats[i].count++;
         }
-        stats[i].mean = stats[i].sum / stats[i].count;
     }
+    for (let i = 0; i < n; i++) stats[i].mean = stats[i].sum / stats[i].count;
 
     let totalN = n * warmupPerCand;
     const cExp = 22; // exploration constant tuned to eval scale (~[-100, +100])
@@ -6016,7 +6967,7 @@ function mc2SelectWithUCB1(candidates, evalOneFn, warmupPerCand, totalExtraBudge
             const ucb = stats[i].mean + cExp * Math.sqrt(logN / stats[i].count);
             if (ucb > bestUcb) { bestUcb = ucb; bestI = i; }
         }
-        const v = evalOneFn(candidates[bestI]);
+        const v = evalOneFn(candidates[bestI], stats[bestI].count);
         stats[bestI].sum += v;
         stats[bestI].count++;
         stats[bestI].mean = stats[bestI].sum / stats[bestI].count;
@@ -6067,8 +7018,10 @@ function mc2ChooseBestSummon(cpu, warmup = 10, extraBudget = 140, maxPlies = 18)
     }
     if (candidates.length === 0) return null;
 
-    return mc2SelectWithUCB1(candidates, (cand) => {
-        const st = mc2BuildDeterminization(cpu.id, root);
+    const detCache = [];
+    return mc2SelectWithUCB1(candidates, (cand, sIdx) => {
+        if (!detCache[sIdx]) detCache[sIdx] = mc2BuildDeterminization(cpu.id, root);
+        const st = mc2CloneDet(detCache[sIdx]);
         const me = st.players[cpu.id];
         if (cand.kind === 'beast') mc2SummonBeast(st, me, cand.i, cand.j, cand.suit, cand.val);
         else if (cand.kind === 'pig') mc2SummonPig(st, me, cand.i, cand.j);
@@ -6111,8 +7064,9 @@ function mc2ChooseBestAttack(cpu, warmup = 10, extraBudget = 96, maxPlies = 18) 
         const myU = cpu.field[c.myIdx];
         const op = players[c.opId];
         const tu = c.targetIdx >= 0 ? op.field[c.targetIdx] : null;
-        const canKillTu = tu && !mc2IsSpecial(tu) && !(tu.type === 'beast' && tu.suit === 'spade' && !tu.spadeShieldUsed);
-        let quick = !tu ? ((op.hp <= 2 + dCount ? 100 : 10) + dCount) : ((canKillTu && op.hp <= 1 + dCount ? 100 : 5) + tu.atk * 1.5);
+        const hasShield = tu && tu.type === 'beast' && tu.suit === 'spade' && !tu.spadeShieldUsed;
+        const dmg = !tu ? (2 + dCount) : (hasShield ? 0 : ((mc2IsSpecial(tu) ? 0 : 1) + dCount));
+        let quick = !tu ? ((op.hp <= dmg ? 100 : 10) + dCount) : ((dmg > 0 && op.hp <= dmg ? 100 : 5) + tu.atk * 1.5);
         if (myU.type === 'beast' && myU.suit === 'heart') quick += 8;
         return { c, quick };
     });
@@ -6126,8 +7080,10 @@ function mc2ChooseBestAttack(cpu, warmup = 10, extraBudget = 96, maxPlies = 18) 
     if (topCands.length === 1) return topCands[0].skip ? null : topCands[0];
 
     const root = mc2MakeRootState(cpu);
-    const chosen = mc2SelectWithUCB1(topCands, (cand) => {
-        const st = mc2BuildDeterminization(cpu.id, root);
+    const detCache = [];
+    const chosen = mc2SelectWithUCB1(topCands, (cand, sIdx) => {
+        if (!detCache[sIdx]) detCache[sIdx] = mc2BuildDeterminization(cpu.id, root);
+        const st = mc2CloneDet(detCache[sIdx]);
         const me = st.players[cpu.id];
         if (!cand.skip) {
             const op = st.players[cand.opId];
@@ -6149,11 +7105,25 @@ function mc2ChooseBestClubDestroy(cpu, destroyableUnits, warmup = 8, extraBudget
         const isSp = item.unit.isJoker || item.unit.isGluttony || item.unit.isAdvent;
         if (!isSp && item.player.hp <= 1) return item;
     }
-    const topCands = destroyableUnits.slice(0, 6);
+    const sortedDestroy = destroyableUnits.slice().sort((a, b) => {
+        const score = (item) => {
+            const u = item.unit, op = item.player;
+            const sp = u.isJoker || u.isGluttony || u.isAdvent;
+            let sc = (u.atk || u.val || 0) * 1.35 + (u.suit === 'diamond' ? 2.1 : u.suit === 'heart' ? 1.5 : 0) + (sp ? 2.0 : 2.9);
+            if (u.type === 'beast' && u.suit === 'spade' && !u.spadeShieldUsed) sc += 2.2;
+            if (!sp && op.hp <= 2) sc += 8;
+            if (op.field.length === 1) sc += 2.6;
+            return sc;
+        };
+        return score(b) - score(a);
+    });
+    const topCands = sortedDestroy.slice(0, 6);
     if (topCands.length === 1) return topCands[0];
     const root = mc2MakeRootState(cpu);
-    return mc2SelectWithUCB1(topCands, (cand) => {
-        const st = mc2BuildDeterminization(cpu.id, root);
+    const detCache = [];
+    return mc2SelectWithUCB1(topCands, (cand, sIdx) => {
+        if (!detCache[sIdx]) detCache[sIdx] = mc2BuildDeterminization(cpu.id, root);
+        const st = mc2CloneDet(detCache[sIdx]);
         const me = st.players[cpu.id];
         const op = st.players[cand.player.id];
         if (op && op.alive && op.field[cand.uIdx]) {
@@ -6171,5 +7141,471 @@ function mc2ChooseBestClubDestroy(cpu, destroyableUnits, warmup = 8, extraBudget
 }
 
 </script>
+
+<script id="deluxe-vfx-and-sfx">
+(function() {
+  // --- Non-blocking Toast (replaces native alert in local/preview mode while preserving Socket.IO action-feedback) ---
+  window.mbShowToast = function(message) {
+    const container = document.getElementById('mb-toast-container');
+    if (!container) return;
+    const toast = document.createElement('div');
+    toast.className = 'mb-toast';
+    toast.textContent = String(message);
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+  };
+  const prevAlert = window.alert;
+  window.alert = function(message) {
+    if (typeof networkRole !== 'undefined' && networkRole === 'host' && typeof remoteActionSeat !== 'undefined' && remoteActionSeat !== null && typeof onlineRoom !== 'undefined' && onlineRoom && typeof socket !== 'undefined' && socket) {
+      socket.emit('action-feedback', { roomId: onlineRoom.id, seat: remoteActionSeat, message: String(message) });
+      return;
+    }
+    window.mbShowToast(message);
+  };
+  // Keep prevAlert referenced cleanly to avoid unused confusion
+  window._mbNativeAlertRef = prevAlert;
+
+  // --- Synthesized Web Audio SFX Engine (Zero external audio files) ---
+  const MBSFX = {
+    ctx: null,
+    muted: false,
+    init() {
+      try {
+        const saved = localStorage.getItem('mb_sfx_muted');
+        if (saved === '1') this.muted = true;
+      } catch (e) {}
+      this.updateBtn();
+      const unlock = () => {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      };
+      document.addEventListener('pointerdown', unlock, { passive: true });
+      document.addEventListener('keydown', unlock, { passive: true });
+    },
+    ensure() {
+      if (this.muted) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      return this.ctx;
+    },
+    toggle() {
+      this.muted = !this.muted;
+      try { localStorage.setItem('mb_sfx_muted', this.muted ? '1' : '0'); } catch (e) {}
+      this.updateBtn();
+      if (!this.muted) this.click();
+    },
+    updateBtn() {
+      const btn = document.getElementById('sfx-toggle');
+      if (!btn) return;
+      btn.textContent = this.muted ? '🔇 OFF' : '🔊 SE';
+      btn.classList.toggle('muted', this.muted);
+    },
+    tone(freq, dur, type = 'sine', vol = 0.09, slideTo = null, delay = 0) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(25, slideTo), now + dur);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    },
+    noise(dur, vol = 0.08, cutoff = 1600, delay = 0) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const bufferSize = Math.max(1, Math.floor(ctx.sampleRate * dur));
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(cutoff, ctx.currentTime + delay);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + dur);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(ctx.currentTime + delay);
+    },
+    click() { this.tone(680, 0.055, 'triangle', 0.05, 520); },
+    draw() { this.noise(0.07, 0.045, 2400); this.tone(520, 0.09, 'sine', 0.04, 780, 0.01); },
+    summon() {
+      this.tone(330, 0.22, 'triangle', 0.07, 440, 0);
+      this.tone(495, 0.26, 'triangle', 0.07, 660, 0.06);
+      this.tone(660, 0.34, 'sine', 0.075, 880, 0.12);
+    },
+    pig() {
+      this.tone(240, 0.12, 'sawtooth', 0.04, 340, 0);
+      this.tone(210, 0.15, 'sawtooth', 0.04, 150, 0.09);
+    },
+    special() {
+      this.tone(220, 0.55, 'sawtooth', 0.05, 440, 0);
+      this.tone(330, 0.55, 'triangle', 0.07, 659, 0.05);
+      this.tone(440, 0.65, 'triangle', 0.07, 880, 0.11);
+      this.tone(880, 0.72, 'sine', 0.06, 1320, 0.18);
+      this.noise(0.35, 0.055, 3200, 0.08);
+    },
+    attack() {
+      this.noise(0.14, 0.11, 2800, 0);
+      this.tone(180, 0.16, 'sawtooth', 0.09, 55, 0.02);
+    },
+    direct() {
+      this.noise(0.24, 0.14, 1400, 0);
+      this.tone(130, 0.36, 'sawtooth', 0.12, 36, 0);
+      this.tone(90, 0.42, 'sine', 0.14, 28, 0.02);
+    },
+    shield() {
+      this.tone(980, 0.32, 'sine', 0.08, 1480, 0);
+      this.tone(1480, 0.38, 'triangle', 0.06, 1960, 0.04);
+    },
+    destroy() {
+      this.noise(0.22, 0.11, 1900, 0);
+      this.tone(300, 0.24, 'square', 0.05, 72, 0.02);
+    },
+    victory() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        this.tone(f, 0.48, 'triangle', 0.08, null, idx * 0.11);
+      });
+    }
+  };
+  window.MBSFX = MBSFX;
+
+  // --- Deluxe Visual FX Engine ---
+  const SUIT_COLORS = {
+    spade: '#4fc3f7',
+    heart: '#ff5c72',
+    club: '#4ade80',
+    diamond: '#ffb74d',
+    pig: '#f48fb1',
+    joker: '#e879f9',
+    gluttony: '#fbbf24',
+    advent: '#5eead4'
+  };
+
+  const MBFX = {
+    getCenter(el) {
+      if (!el) return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    },
+    getPlayerEl(pId) {
+      return document.querySelector(`.player-area[data-player-id="${pId}"], .npc-area[data-player-id="${pId}"]`);
+    },
+    layer() {
+      return document.getElementById('mb-vfx-layer') || document.body;
+    },
+    shake() {
+      const gc = document.getElementById('game-container');
+      if (!gc) return;
+      gc.classList.remove('mb-arena-shake');
+      void gc.offsetWidth;
+      gc.classList.add('mb-arena-shake');
+      setTimeout(() => gc.classList.remove('mb-arena-shake'), 380);
+    },
+    ring(x, y, color = '#f4c84b', size = 80, dur = 560) {
+      const el = document.createElement('div');
+      el.className = 'mb-ring';
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.width = `${size}px`;
+      el.style.height = `${size}px`;
+      el.style.setProperty('--ring-color', color);
+      el.style.setProperty('--ring-dur', `${dur}ms`);
+      this.layer().appendChild(el);
+      setTimeout(() => el.remove(), dur + 50);
+    },
+    sparks(x, y, color = '#f4c84b', count = 14, dist = 82) {
+      const l = this.layer();
+      for (let i = 0; i < count; i++) {
+        const s = document.createElement('div');
+        s.className = 'mb-spark';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const r = dist * (0.55 + Math.random() * 0.65);
+        s.style.left = `${x}px`;
+        s.style.top = `${y}px`;
+        s.style.setProperty('--sp-color', color);
+        s.style.setProperty('--dx', `${Math.cos(angle) * r}px`);
+        s.style.setProperty('--dy', `${Math.sin(angle) * r}px`);
+        s.style.setProperty('--sp-dur', `${460 + Math.floor(Math.random() * 280)}ms`);
+        l.appendChild(s);
+        setTimeout(() => s.remove(), 800);
+      }
+    },
+    slash(x, y, color = '#ffeb3b') {
+      const el = document.createElement('div');
+      el.className = 'mb-slash';
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.setProperty('--slash-color', color);
+      this.layer().appendChild(el);
+      setTimeout(() => el.remove(), 380);
+    },
+    floatText(x, y, text, color = '#ffeb3b') {
+      const el = document.createElement('div');
+      el.className = 'mb-float-text';
+      el.textContent = text;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.setProperty('--float-color', color);
+      this.layer().appendChild(el);
+      setTimeout(() => el.remove(), 960);
+    },
+    shieldFlash(pId) {
+      const pt = this.getCenter(this.getPlayerEl(pId));
+      const hex = document.createElement('div');
+      hex.className = 'mb-shield-hex';
+      hex.style.left = `${pt.x}px`;
+      hex.style.top = `${pt.y}px`;
+      this.layer().appendChild(hex);
+      this.sparks(pt.x, pt.y, '#7dd3fc', 14, 70);
+      this.floatText(pt.x, pt.y - 22, '🛡 BLOCKED!', '#7dd3fc');
+      MBSFX.shield();
+      setTimeout(() => hex.remove(), 720);
+    },
+    bolt(fromEl, toEl, color = '#ff5c72') {
+      if (!fromEl || !toEl) return;
+      const a = this.getCenter(fromEl);
+      const b = this.getCenter(toEl);
+      const bolt = document.createElement('div');
+      bolt.className = 'mb-bolt';
+      bolt.style.left = `${a.x}px`;
+      bolt.style.top = `${a.y}px`;
+      bolt.style.setProperty('--bolt-color', color);
+      this.layer().appendChild(bolt);
+      requestAnimationFrame(() => {
+        bolt.style.left = `${b.x}px`;
+        bolt.style.top = `${b.y}px`;
+      });
+      setTimeout(() => {
+        bolt.style.opacity = '0';
+        this.slash(b.x, b.y, color);
+        this.ring(b.x, b.y, color, 64, 420);
+        this.sparks(b.x, b.y, color, 12, 68);
+        setTimeout(() => bolt.remove(), 160);
+      }, 260);
+    },
+    summonBurst(pId, colorKey) {
+      const color = SUIT_COLORS[colorKey] || '#f4c84b';
+      const el = this.getPlayerEl(pId);
+      const pt = this.getCenter(el);
+      this.ring(pt.x, pt.y, color, 92, 620);
+      this.sparks(pt.x, pt.y, color, 16, 84);
+    },
+    cutin(kicker, title, sub, color) {
+      const el = document.createElement('div');
+      el.className = 'mb-cutin-banner';
+      el.style.setProperty('--banner-accent', color);
+      el.style.setProperty('--banner-glow', color);
+      el.innerHTML = `<div class="mb-cutin-kicker">${kicker}</div><div class="mb-cutin-title">${title}</div><div class="mb-cutin-sub">${sub}</div>`;
+      this.layer().appendChild(el);
+      this.sparks(window.innerWidth / 2, window.innerHeight * 0.38, color, 22, 180);
+      setTimeout(() => el.remove(), 1320);
+    },
+    confetti() {
+      const colors = ['#f4c84b', '#fff1b8', '#4fc3f7', '#ff5c72', '#4ade80', '#e879f9'];
+      for (let i = 0; i < 42; i++) {
+        const s = document.createElement('div');
+        s.className = 'mb-spark';
+        const startX = window.innerWidth * (0.2 + Math.random() * 0.6);
+        const startY = window.innerHeight * 0.32;
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 120 + Math.random() * 260;
+        s.style.left = `${startX}px`;
+        s.style.top = `${startY}px`;
+        s.style.width = `${6 + Math.random() * 5}px`;
+        s.style.height = `${6 + Math.random() * 5}px`;
+        s.style.setProperty('--sp-color', colors[i % colors.length]);
+        s.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        s.style.setProperty('--dy', `${Math.sin(angle) * dist + 140}px`);
+        s.style.setProperty('--sp-dur', `${900 + Math.random() * 550}ms`);
+        this.layer().appendChild(s);
+        setTimeout(() => s.remove(), 1550);
+      }
+    },
+    showVictory(winnerName) {
+      const ov = document.getElementById('mb-victory-overlay');
+      const tx = document.getElementById('mb-victory-winner-text');
+      if (!ov || !tx) return;
+      tx.textContent = winnerName ? `🏆 ${winnerName} 勝利！` : 'ゲーム終了';
+      ov.classList.add('show');
+      this.confetti();
+      MBSFX.victory();
+    },
+    initAmbient() {
+      const layer = document.getElementById('mb-ambient-layer');
+      if (!layer || layer.children.length > 0) return;
+      for (let i = 0; i < 18; i++) {
+        const m = document.createElement('span');
+        m.className = 'mb-mote';
+        const sz = 2 + Math.random() * 4;
+        m.style.width = `${sz}px`;
+        m.style.height = `${sz}px`;
+        m.style.left = `${Math.random() * 100}%`;
+        m.style.setProperty('--dur', `${10 + Math.random() * 12}s`);
+        m.style.setProperty('--delay', `${-Math.random() * 14}s`);
+        m.style.setProperty('--drift', `${(Math.random() - 0.5) * 70}px`);
+        m.style.setProperty('--op', `${0.2 + Math.random() * 0.45}`);
+        layer.appendChild(m);
+      }
+    }
+  };
+  window.MBFX = MBFX;
+
+  window.mbCloseVictoryOverlay = function() {
+    const ov = document.getElementById('mb-victory-overlay');
+    if (ov) ov.classList.remove('show');
+  };
+  window.mbReopenVictoryOverlay = function() {
+    const ov = document.getElementById('mb-victory-overlay');
+    if (ov) ov.classList.add('show');
+  };
+  window.mbReturnToLobby = function() {
+    window.mbCloseVictoryOverlay();
+    isGameStarted = false;
+    isGameOver = false;
+    document.getElementById('game-play-layout').classList.remove('game-active');
+    const topHandPanel = document.getElementById('my-hand-panel');
+    if (topHandPanel) topHandPanel.classList.remove('hand-visible');
+    const mbCrest = document.getElementById('mb-title-crest');
+    if (mbCrest) mbCrest.classList.remove('hidden-in-game');
+    const setupPanel = document.getElementById('setup-panel');
+    if (setupPanel) setupPanel.style.display = '';
+    const onlinePanel = document.getElementById('online-panel');
+    if (onlinePanel) onlinePanel.classList.remove('match-started');
+    const startBtn = document.getElementById('online-start-btn');
+    if (startBtn) startBtn.style.display = '';
+    const gameInfo = document.getElementById('game-info');
+    if (gameInfo) gameInfo.style.display = 'none';
+  };
+  window.mbCloseVictoryAndReplay = function() {
+    window.mbCloseVictoryOverlay();
+    if (typeof startSoloGame === 'function') startSoloGame();
+  };
+
+  // --- Non-invasive Function Hooks for Deluxe VFX & SFX ---
+  if (typeof window.addLog === 'function') {
+    const origAddLog = window.addLog;
+    window.addLog = function(msg, type) {
+      origAddLog.apply(this, arguments);
+      const s = String(msg || '');
+      if (s.includes('ゲーム終了！ 勝者:')) {
+        const m = s.match(/勝者:\s*(.+?)！/);
+        setTimeout(() => MBFX.showVictory(m ? m[1] : ''), 320);
+      } else if (s.includes('♠️効果発動！') && s.includes('耐えて場に残った')) {
+        const pl = players.find(p => s.includes(p.name + ' の'));
+        if (pl) MBFX.shieldFlash(pl.id);
+      } else if (s.includes('♣効果発動！') && s.includes('効果破壊')) {
+        MBSFX.destroy();
+        MBFX.shake();
+        const pl = players.find(p => s.includes(p.name + ' の'));
+        if (pl) {
+          const pt = MBFX.getCenter(MBFX.getPlayerEl(pl.id));
+          MBFX.ring(pt.x, pt.y, '#4ade80', 100, 560);
+          MBFX.sparks(pt.x, pt.y, '#4ade80', 18, 92);
+        }
+      } else if (s.includes('❤️効果発動！') || s.includes('❤️ 効果発動！')) {
+        const pt = MBFX.getCenter(MBFX.getPlayerEl(turnIndex));
+        MBFX.sparks(pt.x, pt.y, '#ff5c72', 10, 55);
+      } else if (s.includes('【特殊ビースト・ジョーカー】')) {
+        MBSFX.special();
+        MBFX.cutin('SPECIAL SUMMON', '🃏 JOKER BEAST', s.split('は')[0].replace('🃏 【特殊ビースト・ジョーカー】', '').trim() + ' の切り札！', '#e879f9');
+      } else if (s.includes('【特殊ビースト・グラトニー】')) {
+        MBSFX.special();
+        MBFX.cutin('SPECIAL SUMMON', '🍖 GLUTTONY BEAST', s.split('は')[0].replace('🍖 【特殊ビースト・グラトニー】', '').trim() + ' の切り札！', '#fbbf24');
+      } else if (s.includes('【特殊ビースト・アドベント】')) {
+        MBSFX.special();
+        MBFX.cutin('SPECIAL SUMMON', '🦅 ADVENT BEAST', s.split('は')[0].replace('🦅 【特殊ビースト・アドベント】', '').trim() + ' の切り札！', '#5eead4');
+      } else if (s.includes('のビースト(') && s.includes('召喚！')) {
+        MBSFX.summon();
+        const suitKey = s.includes('♠') ? 'spade' : s.includes('❤') ? 'heart' : s.includes('♣') ? 'club' : s.includes('♦') ? 'diamond' : 'spade';
+        MBFX.summonBurst(turnIndex, suitKey);
+      } else if (s.includes('ブタ(攻:0.5)を召喚！')) {
+        MBSFX.pig();
+        MBFX.summonBurst(turnIndex, 'pig');
+      } else if (s.includes('カードを引いた') || s.includes('カードを1枚引いた')) {
+        MBSFX.draw();
+      }
+    };
+  }
+
+  if (typeof window.playDirectAttackAnimation === 'function') {
+    const origDirect = window.playDirectAttackAnimation;
+    window.playDirectAttackAnimation = function(targetPlayerId, damage) {
+      origDirect.apply(this, arguments);
+      MBSFX.direct();
+      MBFX.shake();
+      const targetEl = MBFX.getPlayerEl(targetPlayerId);
+      const fromEl = MBFX.getPlayerEl(turnIndex);
+      if (fromEl && targetEl && fromEl !== targetEl) {
+        MBFX.bolt(fromEl, targetEl, '#ff3355');
+      } else if (targetEl) {
+        const pt = MBFX.getCenter(targetEl);
+        MBFX.slash(pt.x, pt.y, '#ff3355');
+        MBFX.ring(pt.x, pt.y, '#ff3355', 110, 560);
+      }
+    };
+  }
+
+  if (typeof window.playUnitDefeatAnimation === 'function') {
+    const origDefeat = window.playUnitDefeatAnimation;
+    window.playUnitDefeatAnimation = function(playerId, unitKey) {
+      origDefeat.apply(this, arguments);
+      MBSFX.attack();
+      MBFX.shake();
+      const fromEl = MBFX.getPlayerEl(turnIndex);
+      const toEl = MBFX.getPlayerEl(playerId);
+      if (fromEl && toEl && fromEl !== toEl) {
+        MBFX.bolt(fromEl, toEl, '#ffeb3b');
+      }
+    };
+  }
+
+  if (typeof window.toggleSelectHand === 'function') {
+    const origToggle = window.toggleSelectHand;
+    window.toggleSelectHand = function() {
+      MBSFX.click();
+      return origToggle.apply(this, arguments);
+    };
+  }
+
+  if (typeof window.selectAttacker === 'function') {
+    const origSelAtk = window.selectAttacker;
+    window.selectAttacker = function() {
+      MBSFX.click();
+      return origSelAtk.apply(this, arguments);
+    };
+  }
+
+  if (typeof window.startGame === 'function') {
+    const origStart = window.startGame;
+    window.startGame = function() {
+      window.mbCloseVictoryOverlay();
+      MBSFX.summon();
+      return origStart.apply(this, arguments);
+    };
+  }
+
+  MBSFX.init();
+  MBFX.initAmbient();
+})();
+</script>
+
 </body>
 </html>
